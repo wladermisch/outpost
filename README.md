@@ -56,7 +56,7 @@ No extension needed on phones and tablets: **[outpostchess.pages.dev/app](https:
 
 There is no store listing yet, so you load it as an unpacked extension.
 
-1. Download [`kibitz-extension.zip`](https://github.com/wladermisch/outpost/releases/latest/download/kibitz-extension.zip) from the [latest release](https://github.com/wladermisch/outpost/releases/latest) and unpack it into a folder of its own.
+1. Download [`outpost-extension.zip`](https://github.com/wladermisch/outpost/releases/latest/download/outpost-extension.zip) from the [latest release](https://github.com/wladermisch/outpost/releases/latest) and unpack it into a folder of its own.
 2. Open `chrome://extensions` (or `edge://extensions`) and turn on **Developer mode**.
 3. Click **Load unpacked** and choose the unpacked folder (the one that contains `manifest.json`).
 4. Open chess.com and sign in. Outpost picks up your username automatically.

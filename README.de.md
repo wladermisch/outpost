@@ -55,7 +55,7 @@ Auf Handy und Tablet brauchst du keine Erweiterung: **[outpostchess.pages.dev/ap
 
 Es gibt noch keinen Store-Eintrag, die Erweiterung wird entpackt geladen.
 
-1. [`kibitz-extension.zip`](https://github.com/wladermisch/outpost/releases/latest/download/kibitz-extension.zip) aus dem [neuesten Release](https://github.com/wladermisch/outpost/releases/latest) herunterladen und in einen eigenen Ordner entpacken.
+1. [`outpost-extension.zip`](https://github.com/wladermisch/outpost/releases/latest/download/outpost-extension.zip) aus dem [neuesten Release](https://github.com/wladermisch/outpost/releases/latest) herunterladen und in einen eigenen Ordner entpacken.
 2. `chrome://extensions` (oder `edge://extensions`) öffnen und den **Entwicklermodus** einschalten.
 3. **Entpackte Erweiterung laden** wählen und den entpackten Ordner auswählen (darin liegt `manifest.json`).
 4. chess.com öffnen und anmelden. Outpost erkennt deinen Benutzernamen automatisch.

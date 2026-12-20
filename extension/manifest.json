@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Outpost",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Free game review with local Stockfish right on chess.com – plus a dashboard with statistics for your chess.com and Lichess accounts.",
   "permissions": [
     "offscreen",

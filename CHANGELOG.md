@@ -1,9 +1,12 @@
 ﻿# Changelog
 
 ## Unreleased
+
+## 1.0.1
+- The download is now called `outpost-extension.zip`.
 - Kibitz is now called **Outpost**. Another chess app already went by Kibitz; Outpost is the chess word for a square where your piece is safe and no pawn can drive it away, like your engine on your own device. Saved data, settings and the link between extension and web app stay as they are.
 - License: from this version on Outpost is source-available under the PolyForm Strict License 1.0.0 with additional permissions (see LICENSE). Anyone may use it, also for coaching or streaming, read the code and send pull requests or translations; publishing copies or changed versions, rebranding and selling are not allowed. Versions up to 1.0.0 stay under the GNU GPL v3. Bundled components such as Stockfish keep their own licenses.
-- Prepared: the move of the website and the web app to Cloudflare Pages (outpostchess.pages.dev). The extension already connects to the web app at both addresses. Once switched on, the old address forwards every page and shared link and, the first time, carries settings, training progress and saved analyses over to the new one.
+- The website and the web app moved to Cloudflare Pages: https://outpostchess.pages.dev/. The old address forwards every page and shared link and, the first time, carries settings, training progress and saved analyses over. The extension connects to the web app at both addresses and links to the new one.
 - Fixed: a game that just ended was missing from the dashboard until chess.com's public archive caught up, which can take a while. The dashboard in the extension now also reads chess.com's own game list and adds the newest games from there; it also refreshes after 5 minutes instead of 15.
 - Fixed: on phones (Safari) two quick taps, such as picking a piece and its target square, could zoom the page in, with no way back out without reloading. Quick second taps no longer zoom, and if the page does get zoomed it snaps back.
 - Fixed: the computer review showed the header twice; the active move stays visible in the move list; the dashboard no longer flashes an empty English page while it loads.
