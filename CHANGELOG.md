@@ -1,6 +1,7 @@
 ﻿# Changelog
 
 ## Unreleased
+- New move label **Tricky** (!?, purple), like chess.com's: not the best move (a good one or an inaccuracy), but a sacrifice, fork or mate threat that leaves the opponent one single reply that holds, while the best move was no such threat. Retreats and plain recaptures never count, so it is very rare. Older analyses show it after a new analysis.
 
 ## 1.0.1
 - The download is now called `outpost-extension.zip`.

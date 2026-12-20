@@ -3,7 +3,7 @@
   const CLS = {
     brilliant: cls("Brilliant", "!!", "#26c2a3"), great: cls("Great", "!", "#749bbf"),
     best: cls("Best", "★", "#81b64c"), excellent: cls("Excellent", "👍", "#a3c96b"),
-    good: cls("Good", "✓", "#95b776"), book: cls("Theory", "📖", "#a88865"),
+    good: cls("Good", "✓", "#95b776"), tricky: cls("Tricky", "!?", "#a46bd8"), book: cls("Theory", "📖", "#a88865"),
     inaccuracy: cls("Inaccuracy", "?!", "#f7c631"), mistake: cls("Mistake", "?", "#ffa459"),
     miss: cls("Miss", "✕", "#ff7769"), blunder: cls("Blunder", "??", "#fa412d"),
   };
@@ -879,7 +879,7 @@
   function renderMoments() {
     const { moments } = myMoments();
     const bad = moments.filter((m) => BAD.includes(m.cls)).sort((a, b) => b.loss - a.loss).slice(0, 6);
-    const good = moments.filter((m) => ["brilliant", "great"].includes(m.cls)).sort((a, b) => (a.cls === b.cls ? b.ts - a.ts : a.cls === "brilliant" ? -1 : 1)).slice(0, 6);
+    const good = moments.filter((m) => ["brilliant", "great", "tricky"].includes(m.cls)).sort((a, b) => (a.cls === b.cls ? b.ts - a.ts : ["brilliant", "great", "tricky"].indexOf(a.cls) - ["brilliant", "great", "tricky"].indexOf(b.cls))).slice(0, 6);
     const empty = (txt) => `<div class="card empty" style="grid-column:1/-1"><p>${txt}</p></div>`;
     $("#momentGridBad").innerHTML = bad.map(momentCard).join("") || empty(t("No entries in this category."));
     $("#momentGridGood").innerHTML = good.map(momentCard).join("") || empty(t("No entries in this category."));
@@ -1234,6 +1234,7 @@
   const RULES = tmap({
     brilliant: "A strong piece sacrifice that is still (almost) the best move and does not worsen the position.",
     great: "The best move, clearly better than every alternative – often the only good move.",
+    tricky: "Not the best move, but a sacrifice or threat that leaves your opponent only one good reply. Very rare.",
     best: "Matches the engine's first choice.", excellent: "Almost as good as the best move (loses ≤ 2% win chance).",
     good: "Solid, small loss (≤ 5%).", book: "A typical opening move in a balanced position (heuristic, not a real opening database).",
     inaccuracy: "Loses 5–10% win chance.", mistake: "Loses 10–20% win chance.",

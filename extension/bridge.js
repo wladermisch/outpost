@@ -7,7 +7,7 @@
   const okId = (k) => /^(\d{5,20}|[A-Za-z0-9]{8})$/.test(k); // chess.com numbers, Lichess ids
 
   // The dashboard builds HTML from these records, so only plain, well-formed values are taken over from the page
-  const CLS = ["brilliant", "great", "best", "excellent", "good", "book", "inaccuracy", "mistake", "miss", "blunder"];
+  const CLS = ["brilliant", "great", "best", "excellent", "good", "tricky", "book", "inaccuracy", "mistake", "miss", "blunder"];
   const str = (v, n = 120) => (typeof v === "string" ? v.replace(/[<>]/g, "").slice(0, n) : undefined);
   const num = (v) => (typeof v === "number" && Number.isFinite(v) ? v : null);
   const FEN = /^[1-8pnbrqkPNBRQK/]{15,80} [wb] (-|[KQkq]{1,4}) (-|[a-h][36]) \d+ \d+$/, UCI = /^[a-h][1-8][a-h][1-8][qrbn]?$/, SAN = /^[\w+#=-]{2,10}$/;

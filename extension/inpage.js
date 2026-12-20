@@ -10,13 +10,14 @@
     best: cls("Best", "★", "#81b64c"),
     excellent: cls("Excellent", "👍", "#81b64c"),
     good: cls("Good", "✓", "#95b776"),
+    tricky: cls("Tricky", "!?", "#a46bd8"),
     book: cls("Theory", "📖", "#a88865"),
     inaccuracy: cls("Inaccuracy", "?!", "#f7c631"),
     mistake: cls("Mistake", "?", "#ffa459"),
     miss: cls("Miss", "✕", "#ff7769"),
     blunder: cls("Blunder", "??", "#fa412d"),
   };
-  const ORDER = ["brilliant", "great", "best", "excellent", "good", "book", "inaccuracy", "mistake", "miss", "blunder"];
+  const ORDER = ["brilliant", "great", "best", "excellent", "good", "tricky", "book", "inaccuracy", "mistake", "miss", "blunder"];
 
   const S = { active: false, moves: [], fens: [], headers: {}, pos: [], cls: [], acc: {}, cur: -1, token: 0, run: 0, depth: 14, status: "" };
   let ui = null; // { host, shadow, overlay, ... }
@@ -441,7 +442,7 @@
   function sanOf(fen, uci) {
     try { return new Chess(fen).move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] }).san; } catch { return uci; }
   }
-  const PHRASE = { brilliant: "is brilliant", great: "is great", best: "is the best move", excellent: "is excellent", good: "is good", book: "is a theory move", inaccuracy: "is an inaccuracy", mistake: "is a mistake", miss: "misses a chance", blunder: "is a blunder" };
+  const PHRASE = { brilliant: "is brilliant", great: "is great", best: "is the best move", excellent: "is excellent", good: "is good", tricky: "is tricky", book: "is a theory move", inaccuracy: "is an inaccuracy", mistake: "is a mistake", miss: "misses a chance", blunder: "is a blunder" };
   const dotHtml = (c) => (c ? `<span class="dot" style="background:${CLS[c].col}">${CLS[c].sym}</span>` : "");
   const accFmt = (v) => (v == null ? "–" : v.toFixed(1));
 
@@ -459,7 +460,7 @@
     const pts = [];
     for (let i = 0; i < n; i++) if (hasEval(i)) pts.push([X(i), 44 - wpWhite(i) * 44]);
     const cur = Math.max(0, S.cur);
-    const dots = S.cls.map((c, i) => (["brilliant", "great", "mistake", "miss", "blunder"].includes(c) && hasEval(i + 1) ? `<circle cx="${X(i + 1)}" cy="${44 - wpWhite(i + 1) * 44}" r="2.4" fill="${CLS[c].col}"/>` : "")).join("");
+    const dots = S.cls.map((c, i) => (["brilliant", "great", "tricky", "mistake", "miss", "blunder"].includes(c) && hasEval(i + 1) ? `<circle cx="${X(i + 1)}" cy="${44 - wpWhite(i + 1) * 44}" r="2.4" fill="${CLS[c].col}"/>` : "")).join("");
     return `<svg class="graph" id="graph" viewBox="0 0 400 44" preserveAspectRatio="none"><rect width="400" height="44" fill="#403d39"/>` +
       (pts.length ? `<polygon points="0,44 ${pts.map((p) => p.join(",")).join(" ")} ${pts[pts.length - 1][0]},44" fill="#fff"/>` : "") +
       `<line x1="0" x2="400" y1="22" y2="22" stroke="#888" stroke-width=".5"/>${dots}<line x1="${X(cur)}" x2="${X(cur)}" y1="0" y2="44" stroke="#6c7bff" stroke-width="1.5"/></svg>`;
@@ -482,7 +483,7 @@
   function summaryHtml() {
     if (!S.cls.length) return "";
     const H = S.headers, cnt = FGRCore.counts(S.moves, S.cls);
-    const chips = ["brilliant", "great", "best", "excellent", "mistake", "miss", "blunder"].filter((k) => cnt.w[k] || cnt.b[k])
+    const chips = ["brilliant", "great", "tricky", "best", "excellent", "mistake", "miss", "blunder"].filter((k) => cnt.w[k] || cnt.b[k])
       .map((k) => `<span class="chip" title="${CLS[k].name}: ${cnt.w[k] || 0} / ${cnt.b[k] || 0}">${dotHtml(k)}${cnt.w[k] || 0} · ${cnt.b[k] || 0}</span>`).join("");
     return `<div class="sum"><div class="chips">${chips || t("Nothing notable")}</div>
       <div class="acc"><div class="w"><small>${esc(H.White || t("White"))}</small><b>${accFmt(S.acc.w)}</b></div><div class="b"><small>${esc(H.Black || t("Black"))}</small><b>${accFmt(S.acc.b)}</b></div></div></div>${graphSvg()}`;
@@ -526,7 +527,7 @@
   }
 
   // Zugsymbole in der nativen Zugliste
-  const LIST_CLS = ["brilliant", "great", "book", "mistake", "miss", "blunder"];
+  const LIST_CLS = ["brilliant", "great", "tricky", "book", "mistake", "miss", "blunder"];
   function renderMini() {
     if (!S.cls.length) return;
     moveNodes().forEach((n, i) => {

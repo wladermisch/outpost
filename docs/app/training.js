@@ -644,7 +644,7 @@ window.KBTraining = (() => {
       if (ch.isGameOver()) return coachOver();
       ready();
     }
-    const DELTA = { brilliant: 25, great: 25, best: 20, excellent: 12, book: 0, good: 4, inaccuracy: -15, mistake: -35, blunder: -60 };
+    const DELTA = { brilliant: 25, great: 25, best: 20, excellent: 12, book: 0, good: 4, tricky: 8, inaccuracy: -15, mistake: -35, blunder: -60 };
     function adapt(d) {
       const C = T.c; if (C.mode !== "adapt" || !d) return 0;
       const was = C.elo; C.elo = clampElo(C.elo + d); P.coach.adapt = C.elo; env.storage.set(P); coachWho();

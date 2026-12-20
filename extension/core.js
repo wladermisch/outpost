@@ -27,6 +27,37 @@
     return low || !def;
   }
 
+  // Does the move set a concrete problem: a sacrifice, a fork (the piece attacks two targets: the king, something worth more
+  // or something undefended) or a mate threat (mate in one if it were the mover's turn again)?
+  function threat(m, wpB) {
+    if (sacrifice(m, wpB)) return true;
+    const g = new Chess(m.after), me = m.color, opp = g.turn();
+    let targets = 0;
+    for (const row of g.board()) for (const p of row) {
+      if (!p || p.color !== opp || p.type === "p" || !g.attackers(p.square, me).includes(m.to)) continue;
+      if (p.type === "k" || VAL[p.type] > VAL[m.piece] || !g.attackers(p.square, opp).length) targets++;
+    }
+    if (targets >= 2) return true;
+    if (g.inCheck()) return false;
+    try {
+      const f = m.after.split(" "); f[1] = me; f[3] = "-";
+      return new Chess(f.join(" ")).moves({ verbose: true }).some((x) => x.san.endsWith("#"));
+    } catch { return false; }
+  }
+  // "Tricky": not the best move (a good one or an inaccuracy), but a sacrifice or threat that leaves the opponent one
+  // single reply that holds, while the best move was no such threat. Retreats and plain recaptures don't count. Rare on purpose.
+  function tricky(m, prev, before, after, wpB, wpA) {
+    if (wpA < 0.25 || !before.lines[0] || !after.lines || after.lines.length < 2 || after.terminal) return false;
+    if (prev && prev.captured && m.captured && prev.to === m.to) return false;
+    const hold = wp(effCp(after.lines[0])), next = wp(effCp(after.lines[1]));
+    if (hold - next < 0.2) return false; // the opponent has more than one good answer: no hard spot
+    if (!threat(m, wpB)) return false;
+    try {
+      const u = before.lines[0].uci, b = new Chess(m.before).move({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] });
+      return !(b && threat(b, wpB));
+    } catch { return false; }
+  }
+
   // moves: chess.js-Züge (verbose), pos: [{fen, terminal, mate, lines}] je Stellung (n+1)
   function classify(moves, pos) {
     const out = [];
@@ -48,6 +79,7 @@
       else if (loss <= 0.1) c = "inaccuracy";
       else if (loss <= 0.2) c = "mistake";
       else c = "blunder";
+      if ((c === "good" || c === "inaccuracy") && tricky(m, moves[i - 1], before, pos[i + 1], wpB, wpA)) c = "tricky";
       if (["inaccuracy", "mistake"].includes(c) && loss >= 0.1 && i > 0 && ["mistake", "blunder"].includes(out[i - 1])) c = "miss";
       if (book && i < 10 && ["best", "excellent"].includes(c) && Math.abs(effCp(before.lines[0] || { cp: 0 })) < 80) c = "book";
       else book = false;
@@ -67,7 +99,7 @@
   }
 
   // Schlüsselmomente (Patzer, Brillante …) mit Stellung vor dem Zug – fürs Dashboard
-  const MOMENT_CLS = ["brilliant", "great", "blunder", "mistake", "miss"];
+  const MOMENT_CLS = ["brilliant", "great", "tricky", "blunder", "mistake", "miss"]; // the first three are the good ones
   function sanOfUci(fen, uci) {
     try { return new Chess(fen).move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] }).san; } catch { return uci; }
   }
@@ -83,7 +115,7 @@
       });
     });
     // höchstens 24 pro Partie, wichtigste zuerst
-    out.sort((x, y) => (MOMENT_CLS.indexOf(x.cls) < 2 ? -1 : 0) - (MOMENT_CLS.indexOf(y.cls) < 2 ? -1 : 0) || y.loss - x.loss);
+    out.sort((x, y) => (MOMENT_CLS.indexOf(x.cls) < 3 ? -1 : 0) - (MOMENT_CLS.indexOf(y.cls) < 3 ? -1 : 0) || y.loss - x.loss);
     return out.slice(0, 24).sort((x, y) => x.p - y.p);
   }
 
@@ -184,7 +216,7 @@
 
   // ---------- PGN with the analysis: evaluation after each move ([%eval], read by chess.com, Lichess and ChessBase),
   // the usual signs (!!, !, ?!, ?, ??) and the better move after a mistake. better(san) makes the comment text.
-  const NAG = { brilliant: "$3", great: "$1", inaccuracy: "$6", mistake: "$2", miss: "$2", blunder: "$4" };
+  const NAG = { brilliant: "$3", great: "$1", tricky: "$5", inaccuracy: "$6", mistake: "$2", miss: "$2", blunder: "$4" };
   function toPgn(rec, better) {
     const H = { Event: "?", Site: "?", Date: "????.??.??", White: "?", Black: "?", Result: "*", ...(rec.headers || {}) };
     const q = (v) => String(v).replace(/[\\"]/g, "");
