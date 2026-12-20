@@ -183,6 +183,34 @@
       if (i % 4 === 0) await chrome.storage.local.set({ hist: HIST, sync: { ...SYNC, months } });
     }
     SYNC.months = months;
+    await recentChess(u);
+  }
+  // The public archive can lag behind by many minutes: a game that just ended is missing there. chess.com's own game list
+  // already has it, so the newest missing games are added from there (the archive replaces them once it catches up).
+  // Only the extension may read those pages; on the website it is skipped.
+  async function recentChess(u) {
+    if (window.KB_WEB) return;
+    try {
+      const r = await fetch(`https://www.chess.com/callback/games/extended-archive?locale=en&username=${enc(u)}&page=1`);
+      const list = (r.ok && (await r.json()).data) || [];
+      const newest = Math.max(0, ...Object.values(HIST).filter((g) => g.s !== "li" && lc(g.u) === lc(u)).map((g) => g.t || 0));
+      const missing = list.filter((x) => x && x.id && !HIST[String(x.id)] && !x.isVsComputer && !x.isVsCoach).slice(0, 5);
+      for (const x of missing) {
+        const k = x.isLive === false ? "daily" : "live";
+        const gr = await fetch(`https://www.chess.com/callback/${k}/game/${x.id}`);
+        if (!gr.ok) continue;
+        const info = await gr.json(), g = info.game || {}, h = g.pgnHeaders || {};
+        if (!g.isFinished || !g.endTime || g.endTime <= newest - 86400 || /abort/.test(g.gameEndReason || "") || (g.plyCount || 0) < 2) continue;
+        const isW = lc(h.White) === lc(u);
+        if (!isW && lc(h.Black) !== lc(u)) continue;
+        const res = !g.colorOfWinner ? "d" : g.colorOfWinner === (isW ? "white" : "black") ? "w" : "l";
+        HIST[String(x.id)] = {
+          u, id: String(x.id), k, t: g.endTime, tc: x.gameTimeClass || "", r: (x.gameType && x.gameType.code) || "chess",
+          c: isW ? "w" : "b", me: isW ? h.WhiteElo : h.BlackElo, opp: isW ? h.Black : h.White, oR: isW ? h.BlackElo : h.WhiteElo,
+          res, how: g.gameEndReason || (res === "d" ? "agreed" : "win"), acc: null, op: "", mv: Math.ceil((g.plyCount || 0) / 2), ov: 1,
+        };
+      }
+    } catch {} // the game list is only an extra: the archive alone still works
   }
 
   // ---------- Lichess (public API, open to browsers) ----------
@@ -1319,7 +1347,7 @@
     route(); checkUpdate();
     requestAnimationFrame(() => document.documentElement.classList.add("kb-ready")); // the page shows once it is filled and translated
     // Beim Öffnen automatisch abgleichen, wenn Daten älter als 15 Minuten sind
-    if (anyUser() && (!SYNC.last || Date.now() - SYNC.last > 15 * 60 * 1000 || (SYNC.user || "") !== user() || (SYNC.li || "") !== liUser())) sync((SYNC.user || "") !== user());
+    if (anyUser() && (!SYNC.last || Date.now() - SYNC.last > 5 * 60 * 1000 || (SYNC.user || "") !== user() || (SYNC.li || "") !== liUser())) sync((SYNC.user || "") !== user());
   });
   chrome.storage.onChanged.addListener(async (ch) => {
     if (REAL) { if (ch.settings && ch.settings.newValue) REAL.SET = { ...DEFAULTS, ...ch.settings.newValue }; if (ch.account || ch.games || ch.liaccount) { leaveGuest(); await load(); route(); } return; }

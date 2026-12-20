@@ -1351,11 +1351,31 @@
       if (!document.documentElement.classList.contains("kb-lock") || e.touches.length > 1) return;
       if (!e.target.closest(".strip, .detail")) e.preventDefault();
     }, { passive: false });
-    let lastTap = 0;
+    // Safari zooms on two quick taps (picking a piece and its target square counts), and the board blocks the pinch back out:
+    // a second tap that comes quickly is kept from zooming everywhere; buttons and links still get their click
+    let lastTap = 0, tx = 0, ty = 0;
+    document.addEventListener("touchstart", (e) => { tx = e.touches[0].clientX; ty = e.touches[0].clientY; }, { passive: true });
     document.addEventListener("touchend", (e) => {
-      if (!document.documentElement.classList.contains("kb-lock") || e.target.closest("button, a, input, select")) return;
-      const now = Date.now(); if (now - lastTap < 320) e.preventDefault(); lastTap = now;
+      if (e.touches.length || e.changedTouches.length > 1 || e.target.closest("input, select, textarea, [contenteditable]")) { lastTap = 0; return; }
+      const now = Date.now();
+      if (now - lastTap < 500) {
+        e.preventDefault();
+        const p = e.changedTouches[0]; // the click the browser now leaves out is sent by hand (the action bar does its own)
+        if (!e.target.closest("#actbar") && Math.hypot(p.clientX - tx, p.clientY - ty) < 12) e.target.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, view: window, clientX: p.clientX, clientY: p.clientY }));
+      }
+      lastTap = now;
     }, { passive: false });
+    // if the page got zoomed in anyway, it snaps back once the fingers are off (there is no other way out on the board)
+    if (window.visualViewport) {
+      const meta = document.querySelector('meta[name="viewport"]'), base = meta && meta.content;
+      let fixing = false;
+      const unzoom = () => {
+        if (!meta || fixing || window.visualViewport.scale <= 1.01) return;
+        fixing = true; meta.content = base + ", maximum-scale=1";
+        setTimeout(() => { meta.content = base; fixing = false; }, 400);
+      };
+      document.addEventListener("touchend", (e) => { if (!e.touches.length) setTimeout(unzoom, 300); }, { passive: true });
+    }
     document.addEventListener("keydown", (e) => {
       if (current !== "view" || !V || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
       if (e.key === " " && !/BUTTON|A/.test(e.target.tagName)) { e.preventDefault(); togglePlay(); return; }
