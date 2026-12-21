@@ -1,6 +1,8 @@
 ﻿# Changelog
 
 ## Unreleased
+
+## 1.3.1
 - Fixed: "Update now" failed with "Failed to fetch". The download starts at api.github.com and is forwarded to GitHub's file server; the extension only had permission for the second, so Chrome blocked the answer. It now has permission for both (api.github.com and github.com), falls back to the plain download link and says clearly when a download is blocked.
 
 ## 1.3.0
