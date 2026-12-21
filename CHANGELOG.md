@@ -1,6 +1,7 @@
 ﻿# Changelog
 
 ## Unreleased
+- Fixed: on a computer the web app shows the dashboard, and that page never talked to the extension, so analyses made with the extension were missing there (only the phone layout shared them). The web dashboard now shares analyses and the username with the extension both ways too, and its settings (Account) say whether the extension is connected. Needs the extension from 1.2.0 on.
 
 ## 1.2.0
 - Outpost is now called **Rechess**, from review and chess (like Lichess): several other chess projects already went by Outpost. The website and the web app move to https://rechess.pages.dev/; the old addresses (outpostchess.pages.dev and GitHub Pages) forward every page and shared link and, the first time, carry settings, training progress and saved analyses over. The download is now called `rechess-extension.zip`, the repository is wladermisch/rechess. Saved data and settings stay as they are.

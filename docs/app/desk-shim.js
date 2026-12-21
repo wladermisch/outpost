@@ -77,4 +77,48 @@
   window.chrome = window.chrome || {};
   chrome.storage = { local: { get, set, remove }, onChanged: { addListener: (f) => listeners.push(f) } };
   chrome.runtime = { getManifest: () => ({ version: "web" }) };
+
+  // ---------- The Rechess extension in this browser (bridge.js marks the page): analyses and the username both ways ----------
+  // Same messages as the phone layout (app.js). The dashboard redraws itself when "games" changes (onChanged above).
+  const pending = new Map(); let seq = 0;
+  window.addEventListener("message", (e) => {
+    const m = e.data;
+    if (e.source !== window || !m || m.kb !== "ext") return;
+    const r = pending.get(m.id); if (r) { pending.delete(m.id); r(m); }
+  });
+  const ask = (op, extra) => new Promise((res) => {
+    const id = ++seq; pending.set(id, res);
+    window.postMessage({ kb: "app", id, op, ...extra }, location.origin);
+    setTimeout(() => { if (pending.delete(id)) res(null); }, 8000);
+  });
+  const deleted = () => { try { return JSON.parse(localStorage.getItem("kb-deleted") || "[]"); } catch { return []; } };
+  let syncing = false;
+  async function extSync() {
+    if (syncing || !document.documentElement.dataset.kibitzExt) return;
+    syncing = true;
+    try {
+      const mine = (await get("games")).games || {}, gone = deleted();
+      const p = await ask("pull", { have: [...Object.keys(mine), ...gone] });
+      if (!p || !p.ok) return;
+      const theirs = p.games || {}, add = {}, games = { ...mine };
+      for (const [id, rv] of Object.entries(p.reviews || {})) {
+        if (mine[id] || gone.includes(id) || !theirs[id] || !rv || !rv.fens) continue;
+        games[id] = theirs[id]; add["rv:" + id] = rv;
+      }
+      const s = (await get("settings")).settings || {};
+      if (!s.username && p.username) add.settings = { ...s, username: p.username };
+      if (Object.keys(add).length) await set(Object.keys(add).some((k) => k.startsWith("rv:")) ? { ...add, games } : add);
+      // analyses only this page has go to the extension
+      const out = Object.keys(mine).filter((id) => !theirs[id] && /^(\d{5,20}|[A-Za-z0-9]{8})$/.test(id));
+      if (out.length) {
+        const rvs = await get(out.map((id) => "rv:" + id)), g = {}, r = {};
+        out.forEach((id) => { if (rvs["rv:" + id]) { g[id] = mine[id]; r[id] = rvs["rv:" + id]; } });
+        if (Object.keys(g).length) await ask("push", { games: g, reviews: r });
+      }
+    } catch { /* the extension is optional */ }
+    finally { syncing = false; }
+  }
+  window.KB_EXT = () => document.documentElement.dataset.kibitzExt || null;
+  window.addEventListener("load", () => setTimeout(extSync, 300));
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) extSync(); });
 })();

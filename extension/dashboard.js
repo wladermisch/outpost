@@ -1166,7 +1166,7 @@
       <div class="row-btns"><button class="btn primary" id="syncNow">⟳ ${t("Sync now")}</button><button class="btn" id="syncFull">${t("Reload everything")}</button></div>
     </div>
     <div class="card" style="grid-column:1/-1"><h2>${t("Data")}</h2>
-      <p>${t("Stored: {hist} games in history · {games} deep analyses · {cache} cached positions. Everything stays local in your browser.", { hist: `<b>${Object.keys(HIST).length}</b>`, games: `<b>${Object.keys(GAMES).length}</b>`, cache: `<b id="cacheN">…</b>` })}</p>
+      <p>${t("Stored: {hist} games in history · {games} deep analyses · {cache} cached positions. Everything stays local in your browser.", { hist: `<b>${Object.keys(HIST).length}</b>`, games: `<b>${Object.keys(GAMES).length}</b>`, cache: `<b id="cacheN">…</b>` })}</p>${window.KB_WEB ? `<p class="hint">${window.KB_EXT && KB_EXT() ? t("Connected to the Rechess extension (version {v}). Analyses and your username are shared both ways.", { v: esc(KB_EXT()) }) : t("On a computer with the Rechess extension installed, analyses and your username are shared with this app automatically.")}</p>` : ""}
       <div class="row-btns"><button class="btn" id="clrCache">${t("Clear position cache")}</button><button class="btn danger" id="clrGames">${t("Delete deep analyses")}</button><button class="btn danger" id="clrHist">${t("Delete history")}</button><button class="btn" id="reset">${t("Reset settings")}</button></div></div>`,
     };
     return `<div class="trn-tabs" role="tablist">${Object.keys(SET_TABS).map((k) => `<button role="tab" aria-selected="${k === setTab}" class="${k === setTab ? "on" : ""}" data-settab="${k}">${t(SET_TABS[k])}</button>`).join("")}</div>
