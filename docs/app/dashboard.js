@@ -312,9 +312,13 @@
   const srcOk = (g) => !both() || SET.source === "all" || (SET.source === "li") === isLi(g);
   const hist = () => Object.values(HIST).filter((g) => mineH(g) && srcOk(g)).sort((a, b) => b.t - a.t);
   const showChess = () => !!user() && (!both() || SET.source !== "li"), showLi = () => !!liUser() && (!both() || SET.source !== "cc");
-  function filtered() {
-    const now = Date.now() / 1000, days = filt.period === "all" ? 1e9 : +filt.period;
-    return hist().filter((g) => now - g.t <= days * 86400 && (filt.mode === "all" || g.tc === filt.mode) && g.r === "chess");
+  // the games of the period: the filter above, or a widget's own period ("30" days, "all", "g20" = the last 20 games)
+  function filtered(p) {
+    p = p || filt.period;
+    const L = hist().filter((g) => (filt.mode === "all" || g.tc === filt.mode) && g.r === "chess");
+    if (/^g\d+$/.test(p)) return L.slice(0, +p.slice(1));
+    const now = Date.now() / 1000, days = p === "all" ? 1e9 : +p;
+    return L.filter((g) => now - g.t <= days * 86400);
   }
   // Genauigkeit: bevorzugt der Wert von chess.com, sonst lokale Analyse
   function localOf(id) {
@@ -358,8 +362,8 @@
     const pts = graph.map((v, i) => `${(i / (graph.length - 1)) * w},${h - (v / 100) * h}`).join(" ");
     return `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}"><rect width="${w}" height="${h}" rx="4" fill="#2a3040"/><polygon points="0,${h} ${pts} ${w},${h}" fill="#e8e6e3"/></svg>`;
   }
-  function heatmap(list) {
-    const cell = 13, gap = 3, weeks = 26;
+  function heatmap(list, weeks = 26) {
+    const cell = weeks > 30 ? 9 : 13, gap = weeks > 30 ? 2 : 3;
     const byDay = {};
     list.forEach((g) => { const d = new Date(g.t * 1000).toDateString(); byDay[d] = (byDay[d] || 0) + 1; });
     const today = new Date(); today.setHours(0, 0, 0, 0);
@@ -388,7 +392,7 @@
     if (!PROFILE && !LIPROFILE && !Object.keys(HIST).length) {
       return `<div class="card empty"><div class="big">⟳</div><h2>${t("Loading data for {u} …", { u: esc(u) })}</h2><p>${user() ? t("The statistics are fetched from chess.com. The first time this takes a moment.") : t("The statistics are fetched from Lichess. The first time this takes a moment.")}</p></div>`;
     }
-    const W = { latest: { html: latestCard() }, favs: { html: favCard() }, profile: { html: profileCard() }, rating: { html: ratingCards() }, goal: { html: goalCard() }, daily: { html: dailyCard() }, ...statsBlock(), ...extraBlock(), ...analysisBlock() };
+    const W = buildWidgets();
     const order = widgetOrder();
     // while customising, every widget is shown in its place: the hidden ones greyed out with "Show", so you see what you add
     const body = order.map((w, i) => {
@@ -396,15 +400,14 @@
       if (!customizing) return w.on && html ? `<section class="w${isWide(w) ? " full" : ""}" data-wid="${w.id}">${html}</section>` : "";
       const d = WMAP[w.id];
       const inner = html || `<div class="card w-ph"><h2>${t(d.name)}</h2><p class="muted">${t(d.desc)}</p><p class="muted">${t("Nothing to show here yet.")}</p></div>`;
-      const ctl = w.on
-        ? `${d.full ? "" : `<button class="btn sm" data-wsize="${w.id}" title="${isWide(w) ? t("Make narrow") : t("Make wide")}">${isWide(w) ? t("Narrow") : t("Wide")}</button>`}<button class="btn sm w-x" data-whide="${w.id}" title="${t("Hide")}" aria-label="${t("Hide")}">✕</button>`
-        : `<button class="btn sm primary" data-wshow="${w.id}">+ ${t("Show")}</button>`;
       return `<section class="w editing${isWide(w) ? " full" : ""}${w.on ? "" : " off"}" data-wid="${w.id}" data-wdrag="${w.id}">
-        <div class="w-edit"><span class="grip" aria-hidden="true">⠿</span><b>${t(d.name)}</b>${w.on ? "" : `<span class="w-off">${t("hidden")}</span>`}
-        <span class="mv"><button class="icon" data-wmove="${i}:-1" ${i === 0 ? "disabled" : ""} aria-label="${t("Move up")}">↑</button><button class="icon" data-wmove="${i}:1" ${i === order.length - 1 ? "disabled" : ""} aria-label="${t("Move down")}">↓</button></span>${ctl}</div>
-        <div class="w-body">${inner}</div></section>`;
+        <div class="w-edit">${editBar(w, i, order.length)}</div><div class="w-body">${inner}</div></section>`;
     }).join("");
     return `${filterBar()}${customizer(order)}<div class="wgrid${customizing ? " editing" : ""}">${body || `<div class="card empty full"><p>${t("All sections are hidden. Use “Customise” to turn them back on.")}</p></div>`}</div>`;
+  }
+  function buildWidgets() {
+    const W = { latest: { html: latestCard() }, favs: { html: favCard() }, profile: { html: profileCard() }, rating: { html: ratingCards() }, goal: { html: goalCard() }, daily: { html: dailyCard() }, ...statsBlock(), ...extraBlock(), ...analysisBlock() };
+    return ownPeriod(W, Object.keys(WOPTS));
   }
   const dailyCard = () => `<div class="card"><h2>${t("Daily puzzle")}</h2>${TRAINING.dailyTile()}</div>`;
   // The newest game with a one-click analysis button
@@ -444,9 +447,10 @@
     const F = favs(), L = hist().filter((g) => F[g.id]).sort((a, b) => F[b.id] - F[a.id]);
     if (!L.length) return "";
     const res = { w: t("Win"), l: t("Loss"), d: t("Draw") };
-    return `<div class="card"><h2>${t("Favourite games")}</h2><ul class="fav-list">${L.slice(0, 8).map((g) => `<li>${favBtn(g)}
+    const n = wopt("favs").n;
+    return `<div class="card"><h2>${t("Favourite games")}</h2><ul class="fav-list">${L.slice(0, n).map((g) => `<li>${favBtn(g)}
       <a ${TARGET} href="${glink(g)}"><span class="pill ${g.res}">${res[g.res]}</span> <b>${esc(g.opp)}</b> <span class="muted">(${g.oR || "?"}) · ${new Date(g.t * 1000).toLocaleDateString(KB_I18N.locale())} · ${MODES[g.tc] || g.tc}</span></a></li>`).join("")}</ul>
-      ${L.length > 8 ? `<a class="btn sm" href="#games/favs">${t("All {n} favourites", { n: L.length })}</a>` : ""}</div>`;
+      ${L.length > n ? `<a class="btn sm" href="#games/favs">${t("All {n} favourites", { n: L.length })}</a>` : ""}</div>`;
   }
   function noAccount() {
     return `<div class="card empty"><div class="big">♟️</div><h2>${t("Connect your account")}</h2>
@@ -513,17 +517,16 @@
     const extra = (tac || pr) ? `<div class="card rate"><div class="lbl">${t("Puzzles")}</div><div class="val">${tac ? tac.rating : "–"}</div><div class="sub">${t("Best tactics rating")}</div><div class="sub">${pr ? t("Puzzle Rush best: {n}", { n: pr.score }) : "&nbsp;"}</div></div>` : "";
     return cards || extra ? `<div class="grid kpis">${cards}${extra}</div>` : "";
   }
-  function statsBlock() {
-    const list = filtered();
+  function statsBlock(list = filtered()) {
     if (!list.length) return { kpis: { full: 1, html: `<div class="card empty"><p>${filt.mode === "all" ? t("No games in this period.") : t("No games in this period / mode.")}</p></div>` } };
     const W = list.filter((g) => g.res === "w").length, D = list.filter((g) => g.res === "d").length, L = list.filter((g) => g.res === "l").length;
     const asW = list.filter((g) => g.c === "w"), asB = list.filter((g) => g.c === "b");
     const accs = list.map(accOf).filter((v) => v != null);
     const modeCounts = {}; list.forEach((g) => (modeCounts[g.tc] = (modeCounts[g.tc] || 0) + 1));
-    const main = filt.mode !== "all" ? filt.mode : Object.entries(modeCounts).sort((a, b) => b[1] - a[1])[0][0];
+    const tm = wopt("trend").mode, main = filt.mode !== "all" ? filt.mode : tm && modeCounts[tm] ? tm : Object.entries(modeCounts).sort((a, b) => b[1] - a[1])[0][0];
     // ratings of chess.com and Lichess are not comparable: the curve follows the source with more games in this mode
     const inMode = list.filter((g) => g.tc === main), liMain = inMode.filter(isLi).length * 2 > inMode.length;
-    const series = hist().filter((g) => g.tc === main && g.r === "chess" && isLi(g) === liMain && g.t >= Date.now() / 1000 - (filt.period === "all" ? 1e9 : +filt.period) * 86400).reverse().map((g) => g.me);
+    const series = inMode.filter((g) => isLi(g) === liMain).reverse().map((g) => g.me);
     // Wochentage
     const wd = Array.from({ length: 7 }, () => ({ n: 0, w: 0 }));
     list.forEach((g) => { const d = (new Date(g.t * 1000).getDay() + 6) % 7; wd[d].n++; if (g.res === "w") wd[d].w++; });
@@ -534,9 +537,12 @@
     const top = (o) => Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, 4);
     const termList = (o, n) => (top(o).map(([k, v]) => `<li><b>${HOW[k] || esc(k)}</b> ${v} <span class="muted">(${pct(v, n)}%)</span></li>`).join("") || `<li class="muted">–</li>`);
     // Eröffnungen
-    const ops = {};
-    list.forEach((g) => { const o = (ops[g.op] = ops[g.op] || { n: 0, w: 0, d: 0 }); o.n++; if (g.res === "w") o.w++; if (g.res === "d") o.d++; });
-    const opRows = Object.entries(ops).sort((a, b) => b[1].n - a[1].n).slice(0, 8).map(([k, o]) => `<tr><td>${esc(k && k !== "Unbekannt" ? k : t("Unknown"))}</td><td class="n">${o.n}</td><td class="n"><div class="mini-bar"><i style="width:${pct(o.w, o.n)}%"></i></div></td><td class="n"><b>${pct(o.w, o.n)}%</b></td></tr>`).join("");
+    const oo = wopt("openings"), ops = {};
+    list.filter((g) => oo.color === "all" || g.c === oo.color).forEach((g) => { const o = (ops[g.op] = ops[g.op] || { n: 0, w: 0, d: 0, acc: [] }); o.n++; if (g.res === "w") o.w++; if (g.res === "d") o.d++; const a = accOf(g); if (a != null) o.acc.push(a); });
+    // by win rate or accuracy: openings played at least twice (or once, if there are not enough), ties by games
+    const opList = Object.entries(ops), many = opList.filter(([, o]) => o.n >= 2).length >= Math.min(3, opList.length) ? opList.filter(([, o]) => o.n >= 2) : opList;
+    const opKey = { n: (o) => o.n, win: (o) => o.w / o.n, acc: (o) => (o.acc.length ? avg(o.acc) : -1) }[oo.sort] || ((o) => o.n);
+    const opRows = (oo.sort === "n" ? opList : many).sort((a, b) => opKey(b[1]) - opKey(a[1]) || b[1].n - a[1].n).slice(0, oo.n).map(([k, o]) => `<tr><td>${esc(k && k !== "Unbekannt" ? k : t("Unknown"))}</td><td class="n">${o.n}</td><td class="n"><div class="mini-bar"><i style="width:${pct(o.w, o.n)}%"></i></div></td><td class="n"><b>${pct(o.w, o.n)}%</b></td>${oo.sort === "acc" ? `<td class="n">${f1(o.acc.length ? avg(o.acc) : null)}</td>` : ""}</tr>`).join("");
     const longGames = avg(list.map((g) => g.mv).filter(Boolean));
     return {
       kpis: { full: 1, html: `<div class="grid kpis" style="margin:0">
@@ -547,30 +553,31 @@
       trend: { html: `<div class="card"><h2>${t("Rating · {mode}", { mode: MODES[main] || main })}${both() ? ` <span class="src-tag">${liMain ? "Lichess" : "chess.com"}</span>` : ""}</h2>${lineChart(series, { step: 25, color: "#8f9bff", fmt: (v) => Math.round(v) })}</div>` },
       results: { html: `<div class="card"><h2>${t("Results")}</h2><div class="donutwrap">${donut([{ v: W, c: "#5fd39a" }, { v: D, c: "#8d96a8" }, { v: L, c: "#ff6b6b" }])}
         <div class="legend" style="flex-direction:column;margin:0"><span><i style="background:#5fd39a"></i>${t("Wins {n}", { n: W })}</span><span><i style="background:#8d96a8"></i>${t("Draws {n}", { n: D })}</span><span><i style="background:#ff6b6b"></i>${t("Losses {n}", { n: L })}</span></div></div></div>` },
-      heat: { html: `<div class="card"><h2>${t("Activity over the last 26 weeks")}</h2>${heatmap(hist().filter((g) => g.r === "chess"))}</div>` },
+      heat: { html: `<div class="card"><h2>${t("Activity over the last {n} weeks", { n: wopt("heat").weeks })}</h2>${heatmap(hist().filter((g) => g.r === "chess"), wopt("heat").weeks)}</div>` },
       weekday: { html: `<div class="card"><h2>${t("Win rate by weekday")}</h2>${bars(wdItems, { color: "#8f9bff" })}</div>` },
-      openings: { html: `<div class="card"><h2>${t("Most played openings")}</h2><table><thead><tr><th>${t("Opening")}</th><th class="n">${t("Games")}</th><th></th><th class="n">${t("Wins")}</th></tr></thead><tbody>${opRows}</tbody></table></div>` },
+      openings: { html: `<div class="card"><h2>${{ win: t("Openings by win rate"), acc: t("Openings by accuracy") }[oo.sort] || t("Most played openings")}${oo.color !== "all" ? " · " + (oo.color === "w" ? t("White") : t("Black")) : ""}</h2><table><thead><tr><th>${t("Opening")}</th><th class="n">${t("Games")}</th><th></th><th class="n">${t("Wins")}</th>${oo.sort === "acc" ? `<th class="n">${t("Accuracy")}</th>` : ""}</tr></thead><tbody>${opRows || `<tr><td class="muted" colspan="5">–</td></tr>`}</tbody></table></div>` },
       endings: { html: `<div class="card"><h2>${t("How games end")}</h2><div class="two"><div><h3 class="up">${t("Wins by")}</h3><ul class="plain">${termList(wins, W)}</ul></div><div><h3 class="down">${t("Losses by")}</h3><ul class="plain">${termList(losses, L)}</ul></div></div></div>` },
     };
   }
 
   // ---------- Anpassbare Übersicht: Widgets ----------
   // full: always the whole width; wide: wide by default; off: hidden until turned on
+  // the order, on/off and width a new overview starts with (and "Reset" goes back to)
   const WIDGETS = [
     { id: "latest", name: "Latest game", desc: "Your newest game with a button to analyse it.", full: 1 },
-    { id: "favs", name: "Favourite games", desc: "The games you marked with a star, one click away." },
-    { id: "profile", name: "Profile", desc: "Your chess.com and Lichess profile.", full: 1 },
     { id: "rating", name: "Ratings", desc: "Current rating per mode, its change and your record.", full: 1 },
+    { id: "kpis", name: "Key figures", desc: "Games, win rate, accuracy and game length.", full: 1 },
+    { id: "daily", name: "Daily puzzle", desc: "Today's puzzle from the training." },
     { id: "goal", name: "Rating goal", desc: "Set a target rating and follow your progress." },
     { id: "form", name: "Recent form", desc: "Your last ten games at a glance and your streaks." },
-    { id: "daily", name: "Daily puzzle", desc: "Today's puzzle from the training." },
-    { id: "kpis", name: "Key figures", desc: "Games, win rate, accuracy and game length.", full: 1 },
     { id: "trend", name: "Rating history", desc: "How your rating developed in the period." },
-    { id: "results", name: "Results", desc: "Wins, draws and losses as a ring." },
     { id: "opponents", name: "Stronger and weaker opponents", desc: "How you score against higher and lower rated players." },
-    { id: "accTrend", name: "Accuracy trend", desc: "The accuracy of your reviewed games over time.", off: 1 },
+    { id: "accTrend", name: "Accuracy trend", desc: "The accuracy of your reviewed games over time." },
     { id: "heat", name: "Activity", desc: "On which days you played." },
-    { id: "weekday", name: "Weekdays", desc: "Your win rate per weekday." },
+    { id: "quality", name: "Move quality", desc: "The labels of your moves in reviewed games." },
+    { id: "results", name: "Results", desc: "Wins, draws and losses as a ring.", off: 1 },
+    { id: "favs", name: "Favourite games", desc: "The games you marked with a star, one click away.", off: 1 },
+    { id: "weekday", name: "Weekdays", desc: "Your win rate per weekday.", off: 1 },
     { id: "hours", name: "Time of day", desc: "Your win rate at night, in the morning, afternoon and evening.", off: 1 },
     { id: "colors", name: "White and Black", desc: "Results and favourite openings per colour.", off: 1 },
     { id: "rivals", name: "Frequent opponents", desc: "The players you meet most often and your score against them.", off: 1 },
@@ -578,9 +585,41 @@
     { id: "length", name: "Game length", desc: "Your win rate in short and long games.", off: 1 },
     { id: "openings", name: "Openings", desc: "Your most played openings and how they go." },
     { id: "endings", name: "How games end", desc: "Checkmate, resignation, time – how you win and lose." },
-    { id: "quality", name: "Move quality", desc: "The labels of your moves in reviewed games." },
+    { id: "profile", name: "Profile", desc: "Your chess.com and Lichess profile.", full: 1 },
   ];
   const WMAP = Object.fromEntries(WIDGETS.map((w) => [w.id, w]));
+  // Settings of single widgets: [key, label, choices [value, label], default]. "period" is the widget's own period,
+  // "" follows the filter above the overview.
+  const PERIOD = () => ["period", t("Period"), [["", t("Like the filter above")], ["10", t("10 days")], ["30", t("30 days")], ["90", t("90 days")], ["365", t("12 months")], ["all", t("All time")], ["g20", t("Last {n} games", { n: 20 })], ["g50", t("Last {n} games", { n: 50 })], ["g100", t("Last {n} games", { n: 100 })]], ""];
+  const NUM = (list, d) => ["n", t("Shown"), list.map((n) => [n, String(n)]), d];
+  const WOPTS = {
+    openings: () => [NUM([3, 5, 8, 10, 15], 8), ["sort", t("Sort by"), [["n", t("Most played")], ["win", t("Win rate")], ["acc", t("Accuracy")]], "n"], ["color", t("Colour"), [["all", t("Both")], ["w", t("White")], ["b", t("Black")]], "all"], PERIOD()],
+    bestWins: () => [["by", t("Sort by"), [["oR", t("Opponent rating")], ["acc", t("Accuracy")], ["gap", t("Rating gap")]], "oR"], NUM([3, 5, 8, 10], 5), PERIOD()],
+    accTrend: () => [PERIOD()],
+    rivals: () => [NUM([4, 6, 10, 15], 6), ["sort", t("Sort by"), [["n", t("Games")], ["score", t("Score")]], "n"], PERIOD()],
+    form: () => [NUM([5, 10, 15, 20], 10)],
+    heat: () => [["weeks", t("Weeks"), [[13, "13"], [26, "26"], [52, "52"]], 26]],
+    trend: () => [["mode", t("Mode"), [["", t("Most played")], ...Object.entries(MODES)], ""], PERIOD()],
+    favs: () => [NUM([5, 8, 12, 20], 8)],
+    opponents: () => [PERIOD()], results: () => [PERIOD()], weekday: () => [PERIOD()], hours: () => [PERIOD()],
+    colors: () => [PERIOD()], length: () => [PERIOD()], endings: () => [PERIOD()], kpis: () => [PERIOD()],
+  };
+  function wopt(id) {
+    const w = (Array.isArray(SET.widgets) ? SET.widgets : []).find((x) => x.id === id), o = (w && w.opt) || {}, out = {};
+    (WOPTS[id] ? WOPTS[id]() : []).forEach(([k, , ch, d]) => { const v = o[k]; out[k] = v !== undefined && ch.some(([cv]) => String(cv) === String(v)) ? ch.find(([cv]) => String(cv) === String(v))[0] : d; });
+    return out;
+  }
+  // the widgets with their own period are drawn from their own list of games, with a small label for the period
+  function ownPeriod(W, ids) {
+    ids.forEach((id) => {
+      const p = wopt(id).period; if (!p) return;
+      const list = filtered(p), b = list.length ? { ...statsBlock(list), ...extraBlock(list) } : {};
+      const label = PERIOD()[2].find(([v]) => v === p)[1], tag = ` <span class="src-tag" title="${esc(t("Own period of this widget"))}">${esc(label)}</span>`;
+      const html = b[id] && b[id].html;
+      W[id] = { html: html ? (html.includes("</h2>") ? html.replace("</h2>", tag + "</h2>") : `<div class="w-tag">${tag}</div>${html}`) : `<div class="card"><h2>${t(WMAP[id].name)}${tag}</h2><p class="muted">${t("No games in this period.")}</p></div>` };
+    });
+    return W;
+  }
   const isWide = (w) => !!WMAP[w.id].full || (w.size ? w.size === "wide" : !!WMAP[w.id].wide);
   let customizing = false, goalEditing = false;
   function widgetOrder() {
@@ -589,6 +628,16 @@
     // a widget that is new since the order was saved goes to its usual place
     WIDGETS.forEach((d, i) => { if (!out.find((w) => w.id === d.id)) out.splice(Math.min(i, out.length), 0, { id: d.id, on: !d.off }); });
     return out;
+  }
+  // the buttons on a widget while customising
+  function editBar(w, i, n) {
+    const d = WMAP[w.id];
+    const ctl = w.on
+      ? `${d.full ? "" : `<button class="btn sm" data-wsize="${w.id}" title="${isWide(w) ? t("Make narrow") : t("Make wide")}">${isWide(w) ? t("Narrow") : t("Wide")}</button>`}<button class="btn sm w-x" data-whide="${w.id}" title="${t("Hide")}" aria-label="${t("Hide")}">✕</button>`
+      : `<button class="btn sm primary" data-wshow="${w.id}">+ ${t("Show")}</button>`;
+    const opt = WOPTS[w.id] && w.on ? `<button class="btn sm w-x" data-wopt="${w.id}" title="${t("Widget settings")}" aria-label="${t("Widget settings")}" aria-expanded="false">⚙</button>` : "";
+    return `<span class="grip" aria-hidden="true">⠿</span><b>${t(d.name)}</b>${w.on ? "" : `<span class="w-off">${t("hidden")}</span>`}${opt}
+      <span class="mv"><button class="icon" data-wmove="${w.id}:-1" ${i === 0 ? "disabled" : ""} aria-label="${t("Move up")}">↑</button><button class="icon" data-wmove="${w.id}:1" ${i === n - 1 ? "disabled" : ""} aria-label="${t("Move down")}">↓</button></span>${ctl}`;
   }
   // the bar above the widgets while customising; the widgets themselves carry their buttons
   function customizer(order) {
@@ -605,12 +654,11 @@
   const wdlBar = (L) => { const r = wdl(L), n = L.length || 1; return `<div class="stack thin"><div style="width:${(r.W / n) * 100}%;background:${RES_COL.w}"></div><div style="width:${(r.D / n) * 100}%;background:${RES_COL.d}"></div><div style="width:${(r.L / n) * 100}%;background:${RES_COL.l}"></div></div>`; };
   const resWord = (r) => ({ w: t("Win"), l: t("Loss"), d: t("Draw") }[r]);
   const srcTag = (g) => (both() && SET.source === "all" ? ` <span class="src-tag">${isLi(g) ? "Lichess" : "chess.com"}</span>` : "");
-  function extraBlock() {
-    const list = filtered();
+  function extraBlock(list = filtered()) {
     if (!list.length) return {};
     const out = {};
     // Recent form: oldest of the last ten on the left
-    const last = list.slice(0, 10).reverse();
+    const last = list.slice(0, wopt("form").n).reverse();
     let streak = 0; const sr = list[0].res; for (const g of list) { if (g.res !== sr) break; streak++; }
     let best = 0, run = 0; list.slice().reverse().forEach((g) => { run = g.res === "w" ? run + 1 : 0; best = Math.max(best, run); });
     const sw = { w: t(streak === 1 ? "{n} win in a row" : "{n} wins in a row", { n: streak }), l: t(streak === 1 ? "{n} loss in a row" : "{n} losses in a row", { n: streak }), d: t(streak === 1 ? "{n} draw in a row" : "{n} draws in a row", { n: streak }) }[sr];
@@ -643,11 +691,12 @@
     // Frequent opponents
     const opp = {};
     list.forEach((g) => { const k = (isLi(g) ? "li:" : "cc:") + lc(g.opp); (opp[k] = opp[k] || []).push(g); });
-    const riv = Object.values(opp).filter((L) => L.length >= 2).sort((a, b) => b.length - a.length).slice(0, 6);
+    const ro = wopt("rivals"), riv = Object.values(opp).filter((L) => L.length >= 2).sort((a, b) => (ro.sort === "score" ? score(b) - score(a) : 0) || b.length - a.length).slice(0, ro.n);
     out.rivals = { html: `<div class="card"><h2>${t("Frequent opponents")}</h2>${riv.length ? `<table><thead><tr><th>${t("Opponent")}</th><th class="n">${t("Games")}</th><th class="n">${t("W / D / L")}</th><th class="n">${t("Score")}</th></tr></thead><tbody>${riv.map((L) => { const r = wdl(L); return `<tr><td><b>${plink(L[0])}</b>${srcTag(L[0])}</td><td class="n">${L.length}</td><td class="n">${r.W} / ${r.D} / ${r.L}</td><td class="n"><b>${score(L)}%</b></td></tr>`; }).join("")}</tbody></table>` : `<p class="muted">${t("You have not met anyone twice in this period.")}</p>`}</div>` };
     // Best wins
-    const wins = list.filter((g) => g.res === "w" && g.oR).sort((a, b) => b.oR - a.oR).slice(0, 5);
-    out.bestWins = { html: `<div class="card"><h2>${t("Best wins")}</h2>${wins.length ? `<ul class="plain wins">${wins.map((g) => `<li><a ${TARGET} href="${glink(g)}"><b class="or">${g.oR}</b><span><b>${esc(g.opp)}</b>${srcTag(g)}<small class="muted">${new Date(g.t * 1000).toLocaleDateString(KB_I18N.locale())} · ${MODES[g.tc] || g.tc} · ${g.c === "w" ? t("White") : t("Black")}${g.me ? " · " + t("you: {r}", { r: g.me }) : ""}</small></span></a></li>`).join("")}</ul>` : `<p class="muted">${t("No wins in this period yet.")}</p>`}</div>` };
+    const bo = wopt("bestWins"), bKey = { oR: (g) => g.oR, acc: (g) => accOf(g) ?? -1, gap: (g) => g.oR - (g.me || g.oR) }[bo.by] || ((g) => g.oR);
+    const wins = list.filter((g) => g.res === "w" && g.oR && (bo.by !== "acc" || accOf(g) != null)).sort((a, b) => bKey(b) - bKey(a) || b.oR - a.oR).slice(0, bo.n);
+    out.bestWins = { html: `<div class="card"><h2>${t("Best wins")}</h2>${wins.length ? `<ul class="plain wins">${wins.map((g) => `<li><a ${TARGET} href="${glink(g)}"><b class="or">${g.oR}</b><span><b>${esc(g.opp)}</b>${srcTag(g)}<small class="muted">${new Date(g.t * 1000).toLocaleDateString(KB_I18N.locale())} · ${MODES[g.tc] || g.tc} · ${g.c === "w" ? t("White") : t("Black")}${g.me ? " · " + t("you: {r}", { r: g.me }) : ""}${bo.by === "acc" ? " · " + t("accuracy {a}", { a: f1(accOf(g)) }) : bo.by === "gap" && g.me ? " · +" + (g.oR - g.me) : ""}</small></span></a></li>`).join("")}</ul>` : `<p class="muted">${bo.by === "acc" ? t("No reviewed wins in this period yet.") : t("No wins in this period yet.")}</p>`}</div>` };
     // Game length
     const lens = [[t("up to 25 moves"), 0, 25], [t("26–40"), 26, 40], [t("41–60"), 41, 60], [t("over 60"), 61, 1e9]].map(([l, a, b]) => {
       const L = list.filter((g) => g.mv && g.mv >= a && g.mv <= b);
@@ -702,34 +751,158 @@
   }
   function bindCustomize() {
     const cb = $("#custBtn"); if (cb) cb.onclick = () => { customizing = !customizing; route(); };
-    // keeps the scroll position: the page is drawn again after every change
+    // "Show all" and "Reset" draw the page again (keeping the scroll position); every other change happens in place
     const sv = (order) => { const y = scrollY; SET.widgets = order; saveSet(); route(); scrollTo(0, y); };
-    const upd = (id, f) => sv(widgetOrder().map((w) => (w.id === id ? f(w) : w)));
-    document.querySelectorAll("[data-wtoggle]").forEach((c) => (c.onchange = () => upd(c.dataset.wtoggle, (w) => ({ ...w, on: c.checked }))));
-    document.querySelectorAll("[data-whide]").forEach((b) => (b.onclick = () => upd(b.dataset.whide, (w) => ({ ...w, on: false }))));
-    document.querySelectorAll("[data-wshow]").forEach((b) => (b.onclick = () => upd(b.dataset.wshow, (w) => ({ ...w, on: true }))));
-    document.querySelectorAll("[data-wsize]").forEach((b) => (b.onclick = () => upd(b.dataset.wsize, (w) => ({ ...w, size: isWide(w) ? "narrow" : "wide" }))));
-    document.querySelectorAll("[data-wmove]").forEach((b) => (b.onclick = () => {
-      const [i, dir] = b.dataset.wmove.split(":").map(Number), o = widgetOrder();
-      [o[i], o[i + dir]] = [o[i + dir], o[i]]; sv(o);
-    }));
-    // drag and drop, in the list and on the overview itself
-    let drag = null;
-    const clear = () => document.querySelectorAll(".drop-before, .drop-after").forEach((e) => e.classList.remove("drop-before", "drop-after"));
-    const after = (e, el) => { const r = el.getBoundingClientRect(); return (e.clientX - r.left) / r.width + (e.clientY - r.top) / r.height > 1; };
-    document.querySelectorAll("[data-wdrag]").forEach((el) => {
-      el.draggable = true;
-      el.ondragstart = (e) => { if (e.target !== el) return; drag = el.dataset.wdrag; e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", drag); el.classList.add("dragging"); };
-      el.ondragend = () => { el.classList.remove("dragging"); drag = null; clear(); };
-      el.ondragover = (e) => { if (!drag || drag === el.dataset.wdrag) return; e.preventDefault(); clear(); el.classList.add(after(e, el) ? "drop-after" : "drop-before"); };
-      el.ondragleave = () => el.classList.remove("drop-before", "drop-after");
-      el.ondrop = (e) => {
-        e.preventDefault(); if (!drag || drag === el.dataset.wdrag) return;
-        const o = widgetOrder(), from = o.findIndex((w) => w.id === drag), [it] = o.splice(from, 1);
-        const to = o.findIndex((w) => w.id === el.dataset.wdrag) + (after(e, el) ? 1 : 0);
-        o.splice(to, 0, it); drag = null; sv(o);
+    const grid = document.querySelector(".wgrid.editing");
+    if (grid) editMode(grid);
+    function editMode(grid) {
+    const secs = () => [...grid.querySelectorAll(":scope > [data-wdrag]")];
+    // the order as it stands in the page, with the settings of each widget
+    const save = () => {
+      const by = Object.fromEntries(widgetOrder().map((w) => [w.id, w]));
+      SET.widgets = secs().map((el) => by[el.dataset.wdrag]).filter(Boolean); saveSet();
+      const n = SET.widgets.filter((w) => w.on).length, c = document.querySelector(".cust-bar .custom-btns .muted");
+      if (c) c.textContent = t("{n} of {m} shown", { n, m: SET.widgets.length });
+    };
+    // a widget's buttons drawn again (after a change, or because it moved to the first or last place)
+    const bar = (el) => {
+      const L = secs(), i = L.indexOf(el), w = widgetOrder().find((x) => x.id === el.dataset.wdrag);
+      el.classList.toggle("off", !w.on); el.classList.toggle("full", isWide(w));
+      el.querySelector(".w-edit").innerHTML = editBar(w, i, L.length);
+      bindBar(el);
+    };
+    const bars = () => secs().forEach((el, i, L) => { const [up, dn] = el.querySelectorAll("[data-wmove]"); up.disabled = i === 0; dn.disabled = i === L.length - 1; });
+    // the other widgets slide to their new places instead of jumping (FLIP)
+    const flip = (change, keep) => {
+      const L = secs(), before = new Map(L.map((e) => [e, e.getBoundingClientRect()]));
+      change();
+      if (REDUCED) return;
+      L.forEach((e) => {
+        if (e === keep) return;
+        const a = before.get(e), b = e.getBoundingClientRect(), dx = a.left - b.left, dy = a.top - b.top;
+        if (dx || dy) e.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "none" }], { duration: 260, easing: "cubic-bezier(.2,.8,.2,1)" });
+      });
+    };
+    const upd = (el, f) => { const o = widgetOrder().map((w) => (w.id === el.dataset.wdrag ? f(w) : w)); SET.widgets = o; flip(() => bar(el)); save(); };
+    // a widget drawn again with its current settings, nothing else on the page changes
+    const redraw = (el) => {
+      const id = el.dataset.wdrag, d = WMAP[id], W = buildWidgets(), html = W[id] && W[id].html;
+      el.querySelector(".w-body").innerHTML = html || `<div class="card w-ph"><h2>${t(d.name)}</h2><p class="muted">${t(d.desc)}</p><p class="muted">${t("Nothing to show here yet.")}</p></div>`;
+    };
+    // the settings of a widget open inside it, below its bar
+    const options = (el) => {
+      const id = el.dataset.wdrag, old = el.querySelector(".w-opt"), btn = el.querySelector("[data-wopt]");
+      if (old) { old.remove(); if (btn) btn.setAttribute("aria-expanded", "false"); return; }
+      const cur = wopt(id), box = document.createElement("div");
+      box.className = "w-opt";
+      box.innerHTML = WOPTS[id]().map(([k, label, ch]) => `<label><span>${esc(label)}</span><select data-k="${k}">${ch.map(([v, l]) => `<option value="${esc(String(v))}" ${String(v) === String(cur[k]) ? "selected" : ""}>${esc(l)}</option>`).join("")}</select></label>`).join("");
+      el.querySelector(".w-edit").after(box);
+      if (btn) btn.setAttribute("aria-expanded", "true");
+      box.querySelectorAll("select").forEach((sel) => (sel.onchange = () => {
+        const o = widgetOrder(), w = o.find((x) => x.id === id), def = WOPTS[id]().find(([k]) => k === sel.dataset.k);
+        const v = typeof def[3] === "number" ? +sel.value : sel.value;
+        w.opt = { ...(w.opt || {}), [sel.dataset.k]: v };
+        if (String(v) === String(def[3])) delete w.opt[sel.dataset.k]; // the default needs no entry
+        if (!Object.keys(w.opt).length) delete w.opt;
+        SET.widgets = o; saveSet(); redraw(el);
+      }));
+      const first = box.querySelector("select"); if (first) first.focus();
+    };
+    function bindBar(el) {
+      const b = (sel, fn) => { const x = el.querySelector(sel); if (x) x.onclick = (e) => { e.stopPropagation(); fn(); }; };
+      b("[data-wopt]", () => options(el));
+      b("[data-whide]", () => { const o = el.querySelector(".w-opt"); if (o) o.remove(); upd(el, (w) => ({ ...w, on: false })); });
+      b("[data-wshow]", () => upd(el, (w) => ({ ...w, on: true })));
+      b("[data-wsize]", () => upd(el, (w) => ({ ...w, size: isWide(w) ? "narrow" : "wide" })));
+      el.querySelectorAll("[data-wmove]").forEach((x) => (x.onclick = (e) => {
+        e.stopPropagation();
+        const dir = +x.dataset.wmove.split(":")[1], L = secs(), i = L.indexOf(el), other = L[i + dir];
+        if (!other) return;
+        flip(() => grid.insertBefore(el, dir < 0 ? other : other.nextElementSibling));
+        bars(); save();
+        const nb = el.querySelector(`[data-wmove="${el.dataset.wdrag}:${dir}"]`); if (nb && !nb.disabled) nb.focus();
+      }));
+    }
+    secs().forEach(bindBar);
+
+    // Dragging, like on a phone home screen: the widget itself lifts off and follows the pointer (no copy, so nothing
+    // starts again), an empty hole keeps its place, and the hole moves as soon as the widget's middle is over another one.
+    // Mouse: starts after a few pixels. Touch: at once on the widget's bar, after a short hold on its content (so it scrolls).
+    let D = null;
+    const others = () => secs().filter((e) => e !== D.el);
+    const over = () => {
+      const cx = D.x - D.dx + D.w / 2, cy = D.y - D.dy + D.h / 2;
+      return others().find((e) => { const r = e.getBoundingClientRect(); return cx > r.left && cx < r.right && cy > r.top && cy < r.bottom; }) || null;
+    };
+    const place = () => {
+      const el = over();
+      if (el === D.last) return; // the hole moved for this widget already: wait until the middle has left it
+      D.last = el;
+      if (!el) return;
+      const holeFirst = el.compareDocumentPosition(D.hole) & Node.DOCUMENT_POSITION_PRECEDING; // the hole is before it
+      flip(() => grid.insertBefore(D.hole, holeFirst ? el.nextElementSibling : el), D.el);
+    };
+    const scroller = () => {
+      if (!D || !D.on) return;
+      const edge = 70, y = D.y, v = y < edge + 60 ? -(edge + 60 - y) : y > innerHeight - edge ? y - (innerHeight - edge) : 0;
+      if (v) { scrollBy(0, v * 0.3); place(); }
+      D.raf = requestAnimationFrame(scroller);
+    };
+    const move = () => { if (D && D.on) D.el.style.transform = `translate(${D.x - D.x0}px, ${D.y - D.y0}px) scale(1.02)`; };
+    const lift = () => {
+      const el = D.el, r = el.getBoundingClientRect();
+      D.dx = D.x0 - r.left; D.dy = D.y0 - r.top; D.w = r.width; D.h = r.height; D.left = r.left; D.top = r.top;
+      const hole = document.createElement("div");
+      hole.className = "w-hole" + (el.classList.contains("full") ? " full" : ""); hole.style.height = r.height + "px";
+      grid.insertBefore(hole, el); D.hole = hole;
+      el.classList.add("lifted");
+      Object.assign(el.style, { left: r.left + "px", top: r.top + "px", width: r.width + "px", height: r.height + "px" });
+      D.on = true; D.last = null;
+      document.body.classList.add("w-dragging");
+      window.addEventListener("touchmove", noScroll, { passive: false }); // the finger moves the widget now, not the page
+      if (navigator.vibrate && D.touch) try { navigator.vibrate(10); } catch {}
+      move();
+      D.raf = requestAnimationFrame(scroller);
+    };
+    const drop = () => {
+      const d = D; D = null; if (!d) return;
+      clearTimeout(d.hold); cancelAnimationFrame(d.raf);
+      window.removeEventListener("pointermove", onMove); window.removeEventListener("pointerup", drop); window.removeEventListener("pointercancel", drop);
+      if (!d.on) return;
+      window.removeEventListener("touchmove", noScroll);
+      document.body.classList.remove("w-dragging");
+      const from = d.el.getBoundingClientRect();
+      grid.insertBefore(d.el, d.hole); d.hole.remove();
+      d.el.classList.remove("lifted"); d.el.removeAttribute("style");
+      const to = d.el.getBoundingClientRect();
+      if (!REDUCED) d.el.animate([{ transform: `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(1.02)` }, { transform: "none" }], { duration: 220, easing: "cubic-bezier(.2,.8,.2,1)" });
+      bars(); save();
+    };
+    function onMove(e) {
+      if (!D) return;
+      D.x = e.clientX; D.y = e.clientY;
+      if (!D.on) {
+        const far = Math.hypot(D.x - D.x0, D.y - D.y0) > (D.touch ? 8 : 3);
+        if (far && D.touch && !D.bar) { drop(); return; } // the finger moved before the hold: it scrolls
+        if (far) lift();
+        return;
+      }
+      e.preventDefault(); move(); place();
+    }
+    function noScroll(e) { e.preventDefault(); }
+    secs().forEach((el) => {
+      el.ondragstart = (e) => e.preventDefault(); // no native drag of images or links inside
+      el.onpointerdown = (e) => {
+        if (D || e.button > 0 || e.target.closest("button, a, input, select, label, .w-opt")) return;
+        const bar = !!e.target.closest(".w-edit");
+        D = { el, bar, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, touch: e.pointerType !== "mouse", on: false };
+        if (D.touch && !bar) D.hold = setTimeout(() => D && !D.on && lift(), 300);
+        if (e.pointerType === "mouse") e.preventDefault(); // no text selection while dragging
+        window.addEventListener("pointermove", onMove, { passive: false });
+        window.addEventListener("pointerup", drop); window.addEventListener("pointercancel", drop);
       };
     });
+    }
     const done = $("#custDone"); if (done) done.onclick = () => { customizing = false; route(); };
     const all = $("#custAll"); if (all) all.onclick = () => sv(widgetOrder().map((w) => ({ ...w, on: true })));
     const rs = $("#custReset"); if (rs) rs.onclick = () => sv(undefined);
@@ -1075,7 +1248,7 @@
       <h2>${esc(g.name)} <span class="src-tag">${site}</span></h2></div><a class="btn" href="#overview">${t("Back to my overview")}</a></div>`;
     if (g.err && !g.profile && !g.liprofile) return head + `<div class="card empty"><div class="big">?</div><h2>${esc(g.err)}</h2><p>${t("Check the spelling and the site (chess.com or Lichess).")}</p></div>`;
     if (!g.profile && !g.liprofile) return head + `<div class="card empty"><div class="big">⟳</div><h2>${t("Loading data for {u} …", { u: esc(g.name) })}</h2></div>`;
-    const W = { profile: { html: profileCard() }, rating: { html: ratingCards() }, ...statsBlock(), ...extraBlock() };
+    const W = ownPeriod({ profile: { html: profileCard() }, rating: { html: ratingCards() }, ...statsBlock(), ...extraBlock() }, GUEST_W);
     const body = GUEST_W.filter((id) => W[id] && W[id].html).map((id) => `<section class="w${WMAP[id].full || (W[id].full) ? " full" : ""}" data-wid="${id}">${W[id].html}</section>`).join("");
     const n = Object.keys(g.hist).length, err = g.err ? `<p class="down" role="alert">${esc(g.err)}</p>` : "";
     const span = g.loading ? t("Loading games … {n} so far.", { n }) : g.src === "cc" ? t("Games of the last {n} months are loaded.", { n: g.aidx }) : t("The last {n} games are loaded.", { n });

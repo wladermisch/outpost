@@ -227,13 +227,21 @@ body::before { content: ""; position: fixed; inset: -20%; z-index: -1; pointer-e
 .wsw i::after { content: ""; position: absolute; left: 3px; top: 3px; width: 14px; height: 14px; border-radius: 50%; background: var(--text); transition: transform .15s; }
 .wsw input:checked + i { background: var(--accent); } .wsw input:checked + i::after { transform: translateX(16px); }
 .wsw input:focus-visible + i { outline: 2px solid var(--accent2); outline-offset: 2px; }
-.dragging { opacity: .35 !important; }
-.drop-before { box-shadow: -3px 0 0 var(--accent), 0 -3px 0 var(--accent); } .drop-after { box-shadow: 3px 0 0 var(--accent), 0 3px 0 var(--accent); }
+/* dragging a widget: it lifts off and follows the pointer, a hole keeps its place and moves through the others */
+.wgrid > .w.editing.lifted { position: fixed; z-index: 100; margin: 0; pointer-events: none; outline: 1px solid var(--accent); outline-offset: 6px; box-shadow: 0 26px 60px rgba(3,5,16,.75); background: rgba(13,16,32,.92); will-change: transform; }
+/* moving an element in the page starts its CSS animations again: while customising nothing fades or grows in */
+.wgrid.editing > .w, .wgrid.editing > .w * { animation: none !important; }
+.w-hole { border: 2px dashed var(--line2); border-radius: var(--r); background: rgba(122,136,255,.05); }
+.w-hole.full { grid-column: 1 / -1; }
+body.w-dragging, body.w-dragging * { cursor: grabbing !important; user-select: none; }
+body.w-dragging .wgrid > .w.editing:hover:not(.lifted) { outline-color: var(--line2); }
+.wgrid > .w.editing { touch-action: pan-y; } .w.editing .w-edit { touch-action: none; }
 /* customising: the widgets themselves are edited – drag to move, hidden ones greyed out in place */
 .cust-bar { position: sticky; top: 76px; z-index: 5; padding: 14px 20px; box-shadow: 0 8px 24px rgba(5,7,20,.55); } .cust-bar h2 { font-size: 16px; } .cust-bar p { margin: 0; font-size: 13px; }
 .cust-bar .custom-head { align-items: center; }
 .wgrid > .w.editing { outline: 1px dashed var(--line2); outline-offset: 6px; border-radius: var(--r); cursor: grab; transition: opacity .15s, outline-color .15s; }
 .wgrid > .w.editing:hover { outline-color: var(--accent); }
+.w.editing .w-edit .grip { cursor: grab; font-size: 16px; color: var(--muted); }
 .w.editing .w-body { pointer-events: none; user-select: none; }
 .w.editing.off { outline-style: dotted; }
 .w.editing.off .w-body { opacity: .32; filter: grayscale(1); }
@@ -242,6 +250,9 @@ body::before { content: ""; position: fixed; inset: -20%; z-index: -1; pointer-e
 .w-edit .mv { display: inline-flex; gap: 2px; } .w-edit .mv .icon { background: none; border: 1px solid var(--line); color: var(--muted); border-radius: 6px; width: 26px; height: 26px; cursor: pointer; font: inherit; }
 .w-edit .w-x { padding: 4px 9px; }
 .w-edit .mv .icon:hover:not(:disabled) { color: var(--text); border-color: var(--line2); } .w-edit .mv .icon:disabled { opacity: .3; cursor: default; }
+.w-opt { display: flex; flex-wrap: wrap; gap: 10px 14px; margin: 0 0 10px; padding: 10px 12px; border: 1px solid var(--line2); border-radius: 10px; background: var(--panel2); }
+.w-opt label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); } .w-opt select { min-width: 120px; }
+.w-tag { margin: 0 0 6px; text-align: right; }
 .w-ph h2 { margin: 0 0 6px; } .w-ph p { margin: 4px 0; }
 /* favourites */
 .fav { background: none; border: 0; padding: 0 6px 0 0; font-size: 17px; line-height: 1; color: var(--muted); cursor: pointer; vertical-align: -1px; transition: color .12s, transform .12s; }
