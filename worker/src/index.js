@@ -1,6 +1,6 @@
-// Outpost user counter: stores only a SHA-256 hash of the lower-cased chess.com username
+// Lookout user counter: stores only a SHA-256 hash of the lower-cased chess.com username
 // plus first/last seen timestamps and a visit count. No IP addresses, no names in clear text.
-const ORIGINS = ["https://wladermisch.github.io", "https://outpostchess.pages.dev"];
+const ORIGINS = ["https://wladermisch.github.io", "https://outpostchess.pages.dev", "https://lookout.pages.dev"];
 const NAME = /^[a-z0-9_-]{3,25}$/;
 
 const cors = (req) => {
@@ -52,7 +52,7 @@ export default {
       return json(req, { ok: true, new: true });
     }
     // Take Take Take pages for the web app (the site can't be read from other sites): only a game page or a profile page,
-    // only for Outpost's own pages, kept 5 minutes. Nothing is stored about who asked.
+    // only for Lookout's own pages, kept 5 minutes. Nothing is stored about who asked.
     if (url.pathname === "/ttt" && req.method === "GET") {
       if (!ORIGINS.includes(req.headers.get("Origin"))) return json(req, { ok: false }, 403);
       const p = url.searchParams.get("p") || "";
@@ -60,7 +60,7 @@ export default {
       const key = new Request("https://ttt-cache.outpost/" + p);
       let r = await caches.default.match(key);
       if (!r) {
-        const up = await fetch("https://taketaketake.com/" + p, { headers: { "User-Agent": "Mozilla/5.0 (compatible; Outpost chess review)" } });
+        const up = await fetch("https://taketaketake.com/" + p, { headers: { "User-Agent": "Mozilla/5.0 (compatible; Lookout chess review)" } });
         if (!up.ok) return json(req, { ok: false }, up.status === 404 ? 404 : 502);
         r = new Response(await up.text(), { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=300" } });
         await caches.default.put(key, r.clone());

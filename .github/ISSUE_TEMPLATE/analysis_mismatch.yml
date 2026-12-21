@@ -13,7 +13,7 @@ body:
     id: diff
     attributes:
       label: What differs?
-      description: Move number, Outpost's category and chess.com's category, or the two accuracy values.
+      description: Move number, Lookout's category and chess.com's category, or the two accuracy values.
     validations:
       required: true
   - type: input

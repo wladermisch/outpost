@@ -1,13 +1,13 @@
 # Contributing
 
-Thanks for helping. Outpost is a small project, so keep changes focused.
+Thanks for helping. Lookout is a small project, so keep changes focused.
 
-Outpost's source code is public but not open source (see [LICENSE](LICENSE)): you may fork the repository on GitHub to work on a pull request, but not publish or host your own version. By sending a pull request, a patch or a translation, you agree that your contribution may be used, changed and published as part of Outpost under the project's license, now and later.
+Lookout's source code is public but not open source (see [LICENSE](LICENSE)): you may fork the repository on GitHub to work on a pull request, but not publish or host your own version. By sending a pull request, a patch or a translation, you agree that your contribution may be used, changed and published as part of Lookout under the project's license, now and later.
 
 ## Before you start
 
 - Open an issue for larger changes so we can agree on the approach.
-- Outpost must stay **post-game only**. Changes that show evaluations or suggestions during a live game will not be accepted.
+- Lookout must stay **post-game only**. Changes that show evaluations or suggestions during a live game will not be accepted.
 - Everything runs locally. Please do not add network calls other than `chess.com` and `api.chess.com`, and no analytics.
 
 ## Setup
@@ -40,7 +40,7 @@ Use the issue templates. Include the browser version, the extension version, and
 
 ## Translations
 
-The interface is English by default and can be switched in the Outpost settings. German is included. Other languages are welcome as pull requests.
+The interface is English by default and can be switched in the Lookout settings. German is included. Other languages are welcome as pull requests.
 
 1. Copy `extension/locales/de.js` to `extension/locales/<code>.js` (for example `fr.js`).
 2. In the new file change `.de` to `.<code>` on the first line, set `_name` (the language's own name, e.g. "Français") and `_locale` (e.g. "fr-FR", used for dates), and translate the values. Keep the keys (the English text) and placeholders such as `{n}` or `{name}` unchanged. Tags like `{b}` and `{/b}` stand for bold markup.

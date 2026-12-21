@@ -1,9 +1,9 @@
 (() => {
   // ---------- moved to Cloudflare Pages (same switch as app/move.js): the old address forwards to the new one ----------
   const MOVED = true;
-  if (MOVED && location.hostname === "wladermisch.github.io") {
-    const NEW = "https://outpostchess.pages.dev/";
-    fetch(NEW, { mode: "no-cors", cache: "no-store" }).then(() => location.replace(NEW + location.pathname.replace(/^\/outpost\//, "") + location.search + location.hash), () => {});
+  if (MOVED && ["wladermisch.github.io", "outpostchess.pages.dev"].includes(location.hostname)) {
+    const NEW = "https://lookout.pages.dev/";
+    fetch(NEW, { mode: "no-cors", cache: "no-store" }).then(() => location.replace(NEW + location.pathname.replace(/^\/(outpost|lookout|kibitz)\//, "") + location.search + location.hash), () => {});
   }
   // ---------- language ----------
   const nodes = [...document.querySelectorAll("[data-de]")];

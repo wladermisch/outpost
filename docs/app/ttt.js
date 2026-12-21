@@ -2,7 +2,7 @@
 // nothing new is needed to analyse them: a game link of Take Take Take is turned into the Lichess game, a profile link
 // into the Lichess name. Take Take Take has no public API: its public game page names both players (as on Lichess) and
 // the end of the game, which is enough to find the game on Lichess. The extension reads that page itself; the web app
-// can't (the site does not allow it from other sites), so there it comes through Outpost's small Cloudflare worker.
+// can't (the site does not allow it from other sites), so there it comes through Lookout's small Cloudflare worker.
 window.KBTTT = (() => {
   const NAME = /^[A-Za-z0-9_-]{2,30}$/;
   const GAME = /taketaketake\.com\/games\/([a-z0-9]{32})/i, USER = /taketaketake\.com\/users\/([A-Za-z0-9_-]{2,30})/i;

@@ -344,6 +344,6 @@
   }
 
   // where the website and the web app live; links from the extension (shared analyses, documentation) point here
-  const SITE = "https://outpostchess.pages.dev/";
+  const SITE = "https://lookout.pages.dev/";
   window.FGRCore = { SITE, ideas, classify, packReview, packShare, unpackShare, toPgn, counts, moments, phases, wp, effCp, wpStm, wpWhite, openEngine, analyseGame, fenKey, needDepth, cacheGet, cachePut, cacheTrim };
 })();

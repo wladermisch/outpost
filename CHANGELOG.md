@@ -1,6 +1,7 @@
 ﻿# Changelog
 
 ## Unreleased
+- Outpost is now called **Lookout**: several other chess projects already went by Outpost. A lookout is a high post from which you see the whole field, like your engine watching over your games on your own device. The website and the web app move to https://lookout.pages.dev/; the old addresses (outpostchess.pages.dev and GitHub Pages) forward every page and shared link and, the first time, carry settings, training progress and saved analyses over. The download is now called `lookout-extension.zip`. Saved data and settings stay as they are.
 - New: Take Take Take support. Games there are played on Lichess, on your Lichess account, so they count like your other Lichess games. A Take Take Take profile link works wherever a Lichess name is asked (first start, settings, player search), and a Take Take Take game link can be pasted into "Analyse a PGN or a game link": Outpost finds the same game on Lichess. The extension reads Take Take Take's public pages directly; the web app gets them through Outpost's Cloudflare worker, which keeps nothing about who asked.
 
 ## 1.1.0

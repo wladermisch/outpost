@@ -1,13 +1,13 @@
-// Outpost moves from GitHub Pages to Cloudflare Pages. On the old address this sends every visitor to the new one,
+// Lookout (formerly Outpost) lives at lookout.pages.dev. On the old addresses (GitHub Pages, outpostchess.pages.dev) this sends every visitor to the new one,
 // the first time with their data: settings, training progress and saved analyses travel in the link (after the #,
 // so they reach no server) and app/move.html on the new address takes them over. Browser data belongs to one address,
 // without this it would stay behind. Loaded right after core.js (FGRCore.packShare packs the analyses).
 (() => {
   const ON = true; // switch on once the new address is live and tested
-  const OLD = "wladermisch.github.io", NEW = "https://outpostchess.pages.dev/";
-  if (!ON || location.hostname !== OLD) return;
+  const OLD = ["wladermisch.github.io", "outpostchess.pages.dev"], NEW = "https://lookout.pages.dev/";
+  if (!ON || !OLD.includes(location.hostname)) return;
   document.documentElement.classList.add("kb-pre"); // the old page stays hidden (early.js style)
-  const rest = location.pathname.replace(/^\/outpost\//, "") + location.search + location.hash; // e.g. app/#/s/…
+  const rest = location.pathname.replace(/^\/(outpost|lookout|kibitz)\//, "") + location.search + location.hash; // e.g. app/#/s/…
   const go = (code) => location.replace(code ? `${NEW}app/move.html#${code}|${encodeURIComponent(rest)}` : NEW + rest);
   const KEYS = ["kb-user", "kb-lichess", "kb-settings", "kb-lang", "kb-tour", "kb-recent-players", "kb-deleted", "kb-board", "kb-sound", "kb-model", "kb-maia", "kb-train"];
   const MAX = 600000; // characters: long links are fine in current browsers, but not without end

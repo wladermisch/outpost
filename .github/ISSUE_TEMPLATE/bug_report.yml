@@ -37,7 +37,7 @@ body:
   - type: input
     id: version
     attributes:
-      label: Outpost version
+      label: Lookout version
       description: Shown on the extension card in chrome://extensions
       placeholder: 0.4.2
     validations:

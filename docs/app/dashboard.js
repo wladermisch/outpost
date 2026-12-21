@@ -284,7 +284,7 @@
     m.innerHTML = `<div class="acc-cur">${p.avatar || (ACCOUNT && lc(ACCOUNT.username) === lc(u) && ACCOUNT.avatar) ? `<img src="${esc(p.avatar || ACCOUNT.avatar)}" alt="">` : `<span class="av">${esc((u || "?")[0].toUpperCase())}</span>`}<div><b>${esc(u || t("Not connected"))}</b><small>${u ? (ACCOUNT && lc(ACCOUNT.username) === lc(u) ? t("Signed in on chess.com") : t("Added manually")) : ""}</small></div></div>
       ${u ? `<a class="mi" target="_blank" rel="noopener" href="https://www.chess.com/member/${esc(u)}">${t("Profile on chess.com")}</a><a class="mi" target="_blank" rel="noopener" href="https://www.chess.com/settings">${t("Profile settings on chess.com")}</a>` : ""}
       ${liUser() ? `<a class="mi" target="_blank" rel="noopener" href="https://lichess.org/@/${esc(liUser())}">${t("Lichess profile: {name}", { name: esc(liUser()) })}</a>` : `<a class="mi" href="#settings/account">${t("Connect Lichess")}</a>`}
-      <a class="mi" href="#settings">${t("Outpost settings")}</a>
+      <a class="mi" href="#settings">${t("Lookout settings")}</a>
       <div class="mh">${t("Switch account")}</div>
       ${others.map((n) => `<div class="mi row"><button data-switch="${esc(n)}">${esc(n)}</button>${(SET.accounts || []).some((a) => lc(a) === lc(n)) ? `<button class="x" data-remove="${esc(n)}" aria-label="${t("Remove")}">×</button>` : ""}</div>`).join("") || `<div class="mi muted">${t("No other accounts")}</div>`}
       <form class="add" id="accAdd"><input type="text" id="accNew" placeholder="${t("Add chess.com username")}" autocomplete="off"><button class="btn sm primary">${t("Add")}</button></form>`;
@@ -406,7 +406,7 @@
   }
   function noAccount() {
     return `<div class="card empty"><div class="big">♟️</div><h2>${t("Connect your account")}</h2>
-      <p>${t("Open chess.com and sign in – Outpost detects your username automatically. Or enter it here:")}</p>
+      <p>${t("Open chess.com and sign in – Lookout detects your username automatically. Or enter it here:")}</p>
       <div style="display:flex;gap:8px;justify-content:center;margin-top:12px"><input type="text" id="manualUser" placeholder="${t("chess.com username")}"><button class="btn primary" id="manualBtn">${t("Connect")}</button></div>
       <p style="margin-top:18px">${t("Playing on Lichess? Enter your Lichess name instead, or both:")}</p><p class="muted">${t("Play on Take Take Take? Your games there are played on Lichess: enter your Lichess name, or paste the link to your Take Take Take profile.")}</p>
       <div style="display:flex;gap:8px;justify-content:center;margin-top:12px"><input type="text" id="manualLi" placeholder="${t("Lichess username")}"><button class="btn" id="manualLiBtn">${t("Connect")}</button></div></div>`;
@@ -629,7 +629,7 @@
     if (!ch.length) return "";
     if (!cur || goalEditing) {
       const pick = (cur || ch.slice().sort((a, b) => b.r - a.r)[0]);
-      return `<div class="card goal"><h2>${t("Rating goal")}</h2><p>${t("Pick a mode and the rating you want to reach. Outpost shows how far you have come.")}</p>
+      return `<div class="card goal"><h2>${t("Rating goal")}</h2><p>${t("Pick a mode and the rating you want to reach. Lookout shows how far you have come.")}</p>
         <div class="goal-form"><select id="goalKey">${ch.map((c) => `<option value="${c.key}" ${c.key === pick.key ? "selected" : ""}>${esc(c.name)} (${c.r})</option>`).join("")}</select>
         <input type="number" id="goalR" min="100" max="3500" step="25" value="${g && cur && goalEditing ? g.r : Math.ceil((pick.r + 100) / 50) * 50}" aria-label="${t("Target rating")}">
         <button class="btn primary sm" id="goalSet">${t("Set goal")}</button>${cur ? `<button class="btn sm" id="goalCancel">${t("Cancel")}</button>` : ""}</div></div>`;
@@ -721,7 +721,7 @@
         <p style="margin-top:12px">${t("Avg. local accuracy")}: <b style="color:var(--text)">${f1(avg(accs))}</b></p>` : `<p class="muted">${t("No game analysed yet.")}</p>`}</div>` },
     };
   }
-  // one Lichess game as PGN (no clocks or engine comments: Outpost analyses it itself)
+  // one Lichess game as PGN (no clocks or engine comments: Lookout analyses it itself)
   async function liPgn(id) {
     const r = await fetch(`https://lichess.org/game/export/${encodeURIComponent(id)}?clocks=false&evals=false&literate=false`, { headers: { Accept: "application/x-chess-pgn" } });
     if (!r.ok) throw new Error(t("Lichess answered with error {n}", { n: r.status }));
@@ -1114,21 +1114,21 @@
         <select id="lang">${langs.map((l) => `<option value="${l.code}" ${SET.lang === l.code ? "selected" : ""}>${esc(l.name)}</option>`).join("")}</select>
         <div class="hint">${t("Your language is missing? Translations are welcome as a pull request on {link}.", { link: `<a href="https://github.com/wladermisch/outpost/blob/main/CONTRIBUTING.md#translations" target="_blank" rel="noopener">GitHub</a>` })}</div></div></div>
     <div class="card"><h2>${t("Documentation")}</h2>
-      <p>${t("How Outpost works, what the settings do and how moves are rated: the documentation on our website explains it.")}</p>
+      <p>${t("How Lookout works, what the settings do and how moves are rated: the documentation on our website explains it.")}</p>
       <a class="btn" href="${FGRCore.SITE}documentation/" target="_blank" rel="noopener">📖 ${t("Open the documentation")}</a></div>
     <div class="card" style="grid-column:1/-1"><h2>${t("Appearance")}</h2>
       <div class="field switch"><div><b>${t("Show Support button in the header")}</b><div class="hint">${t("The Ko-fi button at the top right of this dashboard.")}</div></div><input type="checkbox" id="showKofi" ${SET.showKofi !== false ? "checked" : ""}></div>
-      ${window.KB_WEB ? "" : `<div class="field switch"><div><b>${t("Hide chess.com's own engine row")}</b><div class="hint">${t("The “Analysis” switch with the engine name above the move list. Hidden while Outpost is open, because the game is already analysed.")}</div></div><input type="checkbox" id="hideEngineRow" ${SET.hideEngineRow !== false ? "checked" : ""}></div>
-      <div class="field switch"><div><b>${t("Show Outpost on chess.com and Lichess")}</b><div class="hint">${t("The Outpost entry in chess.com's left navigation and the Outpost button at the top of Lichess. Takes effect on open tabs immediately.")}</div></div><input type="checkbox" id="showNav" ${SET.showNav !== false ? "checked" : ""}></div>`}</div>
+      ${window.KB_WEB ? "" : `<div class="field switch"><div><b>${t("Hide chess.com's own engine row")}</b><div class="hint">${t("The “Analysis” switch with the engine name above the move list. Hidden while Lookout is open, because the game is already analysed.")}</div></div><input type="checkbox" id="hideEngineRow" ${SET.hideEngineRow !== false ? "checked" : ""}></div>
+      <div class="field switch"><div><b>${t("Show Lookout on chess.com and Lichess")}</b><div class="hint">${t("The Lookout entry in chess.com's left navigation and the Lookout button at the top of Lichess. Takes effect on open tabs immediately.")}</div></div><input type="checkbox" id="showNav" ${SET.showNav !== false ? "checked" : ""}></div>`}</div>
     <div class="card"><h2>${t("Introduction")}</h2>
       <p>${t("The short tour from your first visit: where to analyse, train, customise and look up players.")}</p>
       <button class="btn" id="tourAgain">${t("Show the tour again")}</button></div>
-    <div class="card support"><h2>${t("Support Outpost")}</h2>
-      <p>${t("Outpost is free and its source code is public. Donations help cover the one-time Chrome Web Store fee ($5) so you can install it directly from the store.")}</p>
+    <div class="card support"><h2>${t("Support Lookout")}</h2>
+      <p>${t("Lookout is free and its source code is public. Donations help cover the one-time Chrome Web Store fee ($5) so you can install it directly from the store.")}</p>
       <a class="btn kofi" href="https://ko-fi.com/wladermisch" target="_blank" rel="noopener"><span aria-hidden="true">☕</span> ${t("Support on Ko-fi")}</a></div>`,
       board: () => `<div class="card" style="grid-column:1/-1"><div id="boardPrefs"></div></div>`,
       analysis: () => `<div class="card" style="grid-column:1/-1"><h2>${t("Analyse games")}</h2>
-      <p>${t("Move quality and mistake statistics need analysed games. Pick how many of your games Outpost should check in the background – or all of them. You can cancel at any time; finished games are kept.")}</p>${batchPanel()}</div>
+      <p>${t("Move quality and mistake statistics need analysed games. Pick how many of your games Lookout should check in the background – or all of them. You can cancel at any time; finished games are kept.")}</p>${batchPanel()}</div>
     <div class="card"><h2>${t("Engine")}</h2>
       <div class="field"><label class="t" for="model">${t("Model")}</label>
         <select id="model"><option value="lite" ${SET.model !== "full" ? "selected" : ""}>Stockfish 19 Lite (~2 MB) – ${t("recommended")}</option><option value="full" ${SET.model === "full" ? "selected" : ""}>Stockfish 19 Full (~95 MB) – ${t("download")}</option></select>
@@ -1255,7 +1255,7 @@
   async function checkUpdate() {
     if (window.KB_WEB) return;
     const { updNote } = await chrome.storage.local.get("updNote");
-    if (updNote) { await chrome.storage.local.remove("updNote"); toast(t("Outpost was updated to {v}.", { v: updNote })); }
+    if (updNote) { await chrome.storage.local.remove("updNote"); toast(t("Lookout was updated to {v}.", { v: updNote })); }
     const cur = chrome.runtime.getManifest().version, num = (v) => String(v).replace(/^v/, "").split(".").map((n) => parseInt(n, 10) || 0);
     const newer = (a, b) => { const x = num(a), y = num(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
     const { upd } = await chrome.storage.local.get("upd");
@@ -1267,7 +1267,7 @@
       } catch { /* offline: no notice */ }
     }
     if (!info || info.dismissed || !newer(info.tag, cur)) return;
-    $("#updText").textContent = t("Outpost {v} is available (you have {c}).", { v: info.tag.replace(/^v/, ""), c: cur });
+    $("#updText").textContent = t("Lookout {v} is available (you have {c}).", { v: info.tag.replace(/^v/, ""), c: cur });
     const a = $("#updLink"); a.href = /^https:\/\/github\.com\//.test(info.url) ? info.url : "https://github.com/wladermisch/outpost/releases/latest"; a.textContent = t("Download update");
     $("#updClose").onclick = async () => { $("#updBar").hidden = true; await chrome.storage.local.set({ upd: { ...info, dismissed: true } }); };
     $("#updBar").hidden = false;
@@ -1317,7 +1317,7 @@
   // ---------- First visit: a short guided tour (tour.js) ----------
   function startTour() {
     const steps = [
-      { title: t("Welcome to Outpost"), text: t("Outpost reviews your games with Stockfish on your own computer. A quick tour of the most important places – it takes half a minute.") },
+      { title: t("Welcome to Lookout"), text: t("Lookout reviews your games with Stockfish on your own computer. A quick tour of the most important places – it takes half a minute.") },
       { sel: ".card.latest .btn.primary", title: t("Analyse your latest game"), text: t("One click and every move is rated: best, mistake, blunder, with the better move, an evaluation bar and your accuracy.") },
       { sel: '#nav a[data-view="performance"]', title: t("Performance"), text: t("Your blunders and brilliant moves from all analysed games, sorted by opening, middlegame and endgame.") },
       { sel: '#nav a[data-view="training"]', title: t("Training"), text: t("A daily puzzle, a coach to play against, your own mistakes as exercises, openings and endgames.") },
@@ -1325,7 +1325,7 @@
       { sel: "#pSearch", title: t("Look at other players"), text: t("Ratings, statistics and games of any chess.com or Lichess player. A click on an opponent's name works too.") },
       window.KB_WEB
         ? { sel: "#accChip", title: t("Share and keep going"), text: t("In every analysis, Share copies a link that opens it for anyone, no account needed. Your accounts and settings are up here.") }
-        : { title: t("On chess.com"), text: t("Open a finished game on chess.com: the Outpost panel appears next to the board and rates every move. Your own moves on the board are rated too, and ⤴ copies a link to share the analysis.") },
+        : { title: t("On chess.com"), text: t("Open a finished game on chess.com: the Lookout panel appears next to the board and rates every move. Your own moves on the board are rated too, and ⤴ copies a link to share the analysis.") },
     ];
     KBTour.start(steps, { onDone: () => { SET.tourDone = true; saveSet(); } });
   }

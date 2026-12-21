@@ -1,4 +1,4 @@
-Sounds. All recordings were shortened, filtered to sound softer and levelled for Outpost.
+Sounds. All recordings were shortened, filtered to sound softer and levelled for Lookout.
 
 wood        from "100 CC0 metal and wood SFX" (https://opengameart.org/content/100-cc0-metal-and-wood-sfx), CC0 1.0.
 table       from "Casino Audio" by Kenney (https://kenney.nl), CC0 1.0.

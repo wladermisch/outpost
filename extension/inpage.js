@@ -161,7 +161,7 @@
     Object.assign(SET, r.settings || {});
     S.depth = SET.depth;
   }
-  // chess.com's engine switch: on the game page, and (only while Outpost is open) on the analysis page
+  // chess.com's engine switch: on the game page, and (only while Lookout is open) on the analysis page
   const ENGINE_ROW = ".evaluation-settings-component,body.fgr-open .engine-lines-with-options-component{display:none!important}";
   // writes only what was changed here, everything else (widgets, accounts …) may have changed in the dashboard meanwhile
   async function saveSettings(change) {
@@ -383,8 +383,8 @@
   .set { display:flex; flex-wrap:wrap; gap:8px; align-items:center; padding:6px 0 0; }
   .set select { background:#3c3a37; color:#fff; border:0; border-radius:6px; padding:4px; } .set button { background:#3c3a37; color:#fff; border:0; border-radius:6px; padding:5px 10px; cursor:pointer; }`;
 
-  // Outpost sits right above chess.com's buttons. chess.com adds its review block late and rebuilds the sidebar
-  // after a game, so the place is checked on every tick, otherwise Outpost ends up below the buttons.
+  // Lookout sits right above chess.com's buttons. chess.com adds its review block late and rebuilds the sidebar
+  // after a game, so the place is checked on every tick, otherwise Lookout ends up below the buttons.
   function place(host, sidebar) {
     const content = sidebar.querySelector(".sidebar-content");
     const anchor = content ? content.querySelector(".game-review-emphasis-component, .game-buttons-container-component")
@@ -409,7 +409,7 @@
     overlay.innerHTML = `<div class="fgr-eval"><div class="fgr-eval-black"></div><span class="fgr-eval-t"></span></div>
       <svg class="fgr-arrows" viewBox="0 0 8 8"></svg><div class="fgr-badge"></div>`;
     chessboard.appendChild(overlay);
-    // while Outpost is open: no chess.com veil over the board after a test move, optionally hide chess.com's own engine row
+    // while Lookout is open: no chess.com veil over the board after a test move, optionally hide chess.com's own engine row
     const st = document.createElement("style");
     st.id = "fgr-style";
     // chess.com's light veil marks "you are playing your own moves" – it stays then, but must not linger on the real game
@@ -506,7 +506,7 @@
   function renderBody() {
     const body = ui.$("#body"), old = body.querySelector("details"), open = old && old.open; // stays open while stepping through the game
     const prog = S.error || !S.status ? "" : `<div><div class="prog"><div style="width:${((S.progress || 0) * 100).toFixed(1)}%"></div></div><div class="sub2">${esc(S.status)}</div></div>`;
-    body.innerHTML = `<div class="head"><b>${LOGO_SVG}Outpost</b><span class="tip"><button class="tog ${S.showBest !== false ? "on" : ""}" id="bestBtn" aria-label="${t("Show best move as arrow")}">★ ${t("Best move")}</button><span class="tt">${t("Shows the engine's choice in this position as a green arrow on the board – only if your move differs.")}</span></span>${S.cls.length ? `<button class="ib" id="shareBtn" title="${t("Copy a link to this analysis. Anyone with it can view it in the Outpost web app, no account needed.")}" aria-label="${t("Share")}">⤴</button>` : ""}<button class="ib" id="dash" title="${t("Open dashboard")}">⚙</button><button class="ib" id="close" title="${t("Hide Outpost")}">×</button></div>
+    body.innerHTML = `<div class="head"><b>${LOGO_SVG}Lookout</b><span class="tip"><button class="tog ${S.showBest !== false ? "on" : ""}" id="bestBtn" aria-label="${t("Show best move as arrow")}">★ ${t("Best move")}</button><span class="tt">${t("Shows the engine's choice in this position as a green arrow on the board – only if your move differs.")}</span></span>${S.cls.length ? `<button class="ib" id="shareBtn" title="${t("Copy a link to this analysis. Anyone with it can view it in the Lookout web app, no account needed.")}" aria-label="${t("Share")}">⤴</button>` : ""}<button class="ib" id="dash" title="${t("Open dashboard")}">⚙</button><button class="ib" id="close" title="${t("Hide Lookout")}">×</button></div>
       <div class="coach"><div class="avatar">♞</div><div class="bubble">${bubbleHtml()}</div></div><div class="maia" id="maia" hidden></div>${prog}${summaryHtml()}
       <details${open ? " open" : ""}><summary>${t("Analysis settings")}</summary><div class="set"><span>${t("Engine")}: <b style="color:#fff">${SET.model === "full" ? "Stockfish 19 Full" : "Stockfish 19 Lite"}</b> (${t("local")})</span><label>${t("Depth")} <select id="depth">${[...new Set([8, 10, 12, 14, 16, 18, 20, 22, 24, S.depth])].sort((a, b) => a - b).map((d) => `<option value="${d}">${d}</option>`).join("")}</select></label><label>${t("Performance")} <select id="preset"><option value="eco">${t("Eco")}</option><option value="balanced">${t("Balanced")}</option><option value="max">${t("Maximum")}</option></select></label><button id="rerun">${t("Re-analyse")}</button></div></details>`;
     const $ = ui.$;
@@ -639,7 +639,7 @@
     const sub = [better, next].filter(Boolean).join(" · ");
     return `<div class="row">${info ? dotHtml(c) : ""}<b>${esc(m.san)}${info ? " " + t(PHRASE[c]) : ""}</b>${ev ? `<span class="pill ${ev.startsWith("-") ? "" : "pos"}">${esc(ev.replace("+", ""))}</span>` : `<span class="sub">${t("Calculating …")}</span>`}</div>${sub ? `<div class="sub">${sub}</div>` : ""}<div class="sub">${t("Your line")}: ${line}</div>`;
   }
-  // What the board shows: a position of the game or of your own line (null: a line Outpost cannot read)
+  // What the board shows: a position of the game or of your own line (null: a line Lookout cannot read)
   function curView() {
     if (S.cur === OFF) {
       const v = S.var; if (!v) return null;

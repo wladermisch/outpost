@@ -1,6 +1,6 @@
 # Third-party notices
 
-Outpost bundles the following components.
+Lookout bundles the following components.
 
 | Component | Where | License |
 |-----------|-------|---------|

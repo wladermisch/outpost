@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Documentation – Outpost</title>
-<meta name="description" content="How Outpost works, how accurate it is, every setting, fair play, privacy and how to contribute translations.">
-<meta property="og:title" content="Outpost documentation">
-<meta property="og:description" content="How Outpost works, settings, privacy and FAQ.">
+<title>Documentation – Lookout</title>
+<meta name="description" content="How Lookout works, how accurate it is, every setting, fair play, privacy and how to contribute translations.">
+<meta property="og:title" content="Lookout documentation">
+<meta property="og:description" content="How Lookout works, settings, privacy and FAQ.">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#0d1020">
 <link rel="icon" href="../favicon.png">
@@ -16,7 +16,7 @@
 <a class="skip" href="#main" data-de="Zum Inhalt">Skip to content</a>
 
 <header class="top" id="top">
-  <a class="brand" href="../" aria-label="Outpost"><img src="../logo.svg" alt="" width="30" height="30"><b>Outpost</b></a>
+  <a class="brand" href="../" aria-label="Lookout"><img src="../logo.svg" alt="" width="30" height="30"><b>Lookout</b></a>
   <nav aria-label="Main">
     <a href="../#features" data-de="Funktionen">Features</a>
     <a href="../#categories" data-de="Kategorien">Categories</a>
@@ -41,17 +41,17 @@
       <section id="how">
         <h3 data-de="So funktioniert es">How it works</h3>
         <ol class="plain">
-          <li data-de="Bei einer beendeten Partie holt Outpost das PGN aus dem öffentlichen chess.com-Archiv.">On a finished game, Outpost fetches the PGN from the public chess.com game archive.</li>
+          <li data-de="Bei einer beendeten Partie holt Lookout das PGN aus dem öffentlichen chess.com-Archiv.">On a finished game, Lookout fetches the PGN from the public chess.com game archive.</li>
           <li data-de="Ein Hintergrunddokument betreibt mehrere Stockfish-Worker und bewertet jede Stellung mit zwei Varianten.">A background document runs a pool of Stockfish workers and evaluates every position with two lines.</li>
           <li data-de="Züge werden anhand der Änderung der Gewinnwahrscheinlichkeit eingeordnet.">Moves are classified by the change in win probability.</li>
           <li data-de="Das Ergebnis wird in die Seite gezeichnet und lokal für das Dashboard gespeichert.">The result is drawn into the page and stored locally for the dashboard.</li>
         </ol>
-        <p data-de="Das Dashboard öffnest du über das Symbol in der Browser-Leiste oder den Eintrag „Outpost“ in der linken Navigation von chess.com.">Open the dashboard from the toolbar icon or from the Outpost entry in chess.com's left navigation.</p>
+        <p data-de="Das Dashboard öffnest du über das Symbol in der Browser-Leiste oder den Eintrag „Lookout“ in der linken Navigation von chess.com.">Open the dashboard from the toolbar icon or from the Lookout entry in chess.com's left navigation.</p>
       </section>
 
       <section id="accuracy">
         <h3 data-de="Genauigkeit und Grenzen">Accuracy and limits</h3>
-        <p data-de="Chess.com rechnet serverseitig mit einem größeren Netz und einer eigenen Genauigkeitsmetrik. Die Formel in Outpost wurde an 29 echten chess.com-Auswertungen kalibriert, die mittlere Abweichung liegt bei etwa 5 Punkten. Brillant und Großartig sind die unsichersten Kategorien. Wo chess.com einen Genauigkeitswert veröffentlicht hat, bevorzugt das Dashboard diesen.">chess.com calculates on its servers with a larger network and its own accuracy metric. Outpost's formula was calibrated against 29 real chess.com reviews and is off by about 5 points on average. Brilliant and Great are the least reliable categories. Where chess.com has published an accuracy value, the dashboard prefers it.</p>
+        <p data-de="Chess.com rechnet serverseitig mit einem größeren Netz und einer eigenen Genauigkeitsmetrik. Die Formel in Lookout wurde an 29 echten chess.com-Auswertungen kalibriert, die mittlere Abweichung liegt bei etwa 5 Punkten. Brillant und Großartig sind die unsichersten Kategorien. Wo chess.com einen Genauigkeitswert veröffentlicht hat, bevorzugt das Dashboard diesen.">chess.com calculates on its servers with a larger network and its own accuracy metric. Lookout's formula was calibrated against 29 real chess.com reviews and is off by about 5 points on average. Brilliant and Great are the least reliable categories. Where chess.com has published an accuracy value, the dashboard prefers it.</p>
         <p data-de="Nur beendete Partien lassen sich analysieren.">Only finished games can be analysed.</p>
       </section>
 
@@ -62,19 +62,19 @@
           <dt data-de="Leistung">Performance</dt><dd data-de="Sparsam nutzt 2 Engines, Ausgewogen die Hälfte deiner Kerne, Maximal alle bis auf einen. Die Gesamtarbeit ist ähnlich, mehr Engines sind nur schneller.">Eco uses 2 engines, Balanced half of your cores, Maximum all but one. The total work is similar; more engines are just faster.</dd>
           <dt data-de="Vorab-Durchgang">Fast first pass</dt><dd data-de="Jede Stellung wird zuerst flach geprüft. Ist sie schon klar entschieden, wird nicht tiefer gerechnet.">Every position is checked shallowly first. If it is already clearly decided, it is not searched deeper.</dd>
           <dt data-de="Partien analysieren">Analyse games</dt><dd data-de="Analysiert deine letzten 3 bis 100 Partien oder alle auf einmal, im Hintergrund und mit Abbrechen-Knopf. Fertige Partien bleiben erhalten.">Analyses your latest 3 to 100 games, or all of them, in the background with a cancel button. Finished games are kept.</dd>
-          <dt data-de="Darstellung">Appearance</dt><dd data-de="Der Support-Button im Dashboard und der Outpost-Eintrag in der chess.com-Seitenleiste lassen sich ausschalten.">The Support button in the dashboard and the Outpost entry in the chess.com sidebar can be turned off.</dd>
+          <dt data-de="Darstellung">Appearance</dt><dd data-de="Der Support-Button im Dashboard und der Lookout-Eintrag in der chess.com-Seitenleiste lassen sich ausschalten.">The Support button in the dashboard and the Lookout entry in the chess.com sidebar can be turned off.</dd>
           <dt data-de="Sprache">Language</dt><dd data-de="Englisch oder Deutsch.">English or German.</dd>
         </dl>
       </section>
 
       <section id="app">
         <h3 data-de="Web-App (Handy und Tablet)">Web app (phone and tablet)</h3>
-        <p data-de="Unter <a href='../app/'>/app</a> läuft Outpost ohne Erweiterung. Du gibst deinen chess.com-Namen ein, die Partien kommen aus dem öffentlichen Archiv, und Stockfish 19 Lite rechnet per WebAssembly auf deinem Gerät. Bewertungsleiste, Zugsymbole, Pfeil für den besten Zug, Schlüsselmomente und Verlaufskurve funktionieren wie in der Erweiterung.">At <a href="../app/">/app</a>, Outpost runs without an extension. You enter your chess.com name, the games come from the public archive, and Stockfish 19 Lite calculates with WebAssembly on your device. Evaluation bar, move symbols, best-move arrow, key moments and the evaluation graph work as in the extension.</p>
+        <p data-de="Unter <a href='../app/'>/app</a> läuft Lookout ohne Erweiterung. Du gibst deinen chess.com-Namen ein, die Partien kommen aus dem öffentlichen Archiv, und Stockfish 19 Lite rechnet per WebAssembly auf deinem Gerät. Bewertungsleiste, Zugsymbole, Pfeil für den besten Zug, Schlüsselmomente und Verlaufskurve funktionieren wie in der Erweiterung.">At <a href="../app/">/app</a>, Lookout runs without an extension. You enter your chess.com name, the games come from the public archive, and Stockfish 19 Lite calculates with WebAssembly on your device. Evaluation bar, move symbols, best-move arrow, key moments and the evaluation graph work as in the extension.</p>
         <ul class="plain">
-          <li data-de="<b>Installieren:</b> Auf Android bietet Chrome „App installieren“ an, auf iOS wählst du in Safari „Teilen“ und „Zum Home-Bildschirm“. Danach öffnet sich Outpost wie eine App, auch offline.">
-            <b>Install:</b> on Android, Chrome offers “Install app”; on iOS, choose Share and “Add to Home Screen” in Safari. Outpost then opens like an app, also offline.</li>
-          <li data-de="<b>Aus der chess.com-App teilen:</b> Auf Android erscheint die installierte App im Teilen-Menü. Teile den Partie-Link, Outpost sucht die Partie in deinem Archiv und analysiert sie. Auf iOS fügst du den Link in das Feld „PGN oder Partie-Link“ ein.">
-            <b>Share from the chess.com app:</b> on Android, the installed app appears in the Share menu. Share the game link and Outpost finds the game in your archive and analyses it. On iOS, paste the link into the “Analyse a PGN or a game link” box.</li>
+          <li data-de="<b>Installieren:</b> Auf Android bietet Chrome „App installieren“ an, auf iOS wählst du in Safari „Teilen“ und „Zum Home-Bildschirm“. Danach öffnet sich Lookout wie eine App, auch offline.">
+            <b>Install:</b> on Android, Chrome offers “Install app”; on iOS, choose Share and “Add to Home Screen” in Safari. Lookout then opens like an app, also offline.</li>
+          <li data-de="<b>Aus der chess.com-App teilen:</b> Auf Android erscheint die installierte App im Teilen-Menü. Teile den Partie-Link, Lookout sucht die Partie in deinem Archiv und analysiert sie. Auf iOS fügst du den Link in das Feld „PGN oder Partie-Link“ ein.">
+            <b>Share from the chess.com app:</b> on Android, the installed app appears in the Share menu. Share the game link and Lookout finds the game in your archive and analyses it. On iOS, paste the link into the “Analyse a PGN or a game link” box.</li>
           <li data-de="<b>Akku und Tempo:</b> Auf dem Handy ist Tiefe 12 mit „Ausgewogen“ ein guter Start. „Sparsam“ nutzt nur eine Engine und schont den Akku.">
             <b>Battery and speed:</b> on a phone, depth 12 with “Balanced” is a good start. “Light” uses a single engine and is gentler on the battery.</li>
           <li data-de="<b>Daten:</b> Gespeicherte Analysen liegen im Speicher deines Browsers (IndexedDB) und lassen sich in den Einstellungen löschen. Ist auf demselben Computer die Erweiterung installiert, gleichen App und Erweiterung Analysen und Benutzernamen automatisch ab. Die App hat kein Dashboard mit Kontostatistik, dafür ist die Erweiterung da.">
@@ -84,7 +84,7 @@
 
       <section id="fair">
         <h3 data-de="Fair Play">Fair play</h3>
-        <p data-de="Bewertungen oder Zugvorschläge während einer laufenden Partie sind auf chess.com verboten. Outpost arbeitet deshalb nur bei beendeten Partien und prüft das mehrfach. Es zeigt nie etwas in einer laufenden Partie an.">Showing evaluations or move suggestions during a live game is against chess.com's rules. Outpost therefore only works on finished games and checks this more than once. It never shows anything during a live game.</p>
+        <p data-de="Bewertungen oder Zugvorschläge während einer laufenden Partie sind auf chess.com verboten. Lookout arbeitet deshalb nur bei beendeten Partien und prüft das mehrfach. Es zeigt nie etwas in einer laufenden Partie an.">Showing evaluations or move suggestions during a live game is against chess.com's rules. Lookout therefore only works on finished games and checks this more than once. It never shows anything during a live game.</p>
       </section>
 
       <section id="privacy">
@@ -95,7 +95,7 @@
           <li data-de="Die Erweiterung: keine Analytik, keine Konten, kein eigener Server.">The extension: no analytics, no accounts, no server of its own.</li>
           <li data-de="Die Web-App zählt Nutzer anonym: Einmal am Tag wird ein Hash deines chess.com-Namens (SHA-256, nicht umkehrbar) samt Zeitstempel an einen kleinen Zähler gesendet. Es werden keine Namen im Klartext, keine IP-Adressen und keine Partien gespeichert.">The web app counts users anonymously: once a day it sends a hash of your chess.com name (SHA-256, not reversible) with a timestamp to a small counter. No names in clear text, no IP addresses and no games are stored.</li>
           <li data-de="Take-Take-Take-Links: Die Web-App kann Seiten von Take Take Take nicht selbst lesen, deshalb holt der Zähler-Worker die öffentliche Partie- oder Profilseite für sie. Sie wird 5 Minuten zwischengespeichert; wer gefragt hat, wird nicht gespeichert. Die Erweiterung liest diese Seiten direkt.">Take Take Take links: the web app can't read Take Take Take pages itself, so the counter worker fetches the public game or profile page for it. It is kept for 5 minutes; who asked is not stored. The extension reads these pages directly.</li>
-          <li data-de="Dein Benutzername wird von der chess.com-Seite gelesen, auf der du angemeldet bist. Passwörter und private Daten liest Outpost nicht.">Your username is read from the chess.com page you are signed in to. Outpost does not read passwords or private data.</li>
+          <li data-de="Dein Benutzername wird von der chess.com-Seite gelesen, auf der du angemeldet bist. Passwörter und private Daten liest Lookout nicht.">Your username is read from the chess.com page you are signed in to. Lookout does not read passwords or private data.</li>
         </ul>
       </section>
 
@@ -107,14 +107,14 @@
 
       <section id="faq">
         <h3 data-de="Häufige Fragen">FAQ</h3>
-        <details><summary data-de="Kostet Outpost etwas?">Does Outpost cost anything?</summary><p data-de="Nein. Es ist kostenlos, und sein Quellcode ist offen einsehbar (PolyForm Strict mit zusätzlichen Erlaubnissen; Versionen bis 1.0.0 unter GPL-3.0). Spenden helfen nur, die Gebühr für den Chrome Web Store zu decken.">No. It is free and its source code is public (PolyForm Strict with additional permissions; versions up to 1.0.0 under GPL-3.0). Donations only help cover the Chrome Web Store fee.</p></details>
+        <details><summary data-de="Kostet Lookout etwas?">Does Lookout cost anything?</summary><p data-de="Nein. Es ist kostenlos, und sein Quellcode ist offen einsehbar (PolyForm Strict mit zusätzlichen Erlaubnissen; Versionen bis 1.0.0 unter GPL-3.0). Spenden helfen nur, die Gebühr für den Chrome Web Store zu decken.">No. It is free and its source code is public (PolyForm Strict with additional permissions; versions up to 1.0.0 under GPL-3.0). Donations only help cover the Chrome Web Store fee.</p></details>
         <details><summary data-de="Werden meine Partien hochgeladen?">Are my games uploaded anywhere?</summary><p data-de="Nein. Die Analyse läuft in deinem Browser. Es gibt nur Abfragen an chess.com, um die Partie und deine öffentlichen Statistiken zu laden.">No. The analysis runs in your browser. The only requests go to chess.com, to load the game and your public statistics.</p></details>
-        <details><summary data-de="Warum weichen die Zahlen von chess.com ab?">Why do the numbers differ from chess.com's?</summary><p data-de="Chess.com nutzt eine andere Engine-Konfiguration und eigene Schwellen. Outpost nähert sie an, kann sie aber nicht exakt reproduzieren.">chess.com uses a different engine setup and its own thresholds. Outpost approximates them but cannot reproduce them exactly.</p></details>
-        <details><summary data-de="Gibt es Outpost als App für Android oder iOS?">Is there a Outpost app for Android or iOS?</summary><p data-de="Ja, als Web-App: <a href='../app/'>Outpost öffnen</a> und „Zum Startbildschirm hinzufügen“ wählen. Sie läuft offline und ist kein Store-Download. Eine native App ist möglich, wenn genug Interesse da ist.">Yes, as a web app: <a href="../app/">open Outpost</a> and choose “Add to home screen”. It works offline and is not a store download. A native app is possible if there is enough interest.</p></details>
+        <details><summary data-de="Warum weichen die Zahlen von chess.com ab?">Why do the numbers differ from chess.com's?</summary><p data-de="Chess.com nutzt eine andere Engine-Konfiguration und eigene Schwellen. Lookout nähert sie an, kann sie aber nicht exakt reproduzieren.">chess.com uses a different engine setup and its own thresholds. Lookout approximates them but cannot reproduce them exactly.</p></details>
+        <details><summary data-de="Gibt es Lookout als App für Android oder iOS?">Is there a Lookout app for Android or iOS?</summary><p data-de="Ja, als Web-App: <a href='../app/'>Lookout öffnen</a> und „Zum Startbildschirm hinzufügen“ wählen. Sie läuft offline und ist kein Store-Download. Eine native App ist möglich, wenn genug Interesse da ist.">Yes, as a web app: <a href="../app/">open Lookout</a> and choose “Add to home screen”. It works offline and is not a store download. A native app is possible if there is enough interest.</p></details>
         <details><summary data-de="Funktioniert es mit Lichess?">Does it work with Lichess?</summary><p data-de="Ja. Verbinde in den Einstellungen ein Lichess-Konto, allein oder neben chess.com: Seine Partien zählen in Statistiken, Wertungen und Training, und die Web-App analysiert sie selbst. In der Erweiterung öffnen sich Lichess-Partien auf Lichess, dessen eigene Analyse kostenlos ist.">Yes. Connect a Lichess account in the settings, alone or next to chess.com: its games count in the statistics, ratings and training, and the web app reviews them itself. In the extension, Lichess games open on Lichess, whose own analysis is free.</p></details>
-        <details><summary data-de="Und mit Take Take Take?">And with Take Take Take?</summary><p data-de="Auch. Partien auf Take Take Take laufen über Lichess, auf deinem Lichess-Konto. Gib also deinen Lichess-Namen ein oder füge den Link zu deinem Take-Take-Take-Profil ein, dann sucht Outpost den Lichess-Namen selbst. Einen Partielink von Take Take Take kannst du in der Web-App direkt analysieren lassen.">Yes. Games on Take Take Take are played on Lichess, on your Lichess account. Enter your Lichess name, or paste the link to your Take Take Take profile and Outpost finds the Lichess name itself. A Take Take Take game link can be analysed directly in the web app.</p></details>
-        <details><summary data-de="Wie teile ich eine Analyse?">How do I share an analysis?</summary><p data-de="Mit „Teilen“ in der Analyse der Web-App oder mit ⤴ im Outpost-Fenster auf chess.com. Der Link enthält die Züge und die Bewertungen der Engine, er wird nirgends hochgeladen. Wer ihn öffnet, sieht die Analyse in der Web-App, ohne Konto.">With Share in the web app's review, or ⤴ in the Outpost panel on chess.com. The link holds the moves and the engine's evaluations and is not uploaded anywhere. Whoever opens it sees the review in the web app, without an account.</p></details>
-        <details><summary data-de="Ist es mit chess.com verbunden?">Is it affiliated with chess.com?</summary><p data-de="Nein. Outpost ist ein unabhängiges Hobbyprojekt. „Chess.com“ ist eine Marke des jeweiligen Inhabers.">No. Outpost is an independent hobby project. “Chess.com” is a trademark of its owner.</p></details>
+        <details><summary data-de="Und mit Take Take Take?">And with Take Take Take?</summary><p data-de="Auch. Partien auf Take Take Take laufen über Lichess, auf deinem Lichess-Konto. Gib also deinen Lichess-Namen ein oder füge den Link zu deinem Take-Take-Take-Profil ein, dann sucht Lookout den Lichess-Namen selbst. Einen Partielink von Take Take Take kannst du in der Web-App direkt analysieren lassen.">Yes. Games on Take Take Take are played on Lichess, on your Lichess account. Enter your Lichess name, or paste the link to your Take Take Take profile and Lookout finds the Lichess name itself. A Take Take Take game link can be analysed directly in the web app.</p></details>
+        <details><summary data-de="Wie teile ich eine Analyse?">How do I share an analysis?</summary><p data-de="Mit „Teilen“ in der Analyse der Web-App oder mit ⤴ im Lookout-Fenster auf chess.com. Der Link enthält die Züge und die Bewertungen der Engine, er wird nirgends hochgeladen. Wer ihn öffnet, sieht die Analyse in der Web-App, ohne Konto.">With Share in the web app's review, or ⤴ in the Lookout panel on chess.com. The link holds the moves and the engine's evaluations and is not uploaded anywhere. Whoever opens it sees the review in the web app, without an account.</p></details>
+        <details><summary data-de="Ist es mit chess.com verbunden?">Is it affiliated with chess.com?</summary><p data-de="Nein. Lookout ist ein unabhängiges Hobbyprojekt. „Chess.com“ ist eine Marke des jeweiligen Inhabers.">No. Lookout is an independent hobby project. “Chess.com” is a trademark of its owner.</p></details>
       </section>
 
     </div>
@@ -125,8 +125,8 @@
 </main>
 
 <footer class="foot">
-  <div class="foot-brand"><img src="../logo.svg" alt="" width="28" height="28"><b>Outpost</b></div>
-  <p data-de="Outpost ist kostenlos, sein Quellcode ist offen einsehbar (PolyForm Strict mit zusätzlichen Erlaubnissen). Stockfish steht unter der GNU GPL v3. Nicht mit chess.com verbunden.">Outpost is free and its source code is public (PolyForm Strict with additional permissions). Stockfish is licensed under the GNU GPL v3. Not affiliated with chess.com.</p>
+  <div class="foot-brand"><img src="../logo.svg" alt="" width="28" height="28"><b>Lookout</b></div>
+  <p data-de="Lookout ist kostenlos, sein Quellcode ist offen einsehbar (PolyForm Strict mit zusätzlichen Erlaubnissen). Stockfish steht unter der GNU GPL v3. Nicht mit chess.com verbunden.">Lookout is free and its source code is public (PolyForm Strict with additional permissions). Stockfish is licensed under the GNU GPL v3. Not affiliated with chess.com.</p>
   <p class="foot-links"><a href="https://github.com/wladermisch/outpost" rel="noopener">GitHub</a><a href="https://github.com/wladermisch/outpost/issues/new/choose" rel="noopener" data-de="Problem melden">Report an issue</a><a href="https://github.com/wladermisch/outpost/blob/main/THIRD_PARTY_NOTICES.md" rel="noopener" data-de="Drittanbieter">Third-party notices</a><a href="https://ko-fi.com/wladermisch" rel="noopener">Ko-fi</a></p>
 </footer>
 

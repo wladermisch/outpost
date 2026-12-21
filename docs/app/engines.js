@@ -78,7 +78,7 @@
   // Download / remove controls for a model, drawn into `el`. o = { t, toast, onChange(installed) }
   async function box(id, el, o) {
     const m = MODELS[id], t = o.t || ((x) => x);
-    if (m.bundled) { el.innerHTML = `<span class="muted">${t("Included in Outpost")}</span>`; return; }
+    if (m.bundled) { el.innerHTML = `<span class="muted">${t("Included in Lookout")}</span>`; return; }
     if (await installed(id)) {
       el.innerHTML = `<span style="color:var(--green, var(--good))">✓ ${t("Downloaded")}</span> <button class="btn sm" type="button" data-a="del">${t("Remove")}</button>`;
       el.querySelector("[data-a=del]").onclick = async () => { await remove(id); o.onChange && o.onChange(false); o.toast && o.toast(t("Model removed")); box(id, el, o); };

@@ -1,5 +1,5 @@
 name: Feature request
-description: An idea to improve Outpost
+description: An idea to improve Lookout
 labels: [enhancement]
 body:
   - type: textarea

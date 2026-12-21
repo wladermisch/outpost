@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Outpost – free local game review for chess.com</title>
-<meta name="description" content="Outpost is a free Chrome and Edge extension that reviews your finished chess.com games with Stockfish running in your own browser. Accuracy, move categories and an account dashboard, no upload.">
-<meta property="og:title" content="Outpost – free local game review for chess.com">
+<title>Lookout – free local game review for chess.com</title>
+<meta name="description" content="Lookout is a free Chrome and Edge extension that reviews your finished chess.com games with Stockfish running in your own browser. Accuracy, move categories and an account dashboard, no upload.">
+<meta property="og:title" content="Lookout – free local game review for chess.com">
 <meta property="og:description" content="Stockfish in your browser. Move categories and accuracy on the page you already know, plus a dashboard for your account.">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#0d1020">
@@ -17,7 +17,7 @@
 <a class="skip" href="#main" data-de="Zum Inhalt">Skip to content</a>
 
 <header class="top" id="top">
-  <a class="brand" href="#top" aria-label="Outpost"><img src="logo.svg" alt="" width="30" height="30"><b>Outpost</b></a>
+  <a class="brand" href="#top" aria-label="Lookout"><img src="logo.svg" alt="" width="30" height="30"><b>Lookout</b></a>
   <nav aria-label="Main">
     <a href="#features" data-de="Funktionen">Features</a>
     <a href="#categories" data-de="Kategorien">Categories</a>
@@ -38,7 +38,7 @@
 <a class="release" href="https://github.com/wladermisch/outpost/releases/tag/v1.0.0" rel="noopener">
   <span class="rel-num" aria-hidden="true">1.0<i>!!</i></span>
   <span class="rel-copy">
-    <b data-de="Outpost 1.0 ist da.">Outpost 1.0 is out.</b>
+    <b data-de="Lookout 1.0 ist da.">Lookout 1.0 is out.</b>
     <span data-de="Die erste stabile Version: kostenlose Partieanalyse für chess.com und Lichess, mit Stockfish auf deinem Gerät.">The first stable version: free game review for chess.com and Lichess, with Stockfish on your own device.</span>
     <span class="rel-chips"><em data-de="Spieler ansehen">Look up any player</em><em data-de="Analysen als Link teilen">Share analyses as a link</em><em data-de="PGN mit Bewertungen">PGN with evaluations</em><em data-de="Geführte Tour">Guided tour</em></span>
   </span>
@@ -48,7 +48,7 @@
 <!-- HERO -->
 <section class="hero">
   <div class="hero-copy">
-    <h1 data-de="Analyse auf eigenem Boden.">Analysis on your own ground.</h1>
+    <h1 data-de="Deine Partien, von oben gesehen.">Your games, seen from above.</h1>
     <p class="lede" data-de="Kostenlose Partieanalyse für chess.com. Stockfish läuft in deinem Browser, direkt auf der Seite, die du kennst. Nichts wird hochgeladen.">Free game review for chess.com. Stockfish runs in your browser, right on the page you already know. Nothing is uploaded.</p>
     <div class="cta">
       <a class="btn primary" href="#install" data-de="Installieren">Install</a>
@@ -56,16 +56,16 @@
       <a class="btn" href="documentation/#how" data-de="Wie es funktioniert">How it works</a>
     </div>
     <p class="hero-count uc-box" hidden><b class="uc-n"></b> <span data-de="Spieler nutzen die Web-App schon (anonym gezählt)">players already use the web app (counted anonymously)</span></p>
-    <p class="meaning"><b>out·post</b> <span data-de="Im Schach ein Feld, auf dem deine Figur gedeckt ist und kein gegnerischer Bauer sie vertreiben kann. Hier: deine Engine, sicher auf deinem eigenen Gerät.">In chess, a square where your piece is protected and no enemy pawn can drive it away. Here: your engine, safe on your own device.</span></p>
+    <p class="meaning"><b>look·out</b> <span data-de="Ein hoher Posten, von dem aus man das ganze Feld überblickt. Hier: deine Engine, die auf deinem eigenen Gerät über deine Partien wacht.">A high post from which you see the whole field. Here: your engine, watching over your games on your own device.</span></p>
   </div>
 
-  <div class="stage" id="demo" aria-label="Interactive sample of a Outpost review">
+  <div class="stage" id="demo" aria-label="Interactive sample of a Lookout review">
     <div class="board-wrap">
       <div class="evalbar" aria-hidden="true"><i id="evalFill"></i><span id="evalTxt">+0.2</span></div>
       <div class="board" id="board" role="img" aria-label="Chess board showing a sample game"></div>
     </div>
     <aside class="kcard">
-      <header><img src="logo.svg" alt="" width="20" height="20"><b>Outpost</b><span class="sample" data-de="Beispielpartie">Sample game</span></header>
+      <header><img src="logo.svg" alt="" width="20" height="20"><b>Lookout</b><span class="sample" data-de="Beispielpartie">Sample game</span></header>
       <div class="coach"><div class="avatar" aria-hidden="true">♞︎</div><div class="bubble" id="bubble" aria-live="polite"></div></div>
       <div class="acc"><div><small data-de="Weiß">White</small><b id="accW">–</b></div><div><small data-de="Schwarz">Black</small><b id="accB">–</b></div></div>
       <svg class="graph" viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden="true">
@@ -88,7 +88,7 @@
   <article class="feat">
     <div class="feat-text">
       <h3 data-de="Auf der Seite, die du schon benutzt">On the page you already use</h3>
-      <p data-de="Das echte chess.com-Brett bleibt, mit Animationen, Sound und Theme. Outpost legt eine Bewertungsleiste, Zugsymbole, einen Pfeil für den besten Zug und eine Karte in der Seitenleiste darüber. Der Button „Partieanalyse“ öffnet jetzt Outpost.">The real chess.com board stays, with its animations, sounds and theme. Outpost lays an evaluation bar, move badges, a best-move arrow and a card in the sidebar on top. The Game Review button now opens Outpost.</p>
+      <p data-de="Das echte chess.com-Brett bleibt, mit Animationen, Sound und Theme. Lookout legt eine Bewertungsleiste, Zugsymbole, einen Pfeil für den besten Zug und eine Karte in der Seitenleiste darüber. Der Button „Partieanalyse“ öffnet jetzt Lookout.">The real chess.com board stays, with its animations, sounds and theme. Lookout lays an evaluation bar, move badges, a best-move arrow and a card in the sidebar on top. The Game Review button now opens Lookout.</p>
     </div>
     <div class="feat-art"><div class="mini-list" aria-hidden="true">
       <span><i>1</i> e4 <u class="k book">≣</u></span><span><i>1…</i> e5 <u class="k book">≣</u></span>
@@ -145,10 +145,10 @@
 <section class="appsec" id="app">
   <div class="appsec-text">
     <h2 data-de="Auch auf dem Handy.">Also on your phone.</h2>
-    <p data-de="Die Web-App von Outpost läuft in jedem aktuellen Browser, auf Android und iOS. Gib deinen chess.com-Namen ein, wähle eine Partie, und Stockfish rechnet auf deinem Gerät. Nichts wird hochgeladen, es gibt keinen Store und keine Anmeldung.">The Outpost web app runs in any current browser, on Android and iOS. Enter your chess.com name, pick a game, and Stockfish calculates on your device. Nothing is uploaded, and there is no store and no sign-in.</p>
+    <p data-de="Die Web-App von Lookout läuft in jedem aktuellen Browser, auf Android und iOS. Gib deinen chess.com-Namen ein, wähle eine Partie, und Stockfish rechnet auf deinem Gerät. Nichts wird hochgeladen, es gibt keinen Store und keine Anmeldung.">The Lookout web app runs in any current browser, on Android and iOS. Enter your chess.com name, pick a game, and Stockfish calculates on your device. Nothing is uploaded, and there is no store and no sign-in.</p>
     <ul class="plain">
       <li data-de="Installierbar: „Zum Startbildschirm hinzufügen“ macht daraus eine App, auch offline.">Installable: “Add to home screen” turns it into an app that also works offline.</li>
-      <li data-de="Aus der chess.com-App teilen: Auf Android erscheint Outpost im Teilen-Menü, die Partie wird sofort analysiert.">Share from the chess.com app: on Android, Outpost appears in the Share menu and analyses the game right away.</li>
+      <li data-de="Aus der chess.com-App teilen: Auf Android erscheint Lookout im Teilen-Menü, die Partie wird sofort analysiert.">Share from the chess.com app: on Android, Lookout appears in the Share menu and analyses the game right away.</li>
       <li data-de="Oder PGN einfügen bzw. eine Datei wählen. Gespeicherte Analysen bleiben auf deinem Gerät.">Or paste a PGN or pick a file. Saved analyses stay on your device.</li>
     </ul>
     <div class="cta"><a class="btn primary" href="app/" data-de="Web-App öffnen">Open the web app</a></div>
@@ -159,7 +159,7 @@
 <section class="install" id="install" data-device="desktop">
   <div class="install-head">
     <h2 data-de="Installation in einer Minute.">Installed in a minute.</h2>
-    <p class="for-ext" data-de="Outpost ist noch nicht im Chrome Web Store, du lädst es als entpackte Erweiterung. Das funktioniert in Chrome, Edge, Brave und anderen Chromium-Browsern.">Outpost is not in the Chrome Web Store yet, so you load it as an unpacked extension. It works in Chrome, Edge, Brave and other Chromium browsers.</p>
+    <p class="for-ext" data-de="Lookout ist noch nicht im Chrome Web Store, du lädst es als entpackte Erweiterung. Das funktioniert in Chrome, Edge, Brave und anderen Chromium-Browsern.">Lookout is not in the Chrome Web Store yet, so you load it as an unpacked extension. It works in Chrome, Edge, Brave and other Chromium browsers.</p>
   </div>
   <div class="inst-mobile for-mobile">
     <p class="mob-lead" data-de="Auf Handy und Tablet gibt es keine Browser-Erweiterungen. Nutze stattdessen die Web-App: Sie läuft in deinem Browser, rechnet auf dem Gerät und lässt sich wie eine App installieren." >On phones and tablets there are no browser extensions. Use the web app instead: it runs in your browser, calculates on your device and installs like an app.</p>
@@ -176,7 +176,7 @@
   </div>
   <ol class="steps for-ext">
     <li><div><b data-de="Herunterladen">Download</b><p data-de="Lade die neueste Version als ZIP herunter und entpacke sie in einen eigenen Ordner.">Download the latest release as a ZIP and unpack it into a folder of its own.</p>
-      <a class="btn small" href="https://github.com/wladermisch/outpost/releases/latest/download/outpost-extension.zip" data-de="Neueste Version herunterladen">Download latest release</a> <a class="alt" href="https://github.com/wladermisch/outpost/releases" data-de="Alle Versionen">All releases</a></div></li>
+      <a class="btn small" href="https://github.com/wladermisch/outpost/releases/latest/download/lookout-extension.zip" data-de="Neueste Version herunterladen">Download latest release</a> <a class="alt" href="https://github.com/wladermisch/outpost/releases" data-de="Alle Versionen">All releases</a></div></li>
     <li><div><b data-de="Erweiterungen öffnen">Open extensions</b><p data-de="Öffne <code>chrome://extensions</code> oder <code>edge://extensions</code> und schalte den Entwicklermodus ein.">Open <code>chrome://extensions</code> or <code>edge://extensions</code> and turn on Developer mode.</p></div></li>
     <li><div><b data-de="Ordner laden">Load the folder</b><p data-de="Klicke auf „Entpackte Erweiterung laden“ und wähle den entpackten Ordner (darin liegt <code>manifest.json</code>).">Click Load unpacked and choose the unpacked folder (the one that contains <code>manifest.json</code>).</p></div></li>
     <li><div><b data-de="Partie analysieren">Review a game</b><p data-de="Öffne eine beendete Partie auf chess.com und klicke auf „Partieanalyse“. Dein Benutzername wird automatisch erkannt.">Open a finished game on chess.com and click Game Review. Your username is detected automatically.</p></div></li>
@@ -184,7 +184,7 @@
 
   <aside class="store for-ext">
     <h3 data-de="Bald im Chrome Web Store?">Coming to the Chrome Web Store?</h3>
-    <p data-de="Die Veröffentlichung kostet einmalig 5 $ Registrierungsgebühr. Sobald 5 $ an Spenden zusammengekommen sind, bezahle ich sie und veröffentliche Outpost dort, damit du es direkt aus dem Store installieren kannst.">Publishing costs a one-time $5 registration fee. As soon as $5 in donations has been collected, I will pay it and publish Outpost there, so you can install it straight from the store.</p>
+    <p data-de="Die Veröffentlichung kostet einmalig 5 $ Registrierungsgebühr. Sobald 5 $ an Spenden zusammengekommen sind, bezahle ich sie und veröffentliche Lookout dort, damit du es direkt aus dem Store installieren kannst.">Publishing costs a one-time $5 registration fee. As soon as $5 in donations has been collected, I will pay it and publish Lookout there, so you can install it straight from the store.</p>
     <a class="btn kofi" href="https://ko-fi.com/wladermisch" rel="noopener"><span aria-hidden="true">☕</span> <span data-de="Auf Ko-fi unterstützen">Support on Ko-fi</span></a>
   </aside>
 </section>
@@ -194,7 +194,7 @@
   <h2 data-de="Alles, was du wissen willst.">Everything you might want to know.</h2>
   <ul class="topics">
     <li><a href="documentation/#how"><b data-de="So funktioniert es">How it works</b><span data-de="Von der Partie zum Ergebnis in vier Schritten.">From game to result in four steps.</span></a></li>
-    <li><a href="documentation/#accuracy"><b data-de="Genauigkeit und Grenzen">Accuracy and limits</b><span data-de="Wie nah Outpost an chess.com liegt und wo nicht.">How close Outpost is to chess.com, and where it is not.</span></a></li>
+    <li><a href="documentation/#accuracy"><b data-de="Genauigkeit und Grenzen">Accuracy and limits</b><span data-de="Wie nah Lookout an chess.com liegt und wo nicht.">How close Lookout is to chess.com, and where it is not.</span></a></li>
     <li><a href="documentation/#settings"><b data-de="Einstellungen">Settings</b><span data-de="Tiefe, Leistung, Partien analysieren, Darstellung.">Depth, performance, analysing games, appearance.</span></a></li>
     <li><a href="documentation/#privacy"><b data-de="Datenschutz">Privacy</b><span data-de="Was gespeichert wird und wohin Daten gehen.">What is stored and where data goes.</span></a></li>
     <li><a href="documentation/#translate"><b data-de="Übersetzen und mitmachen">Translate and contribute</b><span data-de="Eine Sprache als Pull Request hinzufügen.">Add a language as a pull request.</span></a></li>
@@ -206,8 +206,8 @@
 </main>
 
 <footer class="foot">
-  <div class="foot-brand"><img src="logo.svg" alt="" width="28" height="28"><b>Outpost</b></div>
-  <p data-de="Outpost ist kostenlos, sein Quellcode ist offen einsehbar (PolyForm Strict mit zusätzlichen Erlaubnissen). Stockfish steht unter der GNU GPL v3. Nicht mit chess.com verbunden.">Outpost is free and its source code is public (PolyForm Strict with additional permissions). Stockfish is licensed under the GNU GPL v3. Not affiliated with chess.com.</p>
+  <div class="foot-brand"><img src="logo.svg" alt="" width="28" height="28"><b>Lookout</b></div>
+  <p data-de="Lookout ist kostenlos, sein Quellcode ist offen einsehbar (PolyForm Strict mit zusätzlichen Erlaubnissen). Stockfish steht unter der GNU GPL v3. Nicht mit chess.com verbunden.">Lookout is free and its source code is public (PolyForm Strict with additional permissions). Stockfish is licensed under the GNU GPL v3. Not affiliated with chess.com.</p>
   <p class="foot-count uc-box" hidden><b class="uc-n"></b> <span data-de="Nutzer der Web-App (anonym gezählt)">web app users (counted anonymously)</span></p>
   <p class="foot-links"><a href="https://github.com/wladermisch/outpost" rel="noopener">GitHub</a><a href="https://github.com/wladermisch/outpost/issues/new/choose" rel="noopener" data-de="Problem melden">Report an issue</a><a href="https://github.com/wladermisch/outpost/blob/main/THIRD_PARTY_NOTICES.md" rel="noopener" data-de="Drittanbieter">Third-party notices</a><a href="documentation/" data-de="Dokumentation">Documentation</a><a href="https://ko-fi.com/wladermisch" rel="noopener">Ko-fi</a></p>
 </footer>

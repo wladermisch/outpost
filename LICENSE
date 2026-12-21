@@ -1,8 +1,8 @@
-# Outpost license
+# Lookout license
 
 Copyright (c) 2026 Wlad Ermisch. All rights reserved except as granted below.
 
-Outpost is free to use, and its source code is public so anyone can read it, check what it does and help improve it.
+Lookout (formerly Outpost, before that Kibitz) is free to use, and its source code is public so anyone can read it, check what it does and help improve it.
 It is **not** open source in the OSI sense: you may not copy it, rebrand it, sell it or put it behind a paywall.
 
 Versions up to and including **1.0.0** were released under the GNU GPL v3 and stay under it.
@@ -10,7 +10,7 @@ Everything after 1.0.0 is licensed under the terms below.
 
 ## In short (the full terms below are what counts)
 
-- **Allowed:** use Outpost for anything, also commercially (coaching, streaming, teaching); read and study the code;
+- **Allowed:** use Lookout for anything, also commercially (coaching, streaming, teaching); read and study the code;
   fork the repository on GitHub to send a pull request; translate it.
 - **Not allowed:** publish or hand out copies or changed versions; release it under another name or logo;
   sell it, charge for it, put it behind a paywall or offer it as part of a paid product or service.
@@ -19,28 +19,28 @@ Everything after 1.0.0 is licensed under the terms below.
 
 On top of the PolyForm Strict License 1.0.0 below, the licensor grants you these permissions:
 
-1. **Using Outpost.** You may use the extension and the web app, as published by the licensor, for any purpose,
+1. **Using Lookout.** You may use the extension and the web app, as published by the licensor, for any purpose,
    including commercial ones such as coaching, streaming or teaching. This covers using the software, not
    distributing it or building on it.
 2. **Contributing.** You may fork this repository on GitHub and make changes in your fork, solely to propose them
    to this repository as a pull request or to discuss them in an issue. A fork may not be used for anything else,
-   in particular not to publish, distribute or host a version of Outpost.
+   in particular not to publish, distribute or host a version of Lookout.
 3. **Sharing the official version.** You may point others to the official release, web app and website. You may
    not offer the software for download from anywhere else.
 
 ## Contributions
 
 By sending a pull request, a patch or a translation, you agree that the licensor may use, change and publish your
-contribution as part of Outpost under these terms or any other terms the licensor chooses later, and you confirm
+contribution as part of Lookout under these terms or any other terms the licensor chooses later, and you confirm
 that you have the right to grant this.
 
 ## Name and logo
 
-"Outpost" and the Outpost logo identify this project. These terms grant no right to use them for anything else.
+"Lookout" and the Lookout logo identify this project. These terms grant no right to use them for anything else.
 
 ## Third-party components
 
-Outpost includes components by others, such as the Stockfish engine (GNU GPL v3), chess.js (BSD-2-Clause), piece sets,
+Lookout includes components by others, such as the Stockfish engine (GNU GPL v3), chess.js (BSD-2-Clause), piece sets,
 sounds, fonts and data. Each keeps its own license, listed in THIRD_PARTY_NOTICES.md. Nothing here limits the rights
 those licenses give you for those components; the Stockfish source code is available from the Stockfish project.
 

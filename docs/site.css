@@ -203,7 +203,7 @@ details p { margin: 0 0 18px; }
   .install, .install-head, .cats-head { grid-template-columns: 1fr; }
   .cat-list { grid-template-columns: 1fr; grid-template-rows: none; grid-auto-flow: row; }
 }
-@media (max-width: 960px) { .top { grid-template-columns: auto 1fr; } .top nav { display: none; } } /* the name and the links need the room */
+@media (max-width: 1080px) { .top { grid-template-columns: auto 1fr; } .top nav { display: none; } } /* the name and the links need the room */
 @media (max-width: 820px) {
   .stage { grid-template-columns: 1fr; }
   .feat { grid-template-columns: 1fr; } .feat.flip .feat-text { order: 0; }

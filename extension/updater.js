@@ -1,10 +1,11 @@
-// Updater for the unpacked extension (as long as Outpost is not in the Chrome Web Store):
+// Updater for the unpacked extension (as long as Lookout is not in the Chrome Web Store):
 // downloads the latest release, checks it against GitHub's SHA-256, writes its files into the folder the extension
 // was loaded from and reloads the extension. Chrome asks once for write access to that folder; the folder is checked
 // to really be this extension (its manifest.json must match the running one byte for byte) before anything is written.
 (() => {
   const REPO = "https://api.github.com/repos/wladermisch/outpost";
-  const ASSET = "outpost-extension.zip";
+  const ASSETS = ["lookout-extension.zip", "outpost-extension.zip"]; // the download was called outpost-extension.zip before the rename
+  const NAMES = ["Lookout", "Outpost"]; // this extension under its current and its former name
 
   // ---------- the folder handle, kept in IndexedDB (a handle can't go to chrome.storage) ----------
   const db = () => new Promise((res, rej) => { const r = indexedDB.open("outpost-updater", 1); r.onupgradeneeded = () => r.result.createObjectStore("kv"); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
@@ -25,9 +26,9 @@
       if (!ok || !(await isThisExtension(dir))) dir = null;
     }
     if (!dir) {
-      say(t("Choose the folder Outpost was unpacked into (the one with manifest.json) and allow editing."));
+      say(t("Choose the folder Lookout was unpacked into (the one with manifest.json) and allow editing."));
       dir = await window.showDirectoryPicker({ id: "outpost-folder", mode: "readwrite" });
-      if (!(await isThisExtension(dir))) throw new Error(t("That folder is not this Outpost extension. Choose the folder you loaded under Extensions."));
+      if (!(await isThisExtension(dir))) throw new Error(t("That folder is not this Lookout extension. Choose the folder you loaded under Extensions."));
       await setDir(dir);
     }
     return dir;
@@ -82,8 +83,8 @@
     const dir = await folder(say);
     say(t("Loading the latest version …"));
     const rel = await (await fetch(REPO + "/releases/latest", { headers: { Accept: "application/vnd.github+json" } })).json();
-    const a = (rel.assets || []).find((x) => x.name === ASSET);
-    if (!a) throw new Error(t("The release has no {f}.", { f: ASSET }));
+    const a = ASSETS.map((n) => (rel.assets || []).find((x) => x.name === n)).find(Boolean);
+    if (!a) throw new Error(t("The release has no {f}.", { f: ASSETS[0] }));
     const r = await fetch(`${REPO}/releases/assets/${a.id}`, { headers: { Accept: "application/octet-stream" } });
     if (!r.ok) throw new Error(t("Download failed (error {n}).", { n: r.status }));
     const buf = await r.arrayBuffer();
@@ -92,13 +93,13 @@
     const files = await unzip(buf), man = files.find((f) => f.name === "manifest.json");
     let next = null;
     try { next = JSON.parse(new TextDecoder().decode(man.data)); } catch {}
-    if (!next || next.name !== chrome.runtime.getManifest().name) throw new Error(t("The download is not Outpost. Nothing was changed."));
+    if (!next || !NAMES.includes(next.name) || !NAMES.includes(chrome.runtime.getManifest().name)) throw new Error(t("The download is not Lookout. Nothing was changed."));
     say(t("Installing {v} …", { v: next.version }));
     // manifest.json last: if anything fails before, the old version still loads
     for (const f of files.filter((f) => f.name !== "manifest.json")) await write(dir, f.name, f.data);
     await write(dir, "manifest.json", man.data);
     await chrome.storage.local.set({ updDone: next.version });
-    say(t("Updated to {v}. Outpost restarts …", { v: next.version }));
+    say(t("Updated to {v}. Lookout restarts …", { v: next.version }));
     setTimeout(() => chrome.runtime.reload(), 600);
   }
 
