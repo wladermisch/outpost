@@ -1,6 +1,11 @@
 ﻿# Changelog
 
 ## Unreleased
+- Looking at another player on the computer: the profile shows as soon as it is loaded and the games fill in while they arrive, instead of a blank "Loading" until all of them were there. Lichess sends about 8–20 games a second, so the first 300 games used to take 15 seconds or more; the first page now asks for 100 and each "Load older games" for 200. A busy Lichess (error 429) is named as such.
+- Right after a game against the coach, chess.com shows its own block below the moves (coach note, move tally, review button). With Rechess open, its tally and review button are hidden as on the other pages, and Rechess sits right below the move list instead of at the very bottom.
+- Customising the overview happens on the widgets themselves: every widget shows in its place, the hidden ones greyed out with "Show", the others with move, width and hide buttons. Drag a widget onto another to move it. The separate list is gone.
+- Favourite games: a star next to every game in the games list marks it. "★ Favourites" there shows only those, and a new overview widget lists the latest eight.
+- Settings → Account & data → "Settings on all devices": export all settings to a file and import it on another computer or browser (language, board and sound, analysis depth, overview layout, rating goal, accounts, favourites, recent players). Performance settings stay per computer.
 
 ## 1.3.2
 - Faster web app: on a computer it goes straight to the dashboard in the first script, instead of loading and briefly showing the whole phone app first (the flash of an empty page with two menus). Pages and code now open from the offline cache right away and are refreshed in the background; a new version shows on the next visit. The two fonts are preloaded.

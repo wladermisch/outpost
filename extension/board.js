@@ -27,6 +27,9 @@
   paint();
   function setPrefs(p) {
     PREF = { ...PREF, ...p };
+    if (!PIECES[PREF.pieces]) PREF.pieces = DEF.pieces; // a value from an imported settings file may be unknown here
+    if (!COLORS[PREF.colors]) PREF.colors = DEF.colors;
+    if (!SOUNDS[PREF.sounds]) PREF.sounds = DEF.sounds;
     try { localStorage.setItem("kb-board", JSON.stringify({ ...PREF, v: 2 })); } catch {}
     paint(); boards.forEach((b) => b.restyle());
   }

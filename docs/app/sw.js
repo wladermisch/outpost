@@ -1,5 +1,5 @@
 // Offline shell for the Rechess web app. Bump VERSION when files change.
-const VERSION = "kibitz-app-v84";
+const VERSION = "kibitz-app-v86";
 const FILES = [
   "./", "index.html", "app.css", "app.js", "early.js", "web-engine.js", "engines.js", "board.js", "puzzles.js", "lessons.js", "training.js", "training.css", "tour.js", "widgets.js", "ttt.js", "maia.js", "lib/maia-worker.js", "lib/ort/ort.wasm.min.js", "lib/ort/ort-wasm-simd-threaded.mjs", "core.js", "move.js", "openings.js", "pool.js", "i18n.js", "locales/de.js", "locales/app-de.js",
   "lib/chess.global.js", "lib/stockfish-19-lite-single.js", "lib/stockfish-19-lite-single.wasm", "lib/stockfish-19-single.js",

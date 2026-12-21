@@ -388,9 +388,22 @@
     if (!PROFILE && !LIPROFILE && !Object.keys(HIST).length) {
       return `<div class="card empty"><div class="big">⟳</div><h2>${t("Loading data for {u} …", { u: esc(u) })}</h2><p>${user() ? t("The statistics are fetched from chess.com. The first time this takes a moment.") : t("The statistics are fetched from Lichess. The first time this takes a moment.")}</p></div>`;
     }
-    const W = { latest: { html: latestCard() }, profile: { html: profileCard() }, rating: { html: ratingCards() }, goal: { html: goalCard() }, daily: { html: dailyCard() }, ...statsBlock(), ...extraBlock(), ...analysisBlock() };
+    const W = { latest: { html: latestCard() }, favs: { html: favCard() }, profile: { html: profileCard() }, rating: { html: ratingCards() }, goal: { html: goalCard() }, daily: { html: dailyCard() }, ...statsBlock(), ...extraBlock(), ...analysisBlock() };
     const order = widgetOrder();
-    const body = order.filter((w) => w.on && W[w.id] && W[w.id].html).map((w) => `<section class="w${isWide(w) ? " full" : ""}${customizing ? " editing" : ""}" data-wid="${w.id}"${customizing ? ` data-wdrag="${w.id}"` : ""}>${customizing ? `<div class="w-edit"><span class="grip" aria-hidden="true">⠿</span><b>${t(WMAP[w.id].name)}</b>${WMAP[w.id].full ? "" : `<button class="btn sm" data-wsize="${w.id}">${isWide(w) ? t("Make narrow") : t("Make wide")}</button>`}<button class="btn sm" data-whide="${w.id}">${t("Hide")}</button></div>` : ""}${W[w.id].html}</section>`).join("");
+    // while customising, every widget is shown in its place: the hidden ones greyed out with "Show", so you see what you add
+    const body = order.map((w, i) => {
+      const html = W[w.id] && W[w.id].html;
+      if (!customizing) return w.on && html ? `<section class="w${isWide(w) ? " full" : ""}" data-wid="${w.id}">${html}</section>` : "";
+      const d = WMAP[w.id];
+      const inner = html || `<div class="card w-ph"><h2>${t(d.name)}</h2><p class="muted">${t(d.desc)}</p><p class="muted">${t("Nothing to show here yet.")}</p></div>`;
+      const ctl = w.on
+        ? `${d.full ? "" : `<button class="btn sm" data-wsize="${w.id}" title="${isWide(w) ? t("Make narrow") : t("Make wide")}">${isWide(w) ? t("Narrow") : t("Wide")}</button>`}<button class="btn sm w-x" data-whide="${w.id}" title="${t("Hide")}" aria-label="${t("Hide")}">✕</button>`
+        : `<button class="btn sm primary" data-wshow="${w.id}">+ ${t("Show")}</button>`;
+      return `<section class="w editing${isWide(w) ? " full" : ""}${w.on ? "" : " off"}" data-wid="${w.id}" data-wdrag="${w.id}">
+        <div class="w-edit"><span class="grip" aria-hidden="true">⠿</span><b>${t(d.name)}</b>${w.on ? "" : `<span class="w-off">${t("hidden")}</span>`}
+        <span class="mv"><button class="icon" data-wmove="${i}:-1" ${i === 0 ? "disabled" : ""} aria-label="${t("Move up")}">↑</button><button class="icon" data-wmove="${i}:1" ${i === order.length - 1 ? "disabled" : ""} aria-label="${t("Move down")}">↓</button></span>${ctl}</div>
+        <div class="w-body">${inner}</div></section>`;
+    }).join("");
     return `${filterBar()}${customizer(order)}<div class="wgrid${customizing ? " editing" : ""}">${body || `<div class="card empty full"><p>${t("All sections are hidden. Use “Customise” to turn them back on.")}</p></div>`}</div>`;
   }
   const dailyCard = () => `<div class="card"><h2>${t("Daily puzzle")}</h2>${TRAINING.dailyTile()}</div>`;
@@ -403,6 +416,37 @@
       <div class="latest-main"><span class="pill ${g.res}">${res}</span><b>${t("vs {opp}", { opp: esc(g.opp) })}</b> <span class="muted">(${g.oR || "?"})</span></div>
       <div class="muted">${new Date(g.t * 1000).toLocaleString(KB_I18N.locale(), { dateStyle: "medium", timeStyle: "short" })} · ${MODES[g.tc] || g.tc} · ${g.c === "w" ? t("White") : t("Black")}</div></div>
       ${isLi(g) && !window.KB_WEB ? `<a class="btn primary" target="_blank" rel="noopener" href="${glink(g)}">${t("Open on Lichess")} ↗</a>` : `<a class="btn primary" ${TARGET} href="${glink(g)}">${done ? t("View analysis") : t("Analyse now")}</a>`}</div>`;
+  }
+  // ---------- Favourites: games marked with a star, kept in the settings (so they go along in a settings export) ----------
+  const favs = () => (SET.favs && typeof SET.favs === "object" ? SET.favs : {});
+  const isFav = (id) => !!favs()[id];
+  function toggleFav(id) {
+    const f = { ...favs() };
+    if (f[id]) delete f[id]; else f[id] = Date.now();
+    SET.favs = f; saveSet();
+    return !!f[id];
+  }
+  const favBtn = (g) => (REAL ? "" : `<button class="fav${isFav(g.id) ? " on" : ""}" data-fav="${esc(g.id)}" aria-pressed="${isFav(g.id)}" title="${esc(isFav(g.id) ? t("Remove from favourites") : t("Mark as favourite"))}" aria-label="${esc(t("Favourite"))}">${isFav(g.id) ? "★" : "☆"}</button>`);
+  // a star clicked anywhere: the other stars of that game follow, and lists of favourites are drawn again
+  function bindFavs(root, redraw) {
+    (root || document).querySelectorAll("[data-fav]").forEach((b) => (b.onclick = (e) => {
+      e.preventDefault(); e.stopPropagation();
+      const on = toggleFav(b.dataset.fav);
+      document.querySelectorAll(`[data-fav="${CSS.escape(b.dataset.fav)}"]`).forEach((x) => {
+        x.classList.toggle("on", on); x.textContent = on ? "★" : "☆"; x.setAttribute("aria-pressed", String(on));
+        x.title = on ? t("Remove from favourites") : t("Mark as favourite");
+      });
+      toast(on ? t("Added to favourites") : t("Removed from favourites"));
+      if (redraw) redraw();
+    }));
+  }
+  function favCard() {
+    const F = favs(), L = hist().filter((g) => F[g.id]).sort((a, b) => F[b.id] - F[a.id]);
+    if (!L.length) return "";
+    const res = { w: t("Win"), l: t("Loss"), d: t("Draw") };
+    return `<div class="card"><h2>${t("Favourite games")}</h2><ul class="fav-list">${L.slice(0, 8).map((g) => `<li>${favBtn(g)}
+      <a ${TARGET} href="${glink(g)}"><span class="pill ${g.res}">${res[g.res]}</span> <b>${esc(g.opp)}</b> <span class="muted">(${g.oR || "?"}) · ${new Date(g.t * 1000).toLocaleDateString(KB_I18N.locale())} · ${MODES[g.tc] || g.tc}</span></a></li>`).join("")}</ul>
+      ${L.length > 8 ? `<a class="btn sm" href="#games/favs">${t("All {n} favourites", { n: L.length })}</a>` : ""}</div>`;
   }
   function noAccount() {
     return `<div class="card empty"><div class="big">♟️</div><h2>${t("Connect your account")}</h2>
@@ -514,6 +558,7 @@
   // full: always the whole width; wide: wide by default; off: hidden until turned on
   const WIDGETS = [
     { id: "latest", name: "Latest game", desc: "Your newest game with a button to analyse it.", full: 1 },
+    { id: "favs", name: "Favourite games", desc: "The games you marked with a star, one click away." },
     { id: "profile", name: "Profile", desc: "Your chess.com and Lichess profile.", full: 1 },
     { id: "rating", name: "Ratings", desc: "Current rating per mode, its change and your record.", full: 1 },
     { id: "goal", name: "Rating goal", desc: "Set a target rating and follow your progress." },
@@ -545,16 +590,12 @@
     WIDGETS.forEach((d, i) => { if (!out.find((w) => w.id === d.id)) out.splice(Math.min(i, out.length), 0, { id: d.id, on: !d.off }); });
     return out;
   }
+  // the bar above the widgets while customising; the widgets themselves carry their buttons
   function customizer(order) {
     if (!customizing) return "";
     const n = order.filter((w) => w.on).length;
-    return `<div class="card custom"><div class="custom-head"><div><h2>${t("Customise overview")}</h2><p>${t("Turn widgets on or off, drag them into the order you like, and make them wide or narrow. Your overview changes right away.")}</p></div>
-      <div class="custom-btns"><span class="muted">${t("{n} of {m} shown", { n, m: order.length })}</span><button class="btn sm" id="custAll">${t("Show all")}</button><button class="btn sm danger" id="custReset">${t("Reset")}</button><button class="btn sm primary" id="custDone">${t("Done")}</button></div></div>
-      <ul class="custom-list">${order.map((w, i) => { const d = WMAP[w.id]; return `<li class="wt${w.on ? " on" : ""}" data-wdrag="${w.id}"><span class="grip" aria-hidden="true">⠿</span>
-        <label class="wt-txt" for="wt-${w.id}"><b>${t(d.name)}</b><small>${t(d.desc)}</small></label>
-        <span class="wt-ctl">${d.full ? `<span class="wt-size muted">${t("Wide")}</span>` : `<button class="wt-size" data-wsize="${w.id}" aria-label="${t("Width")}">${isWide(w) ? t("Wide") : t("Narrow")}</button>`}
-        <span class="mv"><button class="icon" data-wmove="${i}:-1" ${i === 0 ? "disabled" : ""} aria-label="${t("Move up")}">↑</button><button class="icon" data-wmove="${i}:1" ${i === order.length - 1 ? "disabled" : ""} aria-label="${t("Move down")}">↓</button></span>
-        <label class="wsw"><input type="checkbox" id="wt-${w.id}" data-wtoggle="${w.id}" ${w.on ? "checked" : ""}><i></i></label></span></li>`; }).join("")}</ul></div>`;
+    return `<div class="card custom cust-bar"><div class="custom-head"><div><h2>${t("Customise overview")}</h2><p>${t("Drag a widget to move it. Hidden widgets stay greyed out in their place: “Show” brings one back, “Hide” takes one away.")}</p></div>
+      <div class="custom-btns"><span class="muted">${t("{n} of {m} shown", { n, m: order.length })}</span><button class="btn sm" id="custAll">${t("Show all")}</button><button class="btn sm danger" id="custReset">${t("Reset")}</button><button class="btn sm primary" id="custDone">${t("Done")}</button></div></div></div>`;
   }
 
   // ---------- Weitere Widgets ----------
@@ -666,6 +707,7 @@
     const upd = (id, f) => sv(widgetOrder().map((w) => (w.id === id ? f(w) : w)));
     document.querySelectorAll("[data-wtoggle]").forEach((c) => (c.onchange = () => upd(c.dataset.wtoggle, (w) => ({ ...w, on: c.checked }))));
     document.querySelectorAll("[data-whide]").forEach((b) => (b.onclick = () => upd(b.dataset.whide, (w) => ({ ...w, on: false }))));
+    document.querySelectorAll("[data-wshow]").forEach((b) => (b.onclick = () => upd(b.dataset.wshow, (w) => ({ ...w, on: true }))));
     document.querySelectorAll("[data-wsize]").forEach((b) => (b.onclick = () => upd(b.dataset.wsize, (w) => ({ ...w, size: isWide(w) ? "narrow" : "wide" }))));
     document.querySelectorAll("[data-wmove]").forEach((b) => (b.onclick = () => {
       const [i, dir] = b.dataset.wmove.split(":").map(Number), o = widgetOrder();
@@ -966,6 +1008,12 @@
     const g = GUEST;
     g.loading = true; g.err = "";
     if (!first && guestView()) route();
+    // show what is there already (the profile, the first games) instead of waiting for the whole batch
+    const paint = () => {
+      if (GUEST !== g) return;
+      if (REAL) { PROFILE = g.profile; LIPROFILE = g.liprofile; } // the swapped-in values were still empty
+      if (guestView()) route();
+    };
     try {
       if (g.src === "cc") {
         if (first) {
@@ -975,11 +1023,13 @@
           g.name = player.username || g.name; addRecent("cc", g.name);
           g.profile = { username: g.name, player, stats, fetchedAt: Date.now() };
           g.arch = ((arc && arc.archives) || []).slice().reverse(); g.aidx = 0;
+          paint();
         }
         const stop = Math.min(g.arch.length, g.aidx + 3); // three months at a time
-        while (g.aidx < stop) {
+        while (g.aidx < stop && GUEST === g) {
           const data = (await getJson(g.arch[g.aidx++])) || {};
           (data.games || []).forEach((x) => { if (x.white && x.black) { const c = compact(x, g.name); if (c) g.hist[c.id] = c; } });
+          if (g.aidx < stop) paint();
         }
         g.more = g.aidx < g.arch.length;
       } else {
@@ -988,19 +1038,36 @@
           if (!p || p.disabled) throw new Error(t("Lichess account “{u}” not found", { u: g.name }));
           g.name = p.username || g.name; addRecent("li", g.name);
           g.liprofile = { username: g.name, perfs: p.perfs || {}, count: p.count || {}, createdAt: p.createdAt, title: p.title || "", flair: p.flair || "", fetchedAt: Date.now() };
+          paint();
         }
-        const max = 300, r = await fetch(`https://lichess.org/api/games/user/${encodeURIComponent(g.name)}?max=${max}${g.until ? "&until=" + g.until : ""}&opening=true&accuracy=true&clocks=false&evals=false`, { headers: { Accept: "application/x-ndjson" } });
+        // Lichess sends a game stream at roughly 20 games a second: read it as it comes and redraw now and then,
+        // fewer games on the first page so it fills quickly
+        const max = first ? 100 : 200, r = await fetch(`https://lichess.org/api/games/user/${encodeURIComponent(g.name)}?max=${max}${g.until ? "&until=" + g.until : ""}&opening=true&accuracy=true&clocks=false&evals=false`, { headers: { Accept: "application/x-ndjson" } });
+        if (r.status === 429) throw new Error(t("Lichess is busy right now. Try again in a minute."));
         if (!r.ok) throw new Error(t("Lichess answered with error {n}", { n: r.status }));
-        const rows = (await r.text()).split("\n").filter((l) => l.trim()).map((l) => JSON.parse(l));
-        rows.forEach((x) => { const c = compactLi(x, g.name); if (c) g.hist[c.id] = c; });
-        g.more = rows.length === max;
-        if (rows.length) g.until = Math.min(...rows.map((x) => x.createdAt)) - 1;
+        let n = 0, oldest = 0, buf = "", last = Date.now();
+        const take = (l) => {
+          if (!l.trim()) return;
+          const x = JSON.parse(l); n++;
+          if (x.createdAt && (!oldest || x.createdAt < oldest)) oldest = x.createdAt;
+          const c = compactLi(x, g.name); if (c) g.hist[c.id] = c;
+        };
+        const rd = r.body.getReader(), dec = new TextDecoder();
+        for (;;) {
+          const { done, value } = await rd.read();
+          if (GUEST !== g) { rd.cancel().catch(() => {}); break; } // another player was opened meanwhile
+          buf += done ? dec.decode() : dec.decode(value, { stream: true });
+          const lines = buf.split("\n"); buf = done ? "" : lines.pop();
+          lines.forEach(take);
+          if (done) break;
+          if (Date.now() - last > 1500) { last = Date.now(); paint(); }
+        }
+        g.more = n === max;
+        if (oldest) g.until = oldest - 1;
       }
     } catch (e) { g.err = e instanceof TypeError ? t("No connection to {site}.", { site: g.src === "li" ? "Lichess" : "chess.com" }) : e.message; }
     g.loading = false;
-    if (GUEST !== g) return;
-    if (REAL) { PROFILE = g.profile; LIPROFILE = g.liprofile; } // the swapped-in values were still empty
-    if (guestView()) route();
+    paint();
   }
   function viewPlayer() {
     const g = GUEST, site = g.src === "li" ? "Lichess" : "chess.com";
@@ -1011,7 +1078,7 @@
     const W = { profile: { html: profileCard() }, rating: { html: ratingCards() }, ...statsBlock(), ...extraBlock() };
     const body = GUEST_W.filter((id) => W[id] && W[id].html).map((id) => `<section class="w${WMAP[id].full || (W[id].full) ? " full" : ""}" data-wid="${id}">${W[id].html}</section>`).join("");
     const n = Object.keys(g.hist).length, err = g.err ? `<p class="down" role="alert">${esc(g.err)}</p>` : "";
-    const span = g.src === "cc" ? t("Games of the last {n} months are loaded.", { n: g.aidx }) : t("The last {n} games are loaded.", { n });
+    const span = g.loading ? t("Loading games … {n} so far.", { n }) : g.src === "cc" ? t("Games of the last {n} months are loaded.", { n: g.aidx }) : t("The last {n} games are loaded.", { n });
     return `${head}${filterBar()}<div class="wgrid">${body}</div>
       <div class="card" style="margin-top:16px"><div class="custom-head"><div><h2 style="margin:0">${t("Games of {name}", { name: esc(g.name) })}</h2><p style="margin:4px 0 8px">${span} ${t("Click a game to analyse it, or an opponent to look at them.")}</p>${err}</div>
       ${g.more ? `<button class="btn" id="guestMore" ${g.loading ? "disabled" : ""}>${g.loading ? t("Loading …") : t("Load older games")}</button>` : ""}</div>
@@ -1054,25 +1121,29 @@
   }
 
   // ---------- Partien ----------
-  let sortKey = "t", query = "", shown = 100;
-  function viewGames() {
+  let sortKey = "t", query = "", shown = 100, favOnly = false;
+  function viewGames(sub) {
+    if (sub === "favs") favOnly = true;
     return `<div class="card"><div class="table-tools">
       <input type="text" id="q" placeholder="${t("Search opponent, opening …")}" value="${esc(query)}">
       <select id="sort"><option value="t">${t("Newest first")}</option><option value="acc">${t("Best accuracy")}</option><option value="accAsc">${t("Worst accuracy")}</option><option value="opp">${t("Strongest opponents")}</option></select>
+      <button class="btn${favOnly ? " primary" : ""}" id="favOnly" aria-pressed="${favOnly}">★ ${t("Favourites")} <span class="muted" id="favN">${hist().filter((g) => isFav(g.id)).length}</span></button>
       <span style="flex:1"></span><button class="btn" id="exportBtn">${t("Export (JSON)")}</button></div><div id="gamesTable"></div></div>`;
   }
   function renderGamesTable() {
     let L = hist();
     const q = query.trim().toLowerCase();
     if (q) L = L.filter((g) => [g.opp, g.op, g.tc].join(" ").toLowerCase().includes(q));
+    const fav = favOnly && !REAL; // another player's games carry no stars
+    if (fav) L = L.filter((g) => isFav(g.id));
     if (sortKey === "acc") L.sort((a, b) => (accOf(b) ?? -1) - (accOf(a) ?? -1));
     else if (sortKey === "accAsc") L.sort((a, b) => (accOf(a) ?? 101) - (accOf(b) ?? 101));
     else if (sortKey === "opp") L.sort((a, b) => (b.oR || 0) - (a.oR || 0));
-    if (!L.length) { $("#gamesTable").innerHTML = `<p class="muted" style="padding:24px;text-align:center">${Object.keys(HIST).length ? t("No matches.") : t("No games loaded yet – click “Refresh” at the top.")}</p>`; return; }
+    if (!L.length) { $("#gamesTable").innerHTML = `<p class="muted" style="padding:24px;text-align:center">${fav && !q ? t("No favourites yet. Click the star next to a game to find it here quickly.") : Object.keys(HIST).length ? t("No matches.") : t("No games loaded yet – click “Refresh” at the top.")}</p>`; return; }
     const rows = L.slice(0, shown).map((g) => {
       const a = GAMES[g.id], an = a && a.cnt && a.cnt[g.c] || {};
       const cc = g.acc && g.acc[0] != null;
-      return `<tr><td><b>${plink(g)}</b> <span class="muted">(${g.oR || "?"})</span><div class="muted">${new Date(g.t * 1000).toLocaleDateString(KB_I18N.locale())} · ${MODES[g.tc] || g.tc}${g.r !== "chess" ? " · " + esc(g.r) : ""}${both() && SET.source === "all" ? ` · ${isLi(g) ? "Lichess" : "chess.com"}` : ""} · ${g.c === "w" ? t("White") : t("Black")}</div></td>
+      return `<tr><td>${favBtn(g)}<b>${plink(g)}</b> <span class="muted">(${g.oR || "?"})</span><div class="muted">${new Date(g.t * 1000).toLocaleDateString(KB_I18N.locale())} · ${MODES[g.tc] || g.tc}${g.r !== "chess" ? " · " + esc(g.r) : ""}${both() && SET.source === "all" ? ` · ${isLi(g) ? "Lichess" : "chess.com"}` : ""} · ${g.c === "w" ? t("White") : t("Black")}</div></td>
       <td><span class="pill ${g.res}">${{ w: t("Win"), l: t("Loss"), d: t("Draw") }[g.res]}</span><div class="muted">${HOW[g.how] || esc(g.how)}</div></td>
       <td>${g.me || "–"}</td>
       <td><span class="acc-n">${f1(accOf(g))}</span>${cc ? ` <span class="muted">/ ${f1(g.acc[1])}</span>` : ""}<div class="muted">${cc ? (isLi(g) ? "Lichess" : "chess.com") : a ? t("local") : ""}</div></td>
@@ -1083,10 +1154,13 @@
     $("#gamesTable").innerHTML = `<table><thead><tr><th>${t("Opponent")}</th><th>${t("Result")}</th><th>${t("Rating")}</th><th>${t("Accuracy")}</th><th title="${t("Blunders · Mistakes · Misses")}">${t("Errors")}</th><th>${t("Trend")}</th><th></th></tr></thead><tbody>${rows}</tbody></table>
       ${L.length > shown ? `<div style="text-align:center;margin-top:14px"><button class="btn" id="more">${t("Show more ({n})", { n: L.length - shown })}</button></div>` : ""}`;
     const m = $("#more"); if (m) m.onclick = () => { shown += 100; renderGamesTable(); };
+    bindFavs($("#gamesTable"), () => { const n = $("#favN"); if (n) n.textContent = hist().filter((g) => isFav(g.id)).length; if (favOnly) renderGamesTable(); });
   }
   function bindGames() {
     $("#q").oninput = (e) => { query = e.target.value; shown = 100; renderGamesTable(); };
     $("#sort").value = sortKey; $("#sort").onchange = (e) => { sortKey = e.target.value; renderGamesTable(); };
+    const fo = $("#favOnly");
+    if (fo) { if (REAL) fo.hidden = true; fo.onclick = () => { favOnly = !favOnly; fo.classList.toggle("primary", favOnly); fo.setAttribute("aria-pressed", String(favOnly)); shown = 100; if (!favOnly && location.hash === "#games/favs") history.replaceState(null, "", "#games"); renderGamesTable(); }; }
     if ($("#exportBtn")) $("#exportBtn").onclick = () => {
       const a = document.createElement("a");
       a.href = URL.createObjectURL(new Blob([JSON.stringify({ history: hist(), analyses: Object.values(GAMES) }, null, 2)], { type: "application/json" }));
@@ -1180,7 +1254,11 @@
     </div>
     <div class="card" style="grid-column:1/-1"><h2>${t("Data")}</h2>
       <p>${t("Stored: {hist} games in history · {games} deep analyses · {cache} cached positions. Everything stays local in your browser.", { hist: `<b>${Object.keys(HIST).length}</b>`, games: `<b>${Object.keys(GAMES).length}</b>`, cache: `<b id="cacheN">…</b>` })}</p>${window.KB_WEB ? `<p class="hint">${window.KB_EXT && KB_EXT() ? t("Connected to the Rechess extension (version {v}). Analyses and your username are shared both ways.", { v: esc(KB_EXT()) }) : t("On a computer with the Rechess extension installed, analyses and your username are shared with this app automatically.")}</p>` : ""}
-      <div class="row-btns"><button class="btn" id="clrCache">${t("Clear position cache")}</button><button class="btn danger" id="clrGames">${t("Delete deep analyses")}</button><button class="btn danger" id="clrHist">${t("Delete history")}</button><button class="btn" id="reset">${t("Reset settings")}</button></div></div>`,
+      <div class="row-btns"><button class="btn" id="clrCache">${t("Clear position cache")}</button><button class="btn danger" id="clrGames">${t("Delete deep analyses")}</button><button class="btn danger" id="clrHist">${t("Delete history")}</button><button class="btn" id="reset">${t("Reset settings")}</button></div></div>
+    <div class="card" style="grid-column:1/-1"><h2>${t("Settings on all devices")}</h2>
+      <p>${t("Save your settings to a file and load it on another computer or browser, so Rechess is set up the same everywhere: language, board and sound, analysis depth, the layout of your overview, your rating goal, your accounts and your favourite games.")}</p>
+      <p class="hint">${t("Performance settings (preset, engine model, fast first pass) depend on the computer and stay as they are. Games and analyses are not part of the file.")}</p>
+      <div class="row-btns"><button class="btn primary" id="setExport">${t("Export settings")}</button><button class="btn" id="setImport">${t("Import settings")}</button><input type="file" id="setFile" accept=".json,application/json" hidden></div></div>`,
     };
     return `<div class="trn-tabs" role="tablist">${Object.keys(SET_TABS).map((k) => `<button role="tab" aria-selected="${k === setTab}" class="${k === setTab ? "on" : ""}" data-settab="${k}">${t(SET_TABS[k])}</button>`).join("")}</div>
     <div class="set-grid">${PAGES[setTab]()}</div>`;
@@ -1210,6 +1288,34 @@
     render("settings");
     const info = $("#autoInfo");
     if (info) info.innerHTML = `<b>${t("Detected {c} logical cores (threads), memory reported by the browser: at least {m} GB (browsers report 8 GB at most).", { c: cores, m: navigator.deviceMemory >= 8 ? "8+" : (navigator.deviceMemory || "?") })}</b> ${t("Set: {preset} preset, depth {d}, fast first pass on (decided from ±{x}).", { preset: PRESETS[SET.preset].name, d: SET.depth, x: (SET.decisive / 100).toFixed(1) })}${note}`;
+  }
+  // ---------- Settings file: the same setup on every device ----------
+  const DEVICE_KEYS = ["preset", "model", "quick", "quickDepth", "decisive"]; // depend on this computer
+  const plain = (v) => JSON.parse(JSON.stringify(v));
+  function exportSettings() {
+    const settings = plain(SET); DEVICE_KEYS.forEach((k) => delete settings[k]);
+    const file = { app: "rechess", kind: "settings", version: 1, exported: new Date().toISOString(), settings, board: KBBoard.prefs(), recentPlayers: recentPlayers() }; // board and sound live in this browser's own storage
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(file, null, 2)], { type: "application/json" }));
+    a.download = `rechess-settings-${new Date().toISOString().slice(0, 10)}.json`; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+    toast(t("Settings exported"));
+  }
+  async function importSettings(text) {
+    let f;
+    try { f = JSON.parse(text); } catch { toast(t("This file is not a Rechess settings file.")); return; }
+    if (!f || f.app !== "rechess" || f.kind !== "settings" || !f.settings || typeof f.settings !== "object" || Array.isArray(f.settings)) { toast(t("This file is not a Rechess settings file.")); return; }
+    const inc = plain(f.settings); DEVICE_KEYS.forEach((k) => delete inc[k]);
+    // only values of the same kind as the defaults are taken over, the rest (widgets, goal, favourites …) as they are
+    Object.keys(inc).forEach((k) => { if (k in DEFAULTS && DEFAULTS[k] !== null && typeof inc[k] !== typeof DEFAULTS[k]) delete inc[k]; });
+    SET = { ...DEFAULTS, ...SET, ...inc };
+    await saveSet();
+    if (f.board && typeof f.board === "object" && !Array.isArray(f.board)) { const b = plain(f.board); delete b.v; KBBoard.setPrefs(b); }
+    if (Array.isArray(f.recentPlayers)) try { localStorage.setItem("kb-recent-players", JSON.stringify(f.recentPlayers.slice(0, 8))); fillRecent(); } catch {}
+    if (SET.lang && SET.lang !== KB_I18N.current()) KB_I18N.setLang(SET.lang); // redraws the page itself
+    applyPrefs(); updateChip(); route();
+    toast(t("Settings imported"));
+    if (anyUser()) sync(false);
   }
   function bindSettings() {
     const on = (id, ev, fn) => { const e = $(id); if (e) e.addEventListener(ev, fn); }; // only the open tab is in the page
@@ -1256,6 +1362,9 @@
     on("#clrCache", "click", async () => { await chrome.storage.local.remove("fgr-poscache"); render("settings"); toast(t("Cache cleared")); });
     on("#clrGames", "click", async () => { if (confirm(t("Delete all deep analyses?"))) { await chrome.storage.local.set({ games: {}, deleted: Object.keys(GAMES).slice(-2000) }); GAMES = {}; await chrome.storage.local.remove(Object.keys(await chrome.storage.local.get(null)).filter((k) => k.startsWith("rv:"))); render("settings"); toast(t("Deleted")); } });
     on("#clrHist", "click", async () => { if (confirm(t("Delete the loaded history? It can be reloaded at any time."))) { HIST = {}; SYNC = { months: {} }; PROFILE = null; LIPROFILE = null; await chrome.storage.local.remove(["hist", "sync", "profile", "liprofile"]); render("settings"); toast(t("Deleted")); } });
+    on("#setExport", "click", exportSettings);
+    on("#setImport", "click", () => $("#setFile").click());
+    on("#setFile", "change", async (e) => { const f = e.target.files && e.target.files[0]; e.target.value = ""; if (f) importSettings(await f.text()); });
     on("#reset", "click", async () => { SET = { ...DEFAULTS }; await saveSet(); render("settings"); toast(t("Reset")); });
   }
 
@@ -1376,7 +1485,7 @@
     if (v !== "training" && TRAINING.isOpen() && hash !== lastHash) TRAINING.close(true); // browser back while a puzzle is open
     if (v !== "training") TRAINING.stopBackground();
     lastHash = hash;
-    $("#view-" + v).innerHTML = { overview: viewOverview, performance: viewPerformance, training: () => TRAINING.view(sub), games: viewGames, settings: () => viewSettings(sub), player: viewPlayer }[v]();
+    $("#view-" + v).innerHTML = { overview: viewOverview, performance: viewPerformance, training: () => TRAINING.view(sub), games: () => viewGames(sub), settings: () => viewSettings(sub), player: viewPlayer }[v]();
     updateChip();
     if (v === "games") bindGames();
     if (v === "performance") bindPerformance();
@@ -1410,6 +1519,7 @@
   function bindOverview() {
     maybeTour();
     bindCustomize();
+    if (!customizing) bindFavs($("#view-overview"), () => { const y = scrollY; route(); scrollTo(0, y); });
     document.querySelectorAll("[data-daily-tile]").forEach((b) => (b.onclick = () => { if (TRAINING.dailyDone()) goTraining("daily"); else TRAINING.openDaily(); }));
     document.querySelectorAll(".profile img").forEach((i) => (i.onerror = () => (i.style.visibility = "hidden")));
     const P = $("#fPeriod"), M = $("#fMode");

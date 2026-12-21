@@ -389,7 +389,10 @@
     const content = sidebar.querySelector(".sidebar-content");
     const anchor = content ? content.querySelector(".game-review-emphasis-component, .game-buttons-container-component")
       : sidebar.querySelector(".game-controls-view-component"); // the analysis page (/analysis/…) is built differently
-    if (anchor) { if (host.nextElementSibling !== anchor) anchor.parentElement.insertBefore(host, anchor); }
+    // after a game against the coach chess.com shows its own block (coach note, move tally, review button, new game):
+    // Rechess goes above it, right below the move list
+    const at = anchor || sidebar.querySelector(".coach-nudge-game-review-component");
+    if (at) { if (host.nextElementSibling !== at) at.parentElement.insertBefore(host, at); }
     else if (!host.isConnected) (content || sidebar).appendChild(host);
   }
   function mount() {
@@ -414,7 +417,7 @@
     st.id = "fgr-style";
     // chess.com's light veil marks "you are playing your own moves" – it stays then, but must not linger on the real game
     st.textContent = `body:not(.fgr-var) .board.analysis-overlay::before{display:none!important}
-      body.fgr-open #board-layout-sidebar .quick-analysis-component, body.fgr-open #board-layout-sidebar .game-review-buttons-component{display:none!important}` + (SET.hideEngineRow !== false ? ENGINE_ROW : "");
+      body.fgr-open #board-layout-sidebar :is(.quick-analysis-component, .quick-analysis-animated-tally-component, .game-review-buttons-component, .coach-nudge-game-review-quick-analysis, .coach-nudge-game-review-game-review){display:none!important}` + (SET.hideEngineRow !== false ? ENGINE_ROW : "");
     document.head.appendChild(st);
     ui = { host, shadow, overlay, sidebar, $, chessboard };
     return true;

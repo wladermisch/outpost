@@ -229,10 +229,29 @@ body::before { content: ""; position: fixed; inset: -20%; z-index: -1; pointer-e
 .wsw input:focus-visible + i { outline: 2px solid var(--accent2); outline-offset: 2px; }
 .dragging { opacity: .35 !important; }
 .drop-before { box-shadow: -3px 0 0 var(--accent), 0 -3px 0 var(--accent); } .drop-after { box-shadow: 3px 0 0 var(--accent), 0 3px 0 var(--accent); }
-.wgrid.editing > .w { outline: 1px dashed var(--line2); outline-offset: 6px; border-radius: var(--r); cursor: grab; }
-.w-edit { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 13px; } .w-edit b { margin-right: auto; }
+/* customising: the widgets themselves are edited – drag to move, hidden ones greyed out in place */
+.cust-bar { position: sticky; top: 76px; z-index: 5; padding: 14px 20px; box-shadow: 0 8px 24px rgba(5,7,20,.55); } .cust-bar h2 { font-size: 16px; } .cust-bar p { margin: 0; font-size: 13px; }
+.cust-bar .custom-head { align-items: center; }
+.wgrid > .w.editing { outline: 1px dashed var(--line2); outline-offset: 6px; border-radius: var(--r); cursor: grab; transition: opacity .15s, outline-color .15s; }
+.wgrid > .w.editing:hover { outline-color: var(--accent); }
+.w.editing .w-body { pointer-events: none; user-select: none; }
+.w.editing.off { outline-style: dotted; }
+.w.editing.off .w-body { opacity: .32; filter: grayscale(1); }
+.w.editing.off:hover .w-body { opacity: .5; }
+.w-off { font-size: 11px; color: var(--muted); border: 1px solid var(--line2); border-radius: 99px; padding: 1px 8px; margin-right: auto; }
+.w-edit .mv { display: inline-flex; gap: 2px; } .w-edit .mv .icon { background: none; border: 1px solid var(--line); color: var(--muted); border-radius: 6px; width: 26px; height: 26px; cursor: pointer; font: inherit; }
+.w-edit .w-x { padding: 4px 9px; }
+.w-edit .mv .icon:hover:not(:disabled) { color: var(--text); border-color: var(--line2); } .w-edit .mv .icon:disabled { opacity: .3; cursor: default; }
+.w-ph h2 { margin: 0 0 6px; } .w-ph p { margin: 4px 0; }
+/* favourites */
+.fav { background: none; border: 0; padding: 0 6px 0 0; font-size: 17px; line-height: 1; color: var(--muted); cursor: pointer; vertical-align: -1px; transition: color .12s, transform .12s; }
+#favOnly .muted { color: inherit; opacity: .7; font-weight: 500; }
+.fav:hover { color: #f6c043; } .fav.on { color: #f6c043; } .fav:active { transform: scale(.85); }
+.fav-list { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 6px; }
+.fav-list li { display: flex; align-items: center; gap: 4px; min-width: 0; } .fav-list a { color: inherit; text-decoration: none; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .fav-list a:hover b { color: var(--accent2); }
+.w-edit { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 13px; flex-wrap: wrap; } .w-edit b { margin-right: auto; } .w-edit b:has(+ .w-off) { margin-right: 0; }
 .wgrid .card.latest { margin-bottom: 0; }
-@media (prefers-reduced-motion: reduce) { .wt, .wsw i, .wsw i::after { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .wt, .wsw i, .wsw i::after, .w.editing, .fav { transition: none; } }
 
 /* Neue Widgets */
 .note { font-size: 12px; margin: 10px 0 0; }
