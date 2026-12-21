@@ -4,6 +4,7 @@
 // the end of the game, which is enough to find the game on Lichess. The extension reads that page itself; the web app
 // can't (the site does not allow it from other sites), so there it comes through Outpost's small Cloudflare worker.
 window.KBTTT = (() => {
+  const NAME = /^[A-Za-z0-9_-]{2,30}$/;
   const GAME = /taketaketake\.com\/games\/([a-z0-9]{32})/i, USER = /taketaketake\.com\/users\/([A-Za-z0-9_-]{2,30})/i;
   const PROXY = "https://kibitz-users.ermisch-wlad.workers.dev/ttt?p=";
   const direct = () => location.protocol === "chrome-extension:";
@@ -18,7 +19,9 @@ window.KBTTT = (() => {
     const side = (c) => {
       const id = new RegExp(c + "Identity:\\$R\\[\\d+\\]=\\{([^{}]*)\\}").exec(html), pl = new RegExp(c + 'Player:\\$R\\[\\d+\\]=\\{displayName:"([^"]+)"').exec(html);
       const tn = id && /displayName:"([^"]+)"/.exec(id[1]);
-      return { lichess: pl ? pl[1] : "", ttt: tn ? tn[1] : pl ? pl[1] : "", lichessGame: !!(id && /domain:"lichess"/.test(id[1])) };
+      // only a player of a game on Lichess has a Lichess name (games against the computer there have none)
+      const onLichess = !!(id && /domain:"lichess"/.test(id[1])) && !!pl && NAME.test(pl[1]);
+      return { lichess: onLichess ? pl[1] : "", ttt: tn ? tn[1] : pl ? pl[1] : "" };
     };
     const end = /endedTime:(\d+)/.exec(html);
     return { white: side("white"), black: side("black"), end: end ? +end[1] : 0 };
@@ -29,7 +32,8 @@ window.KBTTT = (() => {
     const m = GAME.exec(link);
     if (!m) return null;
     const g = gameInfo(await page("games/" + m[1].toLowerCase()));
-    if (!g.end || !g.white.lichess || !g.black.lichess) throw new Error(t("This Take Take Take game has not ended yet or could not be read."));
+    if (!g.end) throw new Error(t("This Take Take Take game has not ended yet or could not be read."));
+    if (!g.white.lichess || !g.black.lichess) throw new Error(t("This Take Take Take game was not played on Lichess (for example against the computer), so it can't be loaded."));
     const url = `https://lichess.org/api/games/user/${encodeURIComponent(g.white.lichess)}?since=${g.end - 900e3}&until=${g.end + 900e3}&max=40&moves=false`;
     const r = await fetch(url, { headers: { Accept: "application/x-ndjson" } });
     if (!r.ok) throw new Error(t("Lichess answered with error {n}", { n: r.status }));
@@ -45,11 +49,22 @@ window.KBTTT = (() => {
     const m = USER.exec(link);
     if (!m) return null;
     const handle = m[1], html = await page("users/" + encodeURIComponent(handle));
-    const ids = [...new Set([...html.matchAll(/\/games\/([a-z0-9]{32})/g)].map((x) => x[1]))].slice(0, 3);
+    const ids = [...new Set([...html.matchAll(/\/games\/([a-z0-9]{32})/g)].map((x) => x[1]))].slice(0, 4);
+    // the profile's own player: its display name may differ from the handle in the link ("Dina Belenkaya" for Dina_Belenkaya),
+    // so names are compared without spaces and signs; failing that, the one player who is in every game of the profile
+    const norm = (x) => lc(x).replace(/[^a-z0-9]/g, ""), seen = {};
+    let n = 0;
     for (const id of ids) {
       const g = gameInfo(await page("games/" + id));
-      for (const s of [g.white, g.black]) if (lc(s.ttt) === lc(handle) && s.lichess) return s.lichess;
+      n++;
+      for (const s of [g.white, g.black]) {
+        if (!s.lichess) continue;
+        if (norm(s.ttt) === norm(handle) || norm(s.lichess) === norm(handle)) return s.lichess;
+        seen[s.lichess] = (seen[s.lichess] || 0) + 1;
+      }
     }
+    const common = Object.keys(seen).filter((k) => seen[k] === n);
+    if (n >= 2 && common.length === 1) return common[0];
     throw new Error(t("Take Take Take shows no games of “{u}”, so its Lichess name is unknown. Enter the Lichess name instead.", { u: handle }));
   }
   return { GAME, USER, lichessGame, lichessUser, isLink: (s) => GAME.test(s) || USER.test(s) };

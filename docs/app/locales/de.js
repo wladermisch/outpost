@@ -5,6 +5,7 @@
   "Download update": "Update herunterladen",
   "Brilliant": "Brillant",
   "Great": "Großartig",
+  "This Take Take Take game was not played on Lichess (for example against the computer), so it can't be loaded.": "Diese Take-Take-Take-Partie lief nicht über Lichess (zum Beispiel gegen den Computer) und kann daher nicht geladen werden.",
   "Not found on Take Take Take.": "Auf Take Take Take nicht gefunden.",
   "Take Take Take answered with error {n}": "Take Take Take antwortete mit Fehler {n}",
   "This Take Take Take game has not ended yet or could not be read.": "Diese Take-Take-Take-Partie ist noch nicht beendet oder konnte nicht gelesen werden.",
