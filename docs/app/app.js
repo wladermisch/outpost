@@ -17,6 +17,7 @@
   const ORDER = Object.keys(CLS);
   const BADGE = ["brilliant", "great", "tricky", "inaccuracy", "mistake", "miss", "blunder"];
   const BAD = ["inaccuracy", "mistake", "miss", "blunder"];
+  const lc = (s) => String(s || "").toLowerCase();
   const DRAWS = ["agreed", "repetition", "stalemate", "insufficient", "50move", "timevsinsufficient"];
 
   // ---------- Storage ----------
@@ -196,6 +197,66 @@
       acc: g.accuracies ? (isW ? g.accuracies.white : g.accuracies.black) : null,
     };
   }
+  // ---------- The overview widgets (widgets.js): your games of the last 90 days, as short records ----------
+  // kept with the account names, so a switched account never shows the old games
+  const histKey = () => lc(USER) + "|" + lc(LIU);
+  let histLoading = false;
+  const histNow = () => { const h = LS.get("kb-hist", null); return h && h.k === histKey() && Array.isArray(h.games) ? h.games : []; };
+  const LI_HOW = { mate: "checkmated", resign: "resigned", outoftime: "timeout", timeout: "abandoned", stalemate: "stalemate", draw: "agreed" };
+  function openingFrom(pgn) {
+    const slug = (/\[ECOUrl "([^"]+)"\]/.exec(pgn || "") || [])[1];
+    try {
+      const body = String(pgn || "").replace(/^\[.*\]\s*$/gm, "").replace(/\{[^}]*\}/g, " ").replace(/\([^)]*\)/g, " ");
+      const sans = body.split(/\s+/).filter((w) => w && !/^\d+\.+$/.test(w) && !/^(1-0|0-1|1\/2-1\/2|\*)$/.test(w)).slice(0, 30);
+      const c = new window.__Chess(), fens = [c.fen()];
+      for (const x of sans) { if (!c.move(x)) break; fens.push(c.fen()); }
+      const o = window.KBOpenings && KBOpenings.find(fens);
+      if (o) return o.name.split(":")[0];
+    } catch {}
+    if (!slug) return "";
+    const words = slug.split("/").pop().split("-"), cut = words.findIndex((w) => /\d/.test(w)), w = (cut >= 0 ? words.slice(0, cut) : words).slice(0, 3);
+    return w.join(" ");
+  }
+  async function loadHist() {
+    if (histLoading) return;
+    histLoading = true;
+    try {
+      const since = Date.now() / 1000 - 90 * 86400, d = new Date(since * 1000), first = d.getUTCFullYear() * 100 + d.getUTCMonth() + 1, out = [];
+      if (USER) for (const url of ARCH.filter((u) => { const m = /(\d{4})\/(\d{2})$/.exec(u); return m && +m[1] * 100 + +m[2] >= first; })) {
+        const data = await getJson(url);
+        ((data && data.games) || []).forEach((g) => {
+          if (!g.white || !g.black || g.rules !== "chess" || g.end_time < since) return;
+          const isW = lc(g.white.username) === lc(USER), me = isW ? g.white : g.black, opp = isW ? g.black : g.white;
+          if (me.result === "aborted" || opp.result === "aborted") return;
+          const res = me.result === "win" ? "w" : DRAWS.includes(me.result) ? "d" : "l";
+          out.push({ src: "cc", t: g.end_time, res, how: res === "w" ? opp.result : me.result, tc: g.time_class, c: isW ? "w" : "b", me: me.rating, oR: opp.rating, opp: opp.username,
+            acc: g.accuracies ? (isW ? g.accuracies.white : g.accuracies.black) : null, op: openingFrom(g.pgn), mv: Math.max(0, ...[...String(g.pgn || "").matchAll(/\b(\d+)\.(?=\s)/g)].map((m) => +m[1])) });
+        });
+      }
+      if (LIU) {
+        const txt = await liGet(`https://lichess.org/api/games/user/${encodeURIComponent(LIU)}?since=${Math.round(since * 1000)}&max=300&moves=true&accuracy=true&clocks=false&evals=false&opening=true`, "application/x-ndjson");
+        String(txt || "").split("\n").filter((l) => l.trim()).forEach((l) => {
+          let g; try { g = JSON.parse(l); } catch { return; }
+          if (!g || g.variant !== "standard" || ["aborted", "noStart", "created", "started"].includes(g.status)) return;
+          const P = g.players || {}, isW = lc(P.white && P.white.user && P.white.user.name) === lc(LIU), me = isW ? P.white : P.black, opp = isW ? P.black : P.white;
+          if (!me || !opp) return;
+          const res = !g.winner ? "d" : g.winner === (isW ? "white" : "black") ? "w" : "l";
+          out.push({ src: "li", t: Math.round((g.lastMoveAt || g.createdAt) / 1000), res, how: res === "d" ? (g.status === "stalemate" ? "stalemate" : "agreed") : LI_HOW[g.status] || g.status, tc: LI_SPEED[g.speed] || g.speed, c: isW ? "w" : "b", me: me.rating, oR: opp.rating,
+            opp: opp.user ? opp.user.name : "AI", acc: me.analysis ? me.analysis.accuracy : null, op: g.opening && g.opening.name ? g.opening.name.split(":")[0] : "", mv: Math.ceil(String(g.moves || "").split(" ").filter(Boolean).length / 2) });
+        });
+      }
+      LS.set("kb-hist", { k: histKey(), games: out.sort((a, b) => b.t - a.t) });
+    } catch {} // the widgets keep the last loaded games
+    histLoading = false;
+  }
+  function renderWidgets() {
+    const box = $("#widgets");
+    if (!box || !window.KBWidgets) return;
+    const names = { rapid: t("Rapid"), blitz: t("Blitz"), bullet: t("Bullet"), daily: t("Daily"), classical: t("Classical") }, bothAcc = !!(USER && LIU), ratings = [];
+    if (USER) Object.entries((PROFILE && PROFILE.ratings) || {}).forEach(([k, r]) => ratings.push({ key: "cc:" + k, name: (names[k] || k) + (bothAcc ? " · chess.com" : ""), r }));
+    if (LIU) Object.entries((LIP && LIP.ratings) || {}).forEach(([k, r]) => ratings.push({ key: "li:" + k, name: (names[k] || k) + (bothAcc ? " · Lichess" : ""), r }));
+    KBWidgets.render(box, { games: histNow(), ratings, loading: histLoading || refreshing });
+  }
   async function loadGames(reset) {
     if (reset) {
       ARCH = []; AIDX = 0; shown = 30; LIUNTIL = 0; LIMORE = !!LIU;
@@ -243,6 +304,7 @@
       }
       await loadGames(true);
       lastRefresh = Date.now();
+      loadHist().then(() => current === "home" && renderWidgets());
       countMe();
       if (manual) toast(t("Up to date"));
     } catch (e) {
@@ -320,6 +382,7 @@
     $("#dailyTile").innerHTML = `<h2>${t("Daily puzzle")}</h2>${TRAINING.dailyTile()}`;
     $("#dailyTile [data-daily-tile]").onclick = () => { if (TRAINING.dailyDone()) goTraining("daily"); else TRAINING.openDaily(); };
     renderStats();
+    renderWidgets();
     $("#deskHome").hidden = !isDesktop();
     if (firstPaint) countUp($("#ratings"));
     maybeTour();

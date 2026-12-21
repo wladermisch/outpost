@@ -1,6 +1,7 @@
 ﻿# Changelog
 
 ## Unreleased
+- New (phone app): the overview widgets of the computer dashboard on the home page: recent form, rating goal, key figures, rating history, results, stronger and weaker opponents, activity, win rate by weekday, most played openings and how games end, from your games of the last 90 days. "Customise" turns them on or off and changes their order.
 - Fixed (phone app): tapping Forward or Back quickly in a row sometimes showed the button press but did not move. Every quick tap now steps a move.
 - New: Outpost updates itself. When a new version is out, the notice in the dashboard has an **Update now** button: it downloads the release from GitHub, checks it against the release's SHA-256 checksum, replaces the files in the folder you loaded the extension from and restarts. The first time, Chrome asks you to choose that folder and allow editing; Outpost checks that it really is this extension before writing anything. Only for the unpacked version; a copy from a store updates on its own.
 

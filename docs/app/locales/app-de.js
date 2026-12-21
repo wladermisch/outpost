@@ -1,6 +1,14 @@
 // German strings that are only used by the web app (the shared ones live in locales/de.js).
 Object.assign((window.KB_LOCALES = window.KB_LOCALES || {
 }).de = window.KB_LOCALES.de || {}, {
+  "Turn widgets on or off and move them into the order you like.": "Schalte Widgets ein oder aus und bring sie in die Reihenfolge, die dir gefällt.",
+  "Last 90 days": "Letzte 90 Tage",
+  "No games in the last 90 days.": "Keine Partien in den letzten 90 Tagen.",
+  "On which days you played, over the last 13 weeks.": "An welchen Tagen du gespielt hast, über die letzten 13 Wochen.",
+  "Activity over the last {n} weeks": "Aktivität der letzten {n} Wochen",
+  "On which days you win most.": "An welchen Tagen du am häufigsten gewinnst.",
+  "Your openings and how often you win with them.": "Deine Eröffnungen und wie oft du damit gewinnst.",
+  "Checkmate, time, resignation: how you win and lose.": "Matt, Zeit, Aufgabe: wie du gewinnst und verlierst.",
   "Played: {move} – {p} of players at this rating": "Gespielt: {move} – {p} der Spieler dieser Wertung",
   "Play": "Abspielen",
   "Pause": "Pause",
