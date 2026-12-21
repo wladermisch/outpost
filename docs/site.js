@@ -3,7 +3,7 @@
   const MOVED = true;
   if (MOVED && ["wladermisch.github.io", "outpostchess.pages.dev"].includes(location.hostname)) {
     const NEW = "https://rechess.pages.dev/";
-    fetch(NEW, { mode: "no-cors", cache: "no-store" }).then(() => location.replace(NEW + location.pathname.replace(/^\/(outpost|lookout|rechess|kibitz)\//, "") + location.search + location.hash), () => {});
+    fetch(NEW, { mode: "no-cors", cache: "no-store" }).then(() => location.replace(NEW + location.pathname.replace(/^\/(outpost|lookout|rechess|kibitz)\//, "").replace(/^\//, "") + location.search + location.hash), () => {});
   }
   // ---------- language ----------
   const nodes = [...document.querySelectorAll("[data-de]")];

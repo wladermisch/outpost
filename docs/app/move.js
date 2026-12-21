@@ -7,7 +7,7 @@
   const OLD = ["wladermisch.github.io", "outpostchess.pages.dev"], NEW = "https://rechess.pages.dev/";
   if (!ON || !OLD.includes(location.hostname)) return;
   document.documentElement.classList.add("kb-pre"); // the old page stays hidden (early.js style)
-  const rest = location.pathname.replace(/^\/(outpost|lookout|rechess|kibitz)\//, "") + location.search + location.hash; // e.g. app/#/s/…
+  const rest = location.pathname.replace(/^\/(outpost|lookout|rechess|kibitz)\//, "").replace(/^\//, "") + location.search + location.hash; // e.g. app/#/s/…
   const go = (code) => location.replace(code ? `${NEW}app/move.html#${code}|${encodeURIComponent(rest)}` : NEW + rest);
   const KEYS = ["kb-user", "kb-lichess", "kb-settings", "kb-lang", "kb-tour", "kb-recent-players", "kb-deleted", "kb-board", "kb-sound", "kb-model", "kb-maia", "kb-train"];
   const MAX = 600000; // characters: long links are fine in current browsers, but not without end
