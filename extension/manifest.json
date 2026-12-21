@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Rechess",
-  "version": "1.1.0",
+  "version": "1.3.1",
   "description": "Free game review with local Stockfish right on chess.com – plus a dashboard with statistics for your chess.com and Lichess accounts.",
   "permissions": [
     "offscreen",
