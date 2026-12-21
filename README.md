@@ -61,7 +61,7 @@ There is no store listing yet, so you load it as an unpacked extension.
 3. Click **Load unpacked** and choose the unpacked folder (the one that contains `manifest.json`).
 4. Open chess.com and sign in. Outpost picks up your username automatically.
 
-After updating the files, click the reload icon on the extension card.
+**Updates:** when a new version is out, the dashboard shows a notice with **Update now**. The first time, choose the unpacked folder and allow editing; Outpost then downloads the release, checks its checksum, replaces the files and restarts itself. You can also replace the files by hand and click the reload icon on the extension card.
 
 ## How it works
 

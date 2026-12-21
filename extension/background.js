@@ -30,3 +30,11 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   if (msg.type === "open-dashboard") return answer(openDashboard().then(() => true));
 });
 chrome.action.onClicked.addListener(openDashboard);
+// after the built-in updater replaced the files, the dashboard (closed by the reload) opens again
+chrome.runtime.onInstalled.addListener(async () => {
+  const { updDone } = await chrome.storage.local.get("updDone");
+  if (!updDone) return;
+  await chrome.storage.local.remove("updDone");
+  await chrome.storage.local.set({ updNote: updDone }); // the dashboard says so once
+  chrome.tabs.create({ url: chrome.runtime.getURL("dashboard.html") });
+});

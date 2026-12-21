@@ -60,7 +60,7 @@ Es gibt noch keinen Store-Eintrag, die Erweiterung wird entpackt geladen.
 3. **Entpackte Erweiterung laden** wählen und den entpackten Ordner auswählen (darin liegt `manifest.json`).
 4. chess.com öffnen und anmelden. Outpost erkennt deinen Benutzernamen automatisch.
 
-Nach Änderungen an den Dateien auf der Erweiterungskarte auf „Neu laden“ klicken.
+**Updates:** Gibt es eine neue Version, zeigt das Dashboard einen Hinweis mit **Jetzt aktualisieren**. Beim ersten Mal den entpackten Ordner auswählen und das Bearbeiten erlauben; Outpost lädt dann das Release, prüft die Prüfsumme, ersetzt die Dateien und startet sich neu. Alternativ die Dateien von Hand ersetzen und auf der Erweiterungskarte auf „Neu laden“ klicken.
 
 ## So funktioniert es
 

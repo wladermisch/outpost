@@ -1,6 +1,7 @@
 ﻿# Changelog
 
 ## Unreleased
+- New: Outpost updates itself. When a new version is out, the notice in the dashboard has an **Update now** button: it downloads the release from GitHub, checks it against the release's SHA-256 checksum, replaces the files in the folder you loaded the extension from and restarts. The first time, Chrome asks you to choose that folder and allow editing; Outpost checks that it really is this extension before writing anything. Only for the unpacked version; a copy from a store updates on its own.
 
 ## 1.0.2
 - New move label **Tricky** (!?, purple), like chess.com's: not the best move (a good one or an inaccuracy), but a sacrifice, fork or mate threat that leaves the opponent one single reply that holds, while the best move was no such threat. Retreats and plain recaptures never count, so it is very rare. Older analyses show it after a new analysis.

@@ -1243,6 +1243,8 @@
   // ---------- Update notice (looks at the latest GitHub release, at most every 12 h) ----------
   async function checkUpdate() {
     if (window.KB_WEB) return;
+    const { updNote } = await chrome.storage.local.get("updNote");
+    if (updNote) { await chrome.storage.local.remove("updNote"); toast(t("Outpost was updated to {v}.", { v: updNote })); }
     const cur = chrome.runtime.getManifest().version, num = (v) => String(v).replace(/^v/, "").split(".").map((n) => parseInt(n, 10) || 0);
     const newer = (a, b) => { const x = num(a), y = num(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
     const { upd } = await chrome.storage.local.get("upd");
@@ -1258,6 +1260,20 @@
     const a = $("#updLink"); a.href = /^https:\/\/github\.com\//.test(info.url) ? info.url : "https://github.com/wladermisch/outpost/releases/latest"; a.textContent = t("Download update");
     $("#updClose").onclick = async () => { $("#updBar").hidden = true; await chrome.storage.local.set({ upd: { ...info, dismissed: true } }); };
     $("#updBar").hidden = false;
+    // an unpacked copy can update itself: one click, the files in its folder are replaced and it restarts
+    const U = window.KBUpdater;
+    if (U && (await U.available())) {
+      const go = $("#updGo");
+      go.hidden = false; go.textContent = t("Update now"); a.textContent = t("Download manually");
+      go.onclick = async () => {
+        go.disabled = true;
+        const say = (m) => ($("#updText").textContent = m);
+        try { await U.run(say); } catch (e) {
+          go.disabled = false;
+          say(e && e.name === "AbortError" ? t("Update cancelled. Nothing was changed.") : t("Update failed: {msg}", { msg: (e && e.message) || e }));
+        }
+      };
+    }
   }
 
   // ---------- Router ----------

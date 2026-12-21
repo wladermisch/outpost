@@ -20,7 +20,9 @@
   "options_page": "dashboard.html",
   "host_permissions": [
     "https://www.chess.com/*",
-    "https://api.chess.com/*"
+    "https://api.chess.com/*",
+    "https://release-assets.githubusercontent.com/*",
+    "https://objects.githubusercontent.com/*"
   ],
   "background": {
     "service_worker": "background.js"
