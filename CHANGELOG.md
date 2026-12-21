@@ -1,6 +1,8 @@
 ﻿# Changelog
 
 ## Unreleased
+
+## 1.3.2
 - Faster web app: on a computer it goes straight to the dashboard in the first script, instead of loading and briefly showing the whole phone app first (the flash of an empty page with two menus). Pages and code now open from the offline cache right away and are refreshed in the background; a new version shows on the next visit. The two fonts are preloaded.
 - "Update now" runs in Settings → Extension now, with a progress bar: download in MB, the check, the files being written. The button in the update notice opens that tab and starts there.
 - The updater checks that every file is still there after writing. A virus scanner (Windows Defender flagged updater.js as a false positive) can remove a file right away; the update then stops before the new version counts and says what happened.
