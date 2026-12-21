@@ -1,6 +1,8 @@
 ﻿# Changelog
 
 ## Unreleased
+
+## 1.2.1
 - New: checkmate is shown on the board, in games against the coach and in the review: the mated king tips over with a red glow and "#", the winning king gets a crown.
 - New: after a game against the coach, "Review the game" goes through your moves; the weaker ones show your move (yellow) and the better one (green) with the coach's comment. Your mistakes and blunders from coach games also become exercises under Weaknesses.
 - The move symbols (best, excellent, good, theory, miss) are drawn icons everywhere now instead of emoji such as the thumbs-up, which looked different on every system.
