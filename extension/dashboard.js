@@ -1112,7 +1112,7 @@
       general: () => `<div class="card"><h2>${t("Language")}</h2>
       <div class="field"><label class="t" for="lang">${t("Interface language")}</label>
         <select id="lang">${langs.map((l) => `<option value="${l.code}" ${SET.lang === l.code ? "selected" : ""}>${esc(l.name)}</option>`).join("")}</select>
-        <div class="hint">${t("Your language is missing? Translations are welcome as a pull request on {link}.", { link: `<a href="https://github.com/wladermisch/outpost/blob/main/CONTRIBUTING.md#translations" target="_blank" rel="noopener">GitHub</a>` })}</div></div></div>
+        <div class="hint">${t("Your language is missing? Translations are welcome as a pull request on {link}.", { link: `<a href="https://github.com/wladermisch/lookout/blob/main/CONTRIBUTING.md#translations" target="_blank" rel="noopener">GitHub</a>` })}</div></div></div>
     <div class="card"><h2>${t("Documentation")}</h2>
       <p>${t("How Lookout works, what the settings do and how moves are rated: the documentation on our website explains it.")}</p>
       <a class="btn" href="${FGRCore.SITE}documentation/" target="_blank" rel="noopener">📖 ${t("Open the documentation")}</a></div>
@@ -1262,13 +1262,13 @@
     let info = upd;
     if (!info || Date.now() - info.at > 12 * 3600e3) {
       try {
-        const r = await fetch("https://api.github.com/repos/wladermisch/outpost/releases/latest", { headers: { Accept: "application/vnd.github+json" } });
+        const r = await fetch("https://api.github.com/repos/wladermisch/lookout/releases/latest", { headers: { Accept: "application/vnd.github+json" } });
         if (r.ok) { const d = await r.json(); info = { at: Date.now(), tag: d.tag_name, url: d.html_url, dismissed: upd && upd.tag === d.tag_name ? upd.dismissed : false }; await chrome.storage.local.set({ upd: info }); }
       } catch { /* offline: no notice */ }
     }
     if (!info || info.dismissed || !newer(info.tag, cur)) return;
     $("#updText").textContent = t("Lookout {v} is available (you have {c}).", { v: info.tag.replace(/^v/, ""), c: cur });
-    const a = $("#updLink"); a.href = /^https:\/\/github\.com\//.test(info.url) ? info.url : "https://github.com/wladermisch/outpost/releases/latest"; a.textContent = t("Download update");
+    const a = $("#updLink"); a.href = /^https:\/\/github\.com\//.test(info.url) ? info.url : "https://github.com/wladermisch/lookout/releases/latest"; a.textContent = t("Download update");
     $("#updClose").onclick = async () => { $("#updBar").hidden = true; await chrome.storage.local.set({ upd: { ...info, dismissed: true } }); };
     $("#updBar").hidden = false;
     // an unpacked copy can update itself: one click, the files in its folder are replaced and it restarts

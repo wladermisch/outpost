@@ -3,7 +3,7 @@
 // was loaded from and reloads the extension. Chrome asks once for write access to that folder; the folder is checked
 // to really be this extension (its manifest.json must match the running one byte for byte) before anything is written.
 (() => {
-  const REPO = "https://api.github.com/repos/wladermisch/outpost";
+  const REPO = "https://api.github.com/repos/wladermisch/lookout";
   const ASSETS = ["lookout-extension.zip", "outpost-extension.zip"]; // the download was called outpost-extension.zip before the rename
   const NAMES = ["Lookout", "Outpost"]; // this extension under its current and its former name
 

@@ -8,7 +8,7 @@ Partieanalyse für chess.com, die auf deinem eigenen Rechner läuft, plus Dashbo
 <a href="https://lookout.pages.dev/">Webseite</a> · <a href="https://lookout.pages.dev/app/">Web-App</a> · <a href="README.md">English version</a>
 </p>
 
-<p align="center"><a href="https://github.com/wladermisch/outpost/releases/tag/v1.0.0"><img src="docs/banner-1.0-de.svg" width="900" alt="Lookout 1.0 ist da: Spieler ansehen, Analysen als Link teilen, PGN mit Bewertungen, geführte Tour"></a></p>
+<p align="center"><a href="https://github.com/wladermisch/lookout/releases/tag/v1.0.0"><img src="docs/banner-1.0-de.svg" width="900" alt="Lookout 1.0 ist da: Spieler ansehen, Analysen als Link teilen, PGN mit Bewertungen, geführte Tour"></a></p>
 
 <p align="center"><a href="https://ko-fi.com/wladermisch"><img src="https://ko-fi.com/img/githubbutton_sm.svg" alt="Unterstütze mich auf Ko-fi"></a></p>
 
@@ -56,7 +56,7 @@ Auf Handy und Tablet brauchst du keine Erweiterung: **[lookout.pages.dev/app](ht
 
 Es gibt noch keinen Store-Eintrag, die Erweiterung wird entpackt geladen.
 
-1. [`lookout-extension.zip`](https://github.com/wladermisch/outpost/releases/latest/download/lookout-extension.zip) aus dem [neuesten Release](https://github.com/wladermisch/outpost/releases/latest) herunterladen und in einen eigenen Ordner entpacken.
+1. [`lookout-extension.zip`](https://github.com/wladermisch/lookout/releases/latest/download/lookout-extension.zip) aus dem [neuesten Release](https://github.com/wladermisch/lookout/releases/latest) herunterladen und in einen eigenen Ordner entpacken.
 2. `chrome://extensions` (oder `edge://extensions`) öffnen und den **Entwicklermodus** einschalten.
 3. **Entpackte Erweiterung laden** wählen und den entpackten Ordner auswählen (darin liegt `manifest.json`).
 4. chess.com öffnen und anmelden. Lookout erkennt deinen Benutzernamen automatisch.

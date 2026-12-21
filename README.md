@@ -9,7 +9,7 @@ Post-game analysis for chess.com that runs on your own machine, plus a dashboard
 <a href="https://lookout.pages.dev/">Website</a> · <a href="https://lookout.pages.dev/app/">Web app</a> · <a href="README.de.md">Deutsche Version</a>
 </p>
 
-<p align="center"><a href="https://github.com/wladermisch/outpost/releases/tag/v1.0.0"><img src="docs/banner-1.0.svg" width="900" alt="Lookout 1.0 is out: look up any player, share analyses as a link, PGN with evaluations, guided tour"></a></p>
+<p align="center"><a href="https://github.com/wladermisch/lookout/releases/tag/v1.0.0"><img src="docs/banner-1.0.svg" width="900" alt="Lookout 1.0 is out: look up any player, share analyses as a link, PGN with evaluations, guided tour"></a></p>
 
 <p align="center"><a href="https://ko-fi.com/wladermisch"><img src="https://ko-fi.com/img/githubbutton_sm.svg" alt="Support me on Ko-fi"></a></p>
 
@@ -57,7 +57,7 @@ No extension needed on phones and tablets: **[lookout.pages.dev/app](https://loo
 
 There is no store listing yet, so you load it as an unpacked extension.
 
-1. Download [`lookout-extension.zip`](https://github.com/wladermisch/outpost/releases/latest/download/lookout-extension.zip) from the [latest release](https://github.com/wladermisch/outpost/releases/latest) and unpack it into a folder of its own.
+1. Download [`lookout-extension.zip`](https://github.com/wladermisch/lookout/releases/latest/download/lookout-extension.zip) from the [latest release](https://github.com/wladermisch/lookout/releases/latest) and unpack it into a folder of its own.
 2. Open `chrome://extensions` (or `edge://extensions`) and turn on **Developer mode**.
 3. Click **Load unpacked** and choose the unpacked folder (the one that contains `manifest.json`).
 4. Open chess.com and sign in. Lookout picks up your username automatically.

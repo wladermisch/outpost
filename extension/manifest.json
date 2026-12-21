@@ -70,6 +70,7 @@
     {
       "matches": [
         "https://wladermisch.github.io/outpost/app/*",
+        "https://wladermisch.github.io/lookout/app/*",
         "https://outpostchess.pages.dev/app/*",
         "https://lookout.pages.dev/app/*"
       ],
