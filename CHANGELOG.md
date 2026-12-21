@@ -1,6 +1,8 @@
 ﻿# Changelog
 
 ## Unreleased
+
+## 1.3.0
 - New: an "Extension" tab in the dashboard settings: the running version, the version in your folder and the newest release, "Check for updates" (asks GitHub right away), "Update now" or "Reload now" when there is something new, a switch for the update notice, the remembered folder (and "Forget the folder"), "Restart the extension", and the settings for chess.com and Lichess (moved here from General).
 - Fixed: the update notice could stay away for up to 12 hours after a new release, because the last answer from GitHub was kept that long; it now asks at most once an hour. If the files in your folder are newer than the running extension (replaced by hand without reloading), the dashboard says so and offers "Reload now".
 
