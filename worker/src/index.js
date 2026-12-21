@@ -51,6 +51,22 @@ export default {
       await env.DB.prepare("INSERT OR IGNORE INTO users (h, first_seen, last_seen) VALUES (?1, ?2, ?2)").bind(h, now).run();
       return json(req, { ok: true, new: true });
     }
+    // Take Take Take pages for the web app (the site can't be read from other sites): only a game page or a profile page,
+    // only for Outpost's own pages, kept 5 minutes. Nothing is stored about who asked.
+    if (url.pathname === "/ttt" && req.method === "GET") {
+      if (!ORIGINS.includes(req.headers.get("Origin"))) return json(req, { ok: false }, 403);
+      const p = url.searchParams.get("p") || "";
+      if (!/^(games\/[a-z0-9]{32}|users\/[A-Za-z0-9_-]{2,30})$/.test(p)) return json(req, { ok: false }, 400);
+      const key = new Request("https://ttt-cache.outpost/" + p);
+      let r = await caches.default.match(key);
+      if (!r) {
+        const up = await fetch("https://taketaketake.com/" + p, { headers: { "User-Agent": "Mozilla/5.0 (compatible; Outpost chess review)" } });
+        if (!up.ok) return json(req, { ok: false }, up.status === 404 ? 404 : 502);
+        r = new Response(await up.text(), { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=300" } });
+        await caches.default.put(key, r.clone());
+      }
+      return new Response(r.body, { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store", ...cors(req) } });
+    }
     return json(req, { ok: false }, 404);
   },
 };

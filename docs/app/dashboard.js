@@ -84,6 +84,12 @@
     updateChip(); route();
     sync(true);
   }
+  // a Take Take Take profile link stands for its Lichess account (games there are played on Lichess)
+  async function tttToLichess(v) {
+    if (!(v && window.KBTTT && KBTTT.USER.test(v))) return v;
+    toast(t("Looking the player up on Lichess …"));
+    return KBTTT.lichessUser(v);
+  }
   const user = () => (SET.username || (ACCOUNT && ACCOUNT.username) || "").trim();
   // the Lichess account (optional): entered in the settings or detected on lichess.org
   const liUser = () => (SET.lichess || (LIACCOUNT && LIACCOUNT.username) || "").trim();
@@ -402,7 +408,7 @@
     return `<div class="card empty"><div class="big">♟️</div><h2>${t("Connect your account")}</h2>
       <p>${t("Open chess.com and sign in – Outpost detects your username automatically. Or enter it here:")}</p>
       <div style="display:flex;gap:8px;justify-content:center;margin-top:12px"><input type="text" id="manualUser" placeholder="${t("chess.com username")}"><button class="btn primary" id="manualBtn">${t("Connect")}</button></div>
-      <p style="margin-top:18px">${t("Playing on Lichess? Enter your Lichess name instead, or both:")}</p>
+      <p style="margin-top:18px">${t("Playing on Lichess? Enter your Lichess name instead, or both:")}</p><p class="muted">${t("Play on Take Take Take? Your games there are played on Lichess: enter your Lichess name, or paste the link to your Take Take Take profile.")}</p>
       <div style="display:flex;gap:8px;justify-content:center;margin-top:12px"><input type="text" id="manualLi" placeholder="${t("Lichess username")}"><button class="btn" id="manualLiBtn">${t("Connect")}</button></div></div>`;
   }
   function profileCard() {
@@ -1033,8 +1039,12 @@
     const f = $("#pSearch"); if (!f) return;
     fillRecent();
     $("#pName").oninput = () => { const r = recentPlayers().find((x) => lc(x.name) === lc($("#pName").value.trim())); if (r) $("#pSrc").value = r.src; }; // a suggestion picked: its site too
-    f.onsubmit = (e) => {
+    f.onsubmit = async (e) => {
       e.preventDefault();
+      if (window.KBTTT && KBTTT.USER.test($("#pName").value)) { // a Take Take Take profile: the player's Lichess account
+        try { const n = await tttToLichess($("#pName").value.trim()); $("#pName").value = ""; $("#pName").blur(); location.hash = `#player/li/${encodeURIComponent(n)}`; } catch (ex) { toast(ex.message); }
+        return;
+      }
       const raw = $("#pName").value.trim(), li = /lichess\.org/i.test(raw);
       const n = raw.replace(/^@/, "").replace(/^.*\/(?:member|@)\/([^/?#]+).*$/i, "$1");
       if (!NAME_RE.test(n)) { toast(t("Enter a username.")); return; }
@@ -1149,7 +1159,7 @@
       <div class="field"><label class="t" for="username">${t("Use a different name (optional)")}</label>
         <input type="text" id="username" placeholder="${t("e.g. {name}", { name: esc(detected || t("your-name")) })}" value="${esc(SET.username)}"><div class="hint">${t("Leave empty to use the detected account. Only public data is loaded.")}</div></div>
       <div class="field"><label class="t" for="liname">${t("Lichess account (optional)")}</label>
-        <input type="text" id="liname" placeholder="${esc((LIACCOUNT && LIACCOUNT.username) || t("Lichess username"))}" value="${esc(SET.lichess)}"><div class="hint">${LIACCOUNT && LIACCOUNT.username ? t("Detected on lichess.org: {name}.", { name: `<b>${esc(LIACCOUNT.username)}</b>` }) + " " : ""}${t("Your Lichess games count in the statistics, the weaknesses and the training too. With both accounts the overview has a source filter.")}${window.KB_WEB ? "" : " " + t("Lichess games open on Lichess, whose analysis is free.")}</div></div>
+        <input type="text" id="liname" placeholder="${esc((LIACCOUNT && LIACCOUNT.username) || t("Lichess username"))}" value="${esc(SET.lichess)}"><div class="hint">${LIACCOUNT && LIACCOUNT.username ? t("Detected on lichess.org: {name}.", { name: `<b>${esc(LIACCOUNT.username)}</b>` }) + " " : ""}${t("Your Lichess games count in the statistics, the weaknesses and the training too. With both accounts the overview has a source filter.")} ${t("Play on Take Take Take? Enter your Lichess name here, or paste the link to your Take Take Take profile: your games there are Lichess games.")}${window.KB_WEB ? "" : " " + t("Lichess games open on Lichess, whose analysis is free.")}</div></div>
       <div class="field"><label class="t" for="months">${t("Load history for")}</label>
         <select id="months">${[[3, t("3 months")], [6, t("6 months")], [12, t("12 months")], [24, t("24 months")], [0, t("All months")]].map(([v, l]) => `<option value="${v}" ${SET.historyMonths === v ? "selected" : ""}>${l}</option>`).join("")}</select>
         <div class="hint">${t("Only key figures per game are stored (result, rating, opponent, opening …), no move lists.")}${SYNC.last ? ` ${t("Last sync: {date}.", { date: new Date(SYNC.last).toLocaleString(KB_I18N.locale()) })}` : ""}</div></div>
@@ -1212,7 +1222,8 @@
       SET.username = e.target.value.trim(); await saveSet(); updateChip(); toast(t("Account saved")); sync(true);
     });
     on("#liname", "change", async (e) => {
-      SET.lichess = e.target.value.trim(); await saveSet(); updateChip(); toast(t("Account saved")); sync(false);
+      try { SET.lichess = await tttToLichess(e.target.value.trim()); } catch (ex) { toast(ex.message); return; }
+      e.target.value = SET.lichess; await saveSet(); updateChip(); toast(t("Account saved")); sync(false);
     });
     on("#months", "change", (e) => { SET.historyMonths = +e.target.value; saveSet(); toast(t("Saved – takes effect on the next sync")); });
     on("#syncNow", "click", () => sync(false));
@@ -1333,7 +1344,8 @@
     const S = $("#fSrc"); if (S) S.onchange = () => { SET.source = S.value; saveSet(); route(); };
     const ml = $("#manualLiBtn");
     if (ml) ml.onclick = async () => {
-      const v = $("#manualLi").value.trim(); if (!v) return;
+      let v = $("#manualLi").value.trim(); if (!v) return;
+      try { v = await tttToLichess(v); } catch (ex) { toast(ex.message); return; }
       SET.lichess = v; await saveSet(); updateChip(); route(); sync(true);
     };
     const mb = $("#manualBtn");

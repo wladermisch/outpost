@@ -69,6 +69,7 @@
         <input id="user" type="text" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="e.g. hikaru" data-i18n-placeholder="e.g. hikaru">
         <button class="btn primary big" data-i18n="Continue">Continue</button>
         <p class="hint" data-i18n="Only public data is loaded. No password needed. Outpost counts users anonymously (hashed name).">Only public data is loaded. No password needed. Outpost counts users anonymously (hashed name).</p>
+        <p class="hint" data-i18n="Play on Take Take Take? Your games there are played on Lichess: choose Lichess and enter your Lichess name, or paste the link to your Take Take Take profile.">Play on Take Take Take? Your games there are played on Lichess: choose Lichess and enter your Lichess name, or paste the link to your Take Take Take profile.</p>
         <p class="err" id="userErr" role="alert"></p>
       </form>
     </div>
@@ -104,7 +105,7 @@
     <h1 class="h-page" data-i18n="Games">Games</h1>
     <details class="card importer" id="importer">
       <summary data-i18n="Analyse a PGN or a game link">Analyse a PGN or a game link</summary>
-      <p class="hint" data-i18n="Paste a PGN or a chess.com game link (for example from the Share button in the chess.com app), or pick a .pgn file. Links need your username above.">Paste a PGN or a chess.com game link (for example from the Share button in the chess.com app), or pick a .pgn file. Links need your username above.</p>
+      <p class="hint" data-i18n="Paste a PGN, a chess.com, Lichess or Take Take Take game link (for example from the Share button of the app), or pick a .pgn file. chess.com links need your username above.">Paste a PGN, a chess.com, Lichess or Take Take Take game link (for example from the Share button of the app), or pick a .pgn file. chess.com links need your username above.</p>
       <textarea id="importText" rows="5" spellcheck="false" placeholder="https://www.chess.com/game/live/…  or  [Event …] 1. e4 e5 …"></textarea>
       <div class="row wrap"><button class="btn primary" id="importGo" data-i18n="Analyse">Analyse</button><label class="btn file"><span data-i18n="Choose .pgn file">Choose .pgn file</span><input type="file" id="importFile" accept=".pgn,text/plain" hidden></label></div>
       <p class="err" id="importErr" role="alert"></p>
@@ -277,6 +278,7 @@
       <label for="sLichess" data-i18n="Lichess account">Lichess account</label>
       <input id="sLichess" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Lichess" data-i18n-placeholder="Optional">
       <p class="hint" data-i18n="With both accounts, the games of both appear in your list, the statistics and the training.">With both accounts, the games of both appear in your list, the statistics and the training.</p>
+      <p class="hint" data-i18n="Play on Take Take Take? Enter your Lichess name here, or paste the link to your Take Take Take profile: your games there are Lichess games.">Play on Take Take Take? Enter your Lichess name here, or paste the link to your Take Take Take profile: your games there are Lichess games.</p>
       <p class="err" id="acctErr" role="alert"></p>
       <button class="btn danger" id="signOut" type="button" data-i18n="Switch account">Switch account</button>
     </div>
@@ -314,6 +316,7 @@
 <script src="training.js"></script>
 <script src="tour.js"></script>
 <script src="widgets.js"></script>
+<script src="ttt.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

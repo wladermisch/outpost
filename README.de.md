@@ -39,6 +39,7 @@ Outpost ist eine Chrome-/Edge-Erweiterung (Manifest V3). Nach einer Partie erset
   - Tab **Training**: Tagesaufgabe, Aufgaben aus deinen eigenen Fehlern, Eröffnungen und Endspiele, mit täglicher Serie.
   - Partientabelle, automatische Analyse der letzten Partien, Einstellungen (Engine, Tiefe, Stufen), Erklärungen.
   - Schneller Wechsel zwischen mehreren chess.com-Konten, dazu ein Lichess-Konto allein oder neben chess.com.
+  - **Take Take Take** geht auch: Partien dort laufen über Lichess. Lichess-Namen eingeben oder den Link zum Take-Take-Take-Profil einfügen; Partielinks von Take Take Take lassen sich direkt analysieren.
   - **Andere Spieler ansehen** auf chess.com oder Lichess: Profil, Wertungen, Statistiken und Partien, die du analysieren kannst wie deine eigenen.
   - Eine kurze geführte Tour beim ersten Besuch.
 - **Eigene Züge werden bewertet.** Zieh in der Analyse selbst, und Outpost bewertet deine Variante wie die Partie: Einstufung, Bewertung, besserer Zug und der jetzt beste Zug.
@@ -81,6 +82,7 @@ Grenzen:
 - Die Erweiterung spricht nur mit `chess.com` und `api.chess.com`.
 - Die Erweiterung: keine Analytik, keine Konten, kein eigener Server.
 - Die Web-App zählt Nutzer anonym: Einmal am Tag wird ein SHA-256-Hash deines chess.com-Namens mit Zeitstempel an einen kleinen Cloudflare-Worker gesendet (Quelltext in `worker/`). Keine Klartext-Namen, IP-Adressen oder Partien werden gespeichert.
+- Take-Take-Take-Links: Die Web-App kann Seiten von Take Take Take nicht selbst lesen, deshalb holt derselbe Worker die öffentliche Partie- oder Profilseite für sie (5 Minuten zwischengespeichert, nichts darüber, wer gefragt hat). Die Erweiterung liest sie direkt.
 - Dein Benutzername wird von der chess.com-Seite gelesen, auf der du angemeldet bist. Du kannst ihn auch in den Einstellungen eintragen.
 
 ## Das Projekt unterstützen

@@ -1,6 +1,10 @@
 // German strings that are only used by the web app (the shared ones live in locales/de.js).
 Object.assign((window.KB_LOCALES = window.KB_LOCALES || {
 }).de = window.KB_LOCALES.de || {}, {
+  "Looking the game up on Lichess …": "Suche die Partie auf Lichess …",
+  "This is neither a PGN nor a chess.com, Lichess or Take Take Take game link.": "Das ist weder ein PGN noch ein Partielink von chess.com, Lichess oder Take Take Take.",
+  "Play on Take Take Take? Your games there are played on Lichess: choose Lichess and enter your Lichess name, or paste the link to your Take Take Take profile.": "Du spielst auf Take Take Take? Deine Partien dort laufen über Lichess: Wähle Lichess und gib deinen Lichess-Namen ein oder füge den Link zu deinem Take-Take-Take-Profil ein.",
+  "Paste a PGN, a chess.com, Lichess or Take Take Take game link (for example from the Share button of the app), or pick a .pgn file. chess.com links need your username above.": "Füge ein PGN oder einen Partielink von chess.com, Lichess oder Take Take Take ein (zum Beispiel über „Teilen“ in der App) oder wähle eine .pgn-Datei. chess.com-Links brauchen oben deinen Benutzernamen.",
   "Turn widgets on or off and move them into the order you like.": "Schalte Widgets ein oder aus und bring sie in die Reihenfolge, die dir gefällt.",
   "Last 90 days": "Letzte 90 Tage",
   "No games in the last 90 days.": "Keine Partien in den letzten 90 Tagen.",

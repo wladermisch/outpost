@@ -1,6 +1,7 @@
 ﻿# Changelog
 
 ## Unreleased
+- New: Take Take Take support. Games there are played on Lichess, on your Lichess account, so they count like your other Lichess games. A Take Take Take profile link works wherever a Lichess name is asked (first start, settings, player search), and a Take Take Take game link can be pasted into "Analyse a PGN or a game link": Outpost finds the same game on Lichess. The extension reads Take Take Take's public pages directly; the web app gets them through Outpost's Cloudflare worker, which keeps nothing about who asked.
 
 ## 1.1.0
 - New (phone app): the overview widgets of the computer dashboard on the home page: recent form, rating goal, key figures, rating history, results, stronger and weaker opponents, activity, win rate by weekday, most played openings and how games end, from your games of the last 90 days. "Customise" turns them on or off and changes their order.

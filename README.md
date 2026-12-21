@@ -40,6 +40,7 @@ Outpost is a Chrome/Edge extension (Manifest V3). After a game it replaces the *
   - **Training** tab: a daily puzzle, puzzles from your own mistakes, openings and endgames, with a daily streak.
   - Games table, batch analysis of your latest games, settings (engine, depth, presets), explanations.
   - Quick switch between several chess.com accounts, and a Lichess account alone or next to chess.com.
+  - **Take Take Take** works too: games there are played on Lichess. Enter your Lichess name or paste your Take Take Take profile link; Take Take Take game links can be analysed directly.
   - **Look up any player** on chess.com or Lichess: profile, ratings, statistics and games, which you can analyse like your own.
   - A short guided tour on the first visit.
 - **Your own moves are rated.** Move the pieces yourself during a review and Outpost rates your line like the game: label, evaluation, the better move and the best move now.
@@ -82,6 +83,7 @@ Details and limits:
 - The extension talks only to `chess.com` and `api.chess.com`.
 - The extension: no analytics, no accounts, no server of its own.
 - The web app counts users anonymously: once a day it sends a SHA-256 hash of your chess.com name with a timestamp to a small Cloudflare Worker (source in `worker/`). No clear-text names, IP addresses or games are stored.
+- Take Take Take links: the web app can't read Take Take Take pages itself, so the same worker fetches the public game or profile page for it (kept 5 minutes, nothing stored about who asked). The extension reads them directly.
 - Your username is read from the chess.com page you are signed in to. You can also enter it by hand in the settings.
 
 ## Support the project

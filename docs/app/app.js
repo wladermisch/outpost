@@ -724,10 +724,13 @@
     throw new Error(t("Game not found in your last 36 months. Check the username."));
   }
   async function runImport() {
-    const err = $("#importErr"), text = $("#importText").value.trim();
+    const err = $("#importErr");
+    let text = $("#importText").value.trim();
     err.textContent = "";
     if (!text) { err.textContent = t("Paste a PGN or a game link first."); return; }
     try {
+      // a Take Take Take game is a Lichess game: its link becomes the Lichess link
+      if (window.KBTTT && KBTTT.GAME.test(text)) { err.textContent = t("Looking the game up on Lichess …"); text = "https://lichess.org/" + (await KBTTT.lichessGame(text)); err.textContent = ""; }
       if (/^\s*\[|\b1\.\s*\S/.test(text) && !/^https?:\/\//i.test(text)) {
         if (!validPgn(text)) throw new Error(t("This PGN could not be read."));
         startGame({ id: "pgn-" + hash(text), pgn: text, ts: Date.now() });
@@ -746,7 +749,7 @@
         return;
       }
       const m = /chess\.com\/.*?(?:game\/)?(?:live|daily)\/(\d+)/i.exec(text) || /(\d{7,})/.exec(text);
-      if (!m) throw new Error(t("This is neither a PGN nor a chess.com or Lichess game link."));
+      if (!m) throw new Error(t("This is neither a PGN nor a chess.com, Lichess or Take Take Take game link."));
       const known = await dbGet(m[1]);
       startGame(known ? { id: m[1] } : await findById(m[1], LAUNCH.u, LAUNCH.t));
     } catch (e) { err.textContent = e.message; }
@@ -1302,6 +1305,7 @@
 
   // checks a name on chess.com or Lichess and keeps it (empty: that account is removed)
   async function setAccount(src, v) {
+    if (v && window.KBTTT && KBTTT.USER.test(v)) { src = "li"; v = await KBTTT.lichessUser(v); } // Take Take Take plays on Lichess
     if (src === "li") {
       let name = "";
       if (v) { const p = await liGet(`https://lichess.org/api/user/${encodeURIComponent(v)}`); if (!p || p.disabled) throw new Error(t("Lichess account “{u}” not found", { u: v })); name = p.username || v; }
@@ -1343,8 +1347,13 @@
     });
     acctField("#sChess", "cc"); acctField("#sLichess", "li");
     $("#refreshBtn").onclick = () => refresh(true);
-    $("#pSearch").addEventListener("submit", (e) => {
+    $("#pSearch").addEventListener("submit", async (e) => {
       e.preventDefault();
+      if (window.KBTTT && KBTTT.USER.test($("#pName").value)) { // a Take Take Take profile: the player's Lichess account
+        try { toast(t("Looking the player up on Lichess …")); const n = await KBTTT.lichessUser($("#pName").value); $("#pName").value = ""; $("#pName").blur(); location.hash = `#/player/li/${encodeURIComponent(n)}`; }
+        catch (ex) { toast(ex instanceof TypeError ? t("Could not load games. Check your connection.") : ex.message); }
+        return;
+      }
       const n = $("#pName").value.trim().replace(/^@/, "").replace(/^.*\/(?:member|@)\/([^/?#]+).*$/i, "$1"); // a profile link works too
       if (!/^[A-Za-z0-9_-]{2,30}$/.test(n)) { toast(t("Enter a username.")); return; }
       $("#pName").value = ""; $("#pName").blur();

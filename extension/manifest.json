@@ -21,6 +21,7 @@
   "host_permissions": [
     "https://www.chess.com/*",
     "https://api.chess.com/*",
+    "https://taketaketake.com/*",
     "https://release-assets.githubusercontent.com/*",
     "https://objects.githubusercontent.com/*"
   ],
