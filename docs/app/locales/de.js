@@ -5,6 +5,8 @@
   "Download update": "Update herunterladen",
   "Brilliant": "Brillant",
   "Great": "Großartig",
+  "The download was blocked or the connection failed ({msg}).": "Der Download wurde blockiert oder die Verbindung ist fehlgeschlagen ({msg}).",
+  "Download failed.": "Download fehlgeschlagen.",
   "Installed from a store: the store updates Rechess by itself.": "Aus einem Store installiert: Der Store aktualisiert Rechess von selbst.",
   "This browser can't write to the folder. Replace the files by hand and restart the extension.": "Dieser Browser kann nicht in den Ordner schreiben. Ersetze die Dateien von Hand und starte die Erweiterung neu.",
   "Extension": "Erweiterung",

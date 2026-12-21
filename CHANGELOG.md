@@ -1,6 +1,7 @@
 ﻿# Changelog
 
 ## Unreleased
+- Fixed: "Update now" failed with "Failed to fetch". The download starts at api.github.com and is forwarded to GitHub's file server; the extension only had permission for the second, so Chrome blocked the answer. It now has permission for both (api.github.com and github.com), falls back to the plain download link and says clearly when a download is blocked.
 
 ## 1.3.0
 - New: an "Extension" tab in the dashboard settings: the running version, the version in your folder and the newest release, "Check for updates" (asks GitHub right away), "Update now" or "Reload now" when there is something new, a switch for the update notice, the remembered folder (and "Forget the folder"), "Restart the extension", and the settings for chess.com and Lichess (moved here from General).

@@ -85,9 +85,17 @@
     const rel = await (await fetch(REPO + "/releases/latest", { headers: { Accept: "application/vnd.github+json" } })).json();
     const a = ASSETS.map((n) => (rel.assets || []).find((x) => x.name === n)).find(Boolean);
     if (!a) throw new Error(t("The release has no {f}.", { f: ASSETS[0] }));
-    const r = await fetch(`${REPO}/releases/assets/${a.id}`, { headers: { Accept: "application/octet-stream" } });
-    if (!r.ok) throw new Error(t("Download failed (error {n}).", { n: r.status }));
-    const buf = await r.arrayBuffer();
+    // the API link redirects to GitHub's file server; the extension needs permission for both (manifest), else Chrome blocks it.
+    // The plain download link is the fallback.
+    let buf = null, why = "";
+    for (const url of [`${REPO}/releases/assets/${a.id}`, a.browser_download_url].filter(Boolean)) {
+      try {
+        const r = await fetch(url, url.includes("api.github.com") ? { headers: { Accept: "application/octet-stream" } } : {});
+        if (!r.ok) { why = t("Download failed (error {n}).", { n: r.status }); continue; }
+        buf = await r.arrayBuffer(); break;
+      } catch (e) { why = t("The download was blocked or the connection failed ({msg}).", { msg: (e && e.message) || e }); }
+    }
+    if (!buf) throw new Error(why || t("Download failed."));
     const want = String(a.digest || "").replace(/^sha256:/, "");
     if (!want || hex(await crypto.subtle.digest("SHA-256", buf)) !== want) throw new Error(t("The download does not match the release's checksum. Nothing was changed."));
     const files = await unzip(buf), man = files.find((f) => f.name === "manifest.json");
