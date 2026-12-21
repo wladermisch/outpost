@@ -1102,7 +1102,7 @@
     if (d <= 18) return t("More accurate, noticeably slower. Good for important games.");
     return t("Very thorough, but much slower and more demanding. The gain in accuracy gets small beyond depth ~20.");
   }
-  const SET_TABS = { general: "General", board: "Board & sound", analysis: "Analysis", account: "Account & data" };
+  const SET_TABS = { general: "General", board: "Board & sound", analysis: "Analysis", account: "Account & data", ...(window.KB_WEB ? {} : { extension: "Extension" }) };
   let setTab = "general";
   function viewSettings(sub) {
     if (SET_TABS[sub]) setTab = sub;
@@ -1118,8 +1118,7 @@
       <a class="btn" href="${FGRCore.SITE}documentation/" target="_blank" rel="noopener">${t("Open the documentation")}</a></div>
     <div class="card" style="grid-column:1/-1"><h2>${t("Appearance")}</h2>
       <div class="field switch"><div><b>${t("Show Support button in the header")}</b><div class="hint">${t("The Ko-fi button at the top right of this dashboard.")}</div></div><input type="checkbox" id="showKofi" ${SET.showKofi !== false ? "checked" : ""}></div>
-      ${window.KB_WEB ? "" : `<div class="field switch"><div><b>${t("Hide chess.com's own engine row")}</b><div class="hint">${t("The “Analysis” switch with the engine name above the move list. Hidden while Rechess is open, because the game is already analysed.")}</div></div><input type="checkbox" id="hideEngineRow" ${SET.hideEngineRow !== false ? "checked" : ""}></div>
-      <div class="field switch"><div><b>${t("Show Rechess on chess.com and Lichess")}</b><div class="hint">${t("The Rechess entry in chess.com's left navigation and the Rechess button at the top of Lichess. Takes effect on open tabs immediately.")}</div></div><input type="checkbox" id="showNav" ${SET.showNav !== false ? "checked" : ""}></div>`}</div>
+</div>
     <div class="card"><h2>${t("Introduction")}</h2>
       <p>${t("The short tour from your first visit: where to analyse, train, customise and look up players.")}</p>
       <button class="btn" id="tourAgain">${t("Show the tour again")}</button></div>
@@ -1127,6 +1126,19 @@
       <p>${t("Rechess is free and its source code is public. Donations help cover the one-time Chrome Web Store fee ($5) so you can install it directly from the store.")}</p>
       <a class="btn kofi" href="https://ko-fi.com/wladermisch" target="_blank" rel="noopener"><span aria-hidden="true">☕</span> ${t("Support on Ko-fi")}</a></div>`,
       board: () => `<div class="card" style="grid-column:1/-1"><div id="boardPrefs"></div></div>`,
+      extension: () => `<div class="card"><h2>${t("Version and updates")}</h2>
+      <div id="extVer" class="ext-ver"><p class="muted">${t("Checking …")}</p></div>
+      <div class="row-btns"><button class="btn primary" id="updCheck">${t("Check for updates")}</button><span id="updAct"></span></div>
+      <div class="field switch"><div><b>${t("Show update notices")}</b><div class="hint">${t("A bar at the top of the dashboard when a new version is out. Checked at most once an hour.")}</div></div><input type="checkbox" id="updNotice" ${SET.updNotice !== false ? "checked" : ""}></div>
+      <div class="row-btns"><a class="btn" href="https://github.com/wladermisch/rechess/releases" target="_blank" rel="noopener">${t("What's new")}</a><a class="btn" href="https://github.com/wladermisch/rechess/issues/new/choose" target="_blank" rel="noopener">${t("Report a problem")}</a></div></div>
+    <div class="card"><h2>${t("Extension folder")}</h2>
+      <p>${t("“Update now” writes the new version into the folder you loaded Rechess from. Chrome asks for that folder once; Rechess remembers it.")}</p>
+      <div id="extFolder"><p class="muted">…</p></div>
+      <div class="row-btns"><button class="btn" id="extForget">${t("Forget the folder")}</button><button class="btn" id="extReload">${t("Restart the extension")}</button></div>
+      <div class="hint">${t("Restarting reloads Rechess from its folder, like the reload button under Extensions. Open chess.com tabs need a reload too.")}</div></div>
+    <div class="card" style="grid-column:1/-1"><h2>${t("On chess.com and Lichess")}</h2>
+      <div class="field switch"><div><b>${t("Hide chess.com's own engine row")}</b><div class="hint">${t("The “Analysis” switch with the engine name above the move list. Hidden while Rechess is open, because the game is already analysed.")}</div></div><input type="checkbox" id="hideEngineRow" ${SET.hideEngineRow !== false ? "checked" : ""}></div>
+      <div class="field switch"><div><b>${t("Show Rechess on chess.com and Lichess")}</b><div class="hint">${t("The Rechess entry in chess.com's left navigation and the Rechess button at the top of Lichess. Takes effect on open tabs immediately.")}</div></div><input type="checkbox" id="showNav" ${SET.showNav !== false ? "checked" : ""}></div></div>`,
       analysis: () => `<div class="card" style="grid-column:1/-1"><h2>${t("Analyse games")}</h2>
       <p>${t("Move quality and mistake statistics need analysed games. Pick how many of your games Rechess should check in the background – or all of them. You can cancel at any time; finished games are kept.")}</p>${batchPanel()}</div>
     <div class="card"><h2>${t("Engine")}</h2>
@@ -1206,6 +1218,11 @@
     on("#tourAgain", "click", () => { location.hash = "#overview"; setTimeout(startTour, 500); });
     on("#showKofi", "change", (e) => { SET.showKofi = e.target.checked; saveSet(); applyPrefs(); toast(t("Saved")); });
     on("#showNav", "change", (e) => { SET.showNav = e.target.checked; saveSet(); toast(t("Saved")); });
+    on("#updNotice", "change", (e) => { SET.updNotice = e.target.checked; saveSet(); if (!e.target.checked) $("#updBar").hidden = true; toast(t("Saved")); });
+    on("#updCheck", "click", async (e) => { e.target.disabled = true; await renderExtTab(true); e.target.disabled = false; toast(t("Checked")); });
+    on("#extForget", "click", async () => { await KBUpdater.forget(); toast(t("Folder forgotten")); renderExtTab(false); });
+    on("#extReload", "click", () => chrome.runtime.reload());
+    if ($("#extVer")) renderExtTab(false);
     on("#lang", "change", async (e) => { SET.lang = e.target.value; KB_I18N.setLang(SET.lang); await saveSet(); applyLang(); route(); });
     on("#depth", "input", (e) => { SET.depth = +e.target.value; $("#depthVal").textContent = SET.depth; $("#depthInfo").textContent = depthInfo(SET.depth); });
     on("#depth", "change", () => { saveSet(); toast(t("Depth saved")); });
@@ -1252,6 +1269,45 @@
     miss: "A mistake right after an opponent's mistake – the chance was not used.", blunder: "Loses more than 20% win chance.",
   });
   // ---------- Update notice (looks at the latest GitHub release, at most once an hour) ----------
+  const vnum = (v) => String(v).replace(/^v/, "").split(".").map((n) => parseInt(n, 10) || 0);
+  const vNewer = (a, b) => { const x = vnum(a), y = vnum(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
+  // what runs, what lies in the folder, and the newest release (asked at most once an hour unless forced)
+  async function updState(force) {
+    const cur = chrome.runtime.getManifest().version;
+    let disk = null;
+    try { disk = (await (await fetch(chrome.runtime.getURL("manifest.json"), { cache: "no-store" })).json()).version; } catch { /* not readable: skip */ }
+    const { upd } = await chrome.storage.local.get("upd");
+    let info = upd, err = "";
+    if (force || !info || Date.now() - info.at > 3600e3) {
+      try {
+        const r = await fetch("https://api.github.com/repos/wladermisch/rechess/releases/latest", { headers: { Accept: "application/vnd.github+json" } });
+        if (!r.ok) throw new Error("GitHub " + r.status);
+        const d = await r.json(); info = { at: Date.now(), tag: d.tag_name, url: d.html_url, dismissed: upd && upd.tag === d.tag_name ? upd.dismissed : false };
+        await chrome.storage.local.set({ upd: info });
+      } catch (e) { err = e instanceof TypeError ? t("No connection to GitHub.") : e.message; }
+    }
+    return { cur, disk, info, err };
+  }
+  // the extension tab of the settings: versions, a manual check, the remembered folder
+  async function renderExtTab(force) {
+    const box = $("#extVer"); if (!box) return;
+    const S = await updState(force), U = window.KBUpdater, type = U ? await U.installType() : null, unpacked = type === "development", canWrite = U ? await U.available() : false;
+    const latest = S.info && S.info.tag ? S.info.tag.replace(/^v/, "") : null;
+    const rows = [[t("Running"), S.cur], [t("In the folder"), S.disk || "–"], [t("Newest release"), latest || "–"], [t("Installed as"), unpacked ? t("unpacked folder") : type ? t("from a store") : "–"]];
+    const state = S.disk && vNewer(S.disk, S.cur) ? t("A newer version is already in the folder. Restart the extension to use it.")
+      : latest && vNewer(latest, S.cur) ? t("Rechess {v} is available.", { v: latest }) : latest ? t("Rechess is up to date.") : S.err || "";
+    box.innerHTML = `<dl class="ext-dl">${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl><p class="${latest && vNewer(latest, S.cur) ? "up" : "muted"}">${esc(state)}${S.info && S.info.at ? ` <span class="muted">· ${t("Last checked {time}", { time: new Date(S.info.at).toLocaleString(KB_I18N.locale(), { dateStyle: "short", timeStyle: "short" }) })}</span>` : ""}</p>`;
+    const act = $("#updAct"); act.innerHTML = "";
+    if (S.disk && vNewer(S.disk, S.cur)) { act.innerHTML = `<button class="btn" id="updRel">${t("Reload now")}</button>`; $("#updRel").onclick = async () => { await chrome.storage.local.set({ updDone: S.disk }); chrome.runtime.reload(); }; }
+    else if (latest && vNewer(latest, S.cur) && unpacked && !canWrite) act.innerHTML = `<a class="btn" href="${esc(S.info.url || "https://github.com/wladermisch/rechess/releases/latest")}" target="_blank" rel="noopener">${t("Download manually")}</a>`; // this browser can't write to the folder
+    else if (latest && vNewer(latest, S.cur) && canWrite) {
+      act.innerHTML = `<button class="btn" id="updRun">${t("Update now")}</button>`;
+      $("#updRun").onclick = async (e) => { e.target.disabled = true; const say = (m) => (box.querySelector("p:last-child").textContent = m); try { await U.run(say); } catch (ex) { e.target.disabled = false; say(ex && ex.name === "AbortError" ? t("Update cancelled. Nothing was changed.") : t("Update failed: {msg}", { msg: (ex && ex.message) || ex })); } };
+    }
+    const f = $("#extFolder"), name = U ? await U.folderName() : null;
+    if (f) f.innerHTML = `<p>${!unpacked ? t("Installed from a store: the store updates Rechess by itself.") : !canWrite ? t("This browser can't write to the folder. Replace the files by hand and restart the extension.") : name ? t("Remembered folder: {name}", { name: `<b>${esc(name)}</b>` }) : t("No folder remembered yet. Chrome asks for it at the first update.")}</p>`;
+    const fg = $("#extForget"); if (fg) fg.disabled = !name;
+  }
   async function checkUpdate() {
     if (window.KB_WEB) return;
     const { updNote } = await chrome.storage.local.get("updNote");
@@ -1269,14 +1325,8 @@
       $("#updBar").hidden = false;
       return;
     }
-    const { upd } = await chrome.storage.local.get("upd");
-    let info = upd;
-    if (!info || Date.now() - info.at > 3600e3) {
-      try {
-        const r = await fetch("https://api.github.com/repos/wladermisch/rechess/releases/latest", { headers: { Accept: "application/vnd.github+json" } });
-        if (r.ok) { const d = await r.json(); info = { at: Date.now(), tag: d.tag_name, url: d.html_url, dismissed: upd && upd.tag === d.tag_name ? upd.dismissed : false }; await chrome.storage.local.set({ upd: info }); }
-      } catch { /* offline: no notice */ }
-    }
+    if (SET.updNotice === false) return;
+    const { info } = await updState(false);
     if (!info || info.dismissed || !newer(info.tag, cur)) return;
     $("#updText").textContent = t("Rechess {v} is available (you have {c}).", { v: info.tag.replace(/^v/, ""), c: cur });
     const a = $("#updLink"); a.href = /^https:\/\/github\.com\//.test(info.url) ? info.url : "https://github.com/wladermisch/rechess/releases/latest"; a.textContent = t("Download update");

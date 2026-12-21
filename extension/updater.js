@@ -103,5 +103,8 @@
     setTimeout(() => chrome.runtime.reload(), 600);
   }
 
-  window.KBUpdater = { available, run };
+  const folderName = async () => { const d = await getDir(); return d ? d.name : null; };
+  const forget = () => kv("readwrite", (s) => s.delete("dir")).catch(() => {});
+  const installType = async () => { try { return (await chrome.management.getSelf()).installType; } catch { return null; } }; // "development" = loaded unpacked
+  window.KBUpdater = { available, run, folderName, forget, installType };
 })();
