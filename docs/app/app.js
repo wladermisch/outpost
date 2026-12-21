@@ -1,6 +1,7 @@
 // Rechess web app: load games from chess.com's public data, analyse them with Stockfish in the browser, review them.
 (() => {
   "use strict";
+  if (document.documentElement.classList.contains("kb-go")) return; // early.js is already moving on to the dashboard
   const $ = (s, r = document) => r.querySelector(s);
   const esc = (v) => String(v ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const Chess = window.__Chess;

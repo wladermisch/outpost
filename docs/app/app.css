@@ -407,7 +407,7 @@ body.reviewing .info-col { background: var(--grad); }
 body.deskmode.reviewing .info-col .ctrls { order: 2; margin: 0; width: 100%; }
 .view-head small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .bubble .sub.op { color: #c9a77c; }
-html.kb-pre body:not(.deskmode) { visibility: hidden; }
+html.kb-pre body:not(.deskmode), html.kb-go body { visibility: hidden; }
 .opline { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 body.deskmode.reviewing .detail > h3.opline { flex: none; color: var(--ivory); font-weight: 600; font-size: 14px; }
 .bubble .varline { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; align-items: center; gap: 2px 4px; font-size: 13px; }
