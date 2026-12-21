@@ -287,3 +287,9 @@ html.kb-ready body > header, html.kb-ready body > main, html.kb-ready body > foo
 .ext-dl dt { color: var(--muted); } .ext-dl dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
 #updAct:empty { display: none; }
 .ext-dl + p { margin-bottom: 12px; } #updNotice { flex: none; } .card .row-btns + .field { margin-top: 14px; }
+/* the update in Settings → Extension: progress bar and what happens */
+.upd-prog { margin: 14px 0 4px; }
+.upd-track { height: 10px; border-radius: 99px; background: var(--panel2, #262c50); overflow: hidden; }
+.upd-track i { display: block; height: 100%; width: 0; border-radius: 99px; background: linear-gradient(90deg, #6675f5, #26c2a3); transition: width .25s ease-out; }
+.upd-msg { margin: 8px 0 0; font-size: 14px; }
+.upd-prog.err .upd-track i { background: #fa412d; } .upd-prog.err .upd-msg { color: #ff8a7a; }

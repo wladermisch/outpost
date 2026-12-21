@@ -1,6 +1,8 @@
 ﻿# Changelog
 
 ## Unreleased
+- "Update now" runs in Settings → Extension now, with a progress bar: download in MB, the check, the files being written. The button in the update notice opens that tab and starts there.
+- The updater checks that every file is still there after writing. A virus scanner (Windows Defender flagged updater.js as a false positive) can remove a file right away; the update then stops before the new version counts and says what happened.
 
 ## 1.3.1
 - Fixed: "Update now" failed with "Failed to fetch". The download starts at api.github.com and is forwarded to GitHub's file server; the extension only had permission for the second, so Chrome blocked the answer. It now has permission for both (api.github.com and github.com), falls back to the plain download link and says clearly when a download is blocked.

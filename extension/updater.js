@@ -64,6 +64,13 @@
   }
 
   const hex = (b) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join("");
+  async function exists(dir, name) {
+    try {
+      const parts = name.split("/"), file = parts.pop(); let d = dir;
+      for (const s of parts) d = await d.getDirectoryHandle(s);
+      return (await (await d.getFileHandle(file)).getFile()).size > 0;
+    } catch { return false; }
+  }
   async function write(dir, name, data) {
     const parts = name.split("/"), file = parts.pop();
     let d = dir;
@@ -78,10 +85,10 @@
     try { return (await chrome.management.getSelf()).installType === "development"; } catch { return false; }
   }
 
-  // Must start from a click: Chrome asks for the folder there.
-  async function run(say) {
+  // Must start from a click: Chrome asks for the folder there. prog(fraction 0..1, label) drives the progress bar.
+  async function run(say, prog = () => {}) {
     const dir = await folder(say);
-    say(t("Loading the latest version …"));
+    say(t("Loading the latest version …")); prog(0.02);
     const rel = await (await fetch(REPO + "/releases/latest", { headers: { Accept: "application/vnd.github+json" } })).json();
     const a = ASSETS.map((n) => (rel.assets || []).find((x) => x.name === n)).find(Boolean);
     if (!a) throw new Error(t("The release has no {f}.", { f: ASSETS[0] }));
@@ -92,10 +99,20 @@
       try {
         const r = await fetch(url, url.includes("api.github.com") ? { headers: { Accept: "application/octet-stream" } } : {});
         if (!r.ok) { why = t("Download failed (error {n}).", { n: r.status }); continue; }
-        buf = await r.arrayBuffer(); break;
+        // read in pieces, so the bar can show how much has arrived
+        const total = a.size || +r.headers.get("content-length") || 0, reader = r.body.getReader(), parts = [];
+        let got = 0;
+        for (;;) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          parts.push(value); got += value.length;
+          if (total) prog(0.02 + 0.68 * Math.min(1, got / total), t("Downloading … {a} of {b} MB", { a: (got / 1048576).toFixed(1), b: (total / 1048576).toFixed(1) }));
+        }
+        buf = await new Blob(parts).arrayBuffer(); break;
       } catch (e) { why = t("The download was blocked or the connection failed ({msg}).", { msg: (e && e.message) || e }); }
     }
     if (!buf) throw new Error(why || t("Download failed."));
+    prog(0.72, t("Checking the download …"));
     const want = String(a.digest || "").replace(/^sha256:/, "");
     if (!want || hex(await crypto.subtle.digest("SHA-256", buf)) !== want) throw new Error(t("The download does not match the release's checksum. Nothing was changed."));
     const files = await unzip(buf), man = files.find((f) => f.name === "manifest.json");
@@ -104,8 +121,15 @@
     if (!next || !NAMES.includes(next.name) || !NAMES.includes(chrome.runtime.getManifest().name)) throw new Error(t("The download is not Rechess. Nothing was changed."));
     say(t("Installing {v} …", { v: next.version }));
     // manifest.json last: if anything fails before, the old version still loads
-    for (const f of files.filter((f) => f.name !== "manifest.json")) await write(dir, f.name, f.data);
+    const rest = files.filter((f) => f.name !== "manifest.json");
+    for (let i = 0; i < rest.length; i++) { await write(dir, rest[i].name, rest[i].data); prog(0.75 + 0.22 * ((i + 1) / rest.length), t("Installing {v} … {i} of {n} files", { v: next.version, i: i + 1, n: rest.length })); }
+    // a virus scanner can delete a file right after it was written: then stop before the new manifest makes it count
+    await new Promise((r) => setTimeout(r, 1500));
+    const missing = [];
+    for (const f of rest) { if (!(await exists(dir, f.name))) missing.push(f.name); }
+    if (missing.length) throw new Error(t("{f} was removed right after writing, probably by a virus scanner (Windows Defender). The update was stopped. Allow the file in the scanner and try again.", { f: missing.slice(0, 3).join(", ") }));
     await write(dir, "manifest.json", man.data);
+    prog(1, t("Updated to {v}. Rechess restarts …", { v: next.version }));
     await chrome.storage.local.set({ updDone: next.version });
     say(t("Updated to {v}. Rechess restarts …", { v: next.version }));
     setTimeout(() => chrome.runtime.reload(), 600);

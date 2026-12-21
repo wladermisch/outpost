@@ -1129,6 +1129,7 @@
       extension: () => `<div class="card"><h2>${t("Version and updates")}</h2>
       <div id="extVer" class="ext-ver"><p class="muted">${t("Checking …")}</p></div>
       <div class="row-btns"><button class="btn primary" id="updCheck">${t("Check for updates")}</button><span id="updAct"></span></div>
+      <div id="updProg" class="upd-prog" hidden><div class="upd-track"><i></i></div><p class="upd-msg" role="status"></p></div>
       <div class="field switch"><div><b>${t("Show update notices")}</b><div class="hint">${t("A bar at the top of the dashboard when a new version is out. Checked at most once an hour.")}</div></div><input type="checkbox" id="updNotice" ${SET.updNotice !== false ? "checked" : ""}></div>
       <div class="row-btns"><a class="btn" href="https://github.com/wladermisch/rechess/releases" target="_blank" rel="noopener">${t("What's new")}</a><a class="btn" href="https://github.com/wladermisch/rechess/issues/new/choose" target="_blank" rel="noopener">${t("Report a problem")}</a></div></div>
     <div class="card"><h2>${t("Extension folder")}</h2>
@@ -1302,11 +1303,29 @@
     else if (latest && vNewer(latest, S.cur) && unpacked && !canWrite) act.innerHTML = `<a class="btn" href="${esc(S.info.url || "https://github.com/wladermisch/rechess/releases/latest")}" target="_blank" rel="noopener">${t("Download manually")}</a>`; // this browser can't write to the folder
     else if (latest && vNewer(latest, S.cur) && canWrite) {
       act.innerHTML = `<button class="btn" id="updRun">${t("Update now")}</button>`;
-      $("#updRun").onclick = async (e) => { e.target.disabled = true; const say = (m) => (box.querySelector("p:last-child").textContent = m); try { await U.run(say); } catch (ex) { e.target.disabled = false; say(ex && ex.name === "AbortError" ? t("Update cancelled. Nothing was changed.") : t("Update failed: {msg}", { msg: (ex && ex.message) || ex })); } };
+      $("#updRun").onclick = runUpdate;
     }
     const f = $("#extFolder"), name = U ? await U.folderName() : null;
     if (f) f.innerHTML = `<p>${!unpacked ? t("Installed from a store: the store updates Rechess by itself.") : !canWrite ? t("This browser can't write to the folder. Replace the files by hand and restart the extension.") : name ? t("Remembered folder: {name}", { name: `<b>${esc(name)}</b>` }) : t("No folder remembered yet. Chrome asks for it at the first update.")}</p>`;
     const fg = $("#extForget"); if (fg) fg.disabled = !name;
+  }
+  // "Update now" (from the notice or the settings): runs in Settings → Extension, with a progress bar.
+  // Started straight from the click, because Chrome only asks for the folder right after one.
+  let updating = false;
+  async function runUpdate() {
+    const U = window.KBUpdater; if (!U || updating) return;
+    if (location.hash !== "#settings/extension") { history.replaceState(null, "", "#settings/extension"); render("settings/extension"); }
+    const box = $("#updProg"); if (!box) return;
+    const bar = box.querySelector("i"), msg = box.querySelector(".upd-msg"), btns = () => document.querySelectorAll("#updCheck, #updRun, #updRel");
+    updating = true; $("#updBar").hidden = true; box.hidden = false; box.classList.remove("err"); bar.style.width = "0%";
+    btns().forEach((b) => (b.disabled = true)); box.scrollIntoView({ block: "center", behavior: "smooth" });
+    const say = (m) => (msg.textContent = m), prog = (f, m) => { bar.style.width = (f * 100).toFixed(1) + "%"; if (m) msg.textContent = m; };
+    try { await U.run(say, prog); }
+    catch (e) {
+      box.classList.add("err"); bar.style.width = "100%";
+      say(e && e.name === "AbortError" ? t("Update cancelled. Nothing was changed.") : t("Update failed: {msg}", { msg: (e && e.message) || e }));
+      btns().forEach((b) => (b.disabled = false)); updating = false;
+    }
   }
   async function checkUpdate() {
     if (window.KB_WEB) return;
@@ -1337,14 +1356,7 @@
     if (U && (await U.available())) {
       const go = $("#updGo");
       go.hidden = false; go.textContent = t("Update now"); a.textContent = t("Download manually");
-      go.onclick = async () => {
-        go.disabled = true;
-        const say = (m) => ($("#updText").textContent = m);
-        try { await U.run(say); } catch (e) {
-          go.disabled = false;
-          say(e && e.name === "AbortError" ? t("Update cancelled. Nothing was changed.") : t("Update failed: {msg}", { msg: (e && e.message) || e }));
-        }
-      };
+      go.onclick = runUpdate; // the update runs in Settings → Extension, with a progress bar
     }
   }
 
