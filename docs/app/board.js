@@ -6,7 +6,7 @@
   // ---------- Look and sound (chosen in the settings, kept in localStorage) ----------
   const PIECES = { modern: "Modern", classic: "Classic", merida: "Merida", papercut: "Papercut", warm: "Warm", fantasy: "Fantasy" };
   const COLORS = {
-    blue: ["Lookout blue", "#e6e9fa", "#6f7cc6"], green: ["Green", "#eeeed2", "#769656"], brown: ["Brown", "#f0d9b5", "#b58863"], sea: ["Sea", "#dee6ea", "#7c9fb0"],
+    blue: ["Rechess blue", "#e6e9fa", "#6f7cc6"], green: ["Green", "#eeeed2", "#769656"], brown: ["Brown", "#f0d9b5", "#b58863"], sea: ["Sea", "#dee6ea", "#7c9fb0"],
     purple: ["Purple", "#e9e2f2", "#8d78b0"], rose: ["Rose", "#f5e3e0", "#b9797a"], grey: ["Grey", "#e2e2e0", "#8b8d90"], night: ["Night", "#9aa1b8", "#4a5170"],
   };
   const SOUNDS = { wood: "Wood", table: "Table" };

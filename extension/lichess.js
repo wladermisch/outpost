@@ -1,4 +1,4 @@
-// On lichess.org: a Lookout button in the header (opens the dashboard) and the signed-in name, so the dashboard
+// On lichess.org: a Rechess button in the header (opens the dashboard) and the signed-in name, so the dashboard
 // can load your Lichess games. Lichess analyses games itself for free, so nothing else is changed here.
 KB_I18N.ready.then(() => {
   const alive = () => { try { return !!(chrome.runtime && chrome.runtime.id); } catch { return false; } };
@@ -24,7 +24,7 @@ KB_I18N.ready.then(() => {
     a.dataset.kibitzLi = "1";
     a.className = "link";
     a.href = "#";
-    a.title = t("Lookout – open dashboard");
+    a.title = t("Rechess – open dashboard");
     a.setAttribute("aria-label", a.title);
     a.style.cssText = "display:flex;align-items:center;padding:0 .6em;height:var(--site-header-height,60px)";
     a.innerHTML = LOGO;

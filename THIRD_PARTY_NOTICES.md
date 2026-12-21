@@ -1,6 +1,6 @@
 # Third-party notices
 
-Lookout bundles the following components.
+Rechess bundles the following components.
 
 | Component | Where | License |
 |-----------|-------|---------|

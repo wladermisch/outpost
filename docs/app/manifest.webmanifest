@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "Lookout – game review",
-  "short_name": "Lookout",
+  "name": "Rechess – game review",
+  "short_name": "Rechess",
   "description": "Review your chess.com games with Stockfish on your own device.",
   "start_url": "./",
   "scope": "./",

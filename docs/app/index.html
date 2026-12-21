@@ -3,17 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Lookout app – free local game review for chess.com</title>
-<meta name="description" content="Lookout as a web app: review your finished chess.com games with Stockfish running on your own device. Works on phones, installable, no upload.">
+<title>Rechess app – free local game review for chess.com</title>
+<meta name="description" content="Rechess as a web app: review your finished chess.com games with Stockfish running on your own device. Works on phones, installable, no upload.">
 <script src="early.js"></script>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self'; connect-src 'self' blob: data: https://lookout.pages.dev https://api.chess.com https://lichess.org https://kibitz-users.ermisch-wlad.workers.dev https://unpkg.com https://cdn.jsdelivr.net https://huggingface.co https://*.hf.co https://*.huggingface.co; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self'; connect-src 'self' blob: data: https://rechess.pages.dev https://api.chess.com https://lichess.org https://kibitz-users.ermisch-wlad.workers.dev https://unpkg.com https://cdn.jsdelivr.net https://huggingface.co https://*.hf.co https://*.huggingface.co; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="theme-color" content="#0d1020">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="../favicon.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Lookout">
+<meta name="apple-mobile-web-app-title" content="Rechess">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="stylesheet" href="app.css">
 <link rel="stylesheet" href="training.css">
@@ -21,7 +21,7 @@
 <body>
 
 <header class="dtop" id="dtop">
-  <a class="brand" href="dash.html#overview"><img src="../logo.svg" alt="" width="34" height="34"><b>Lookout</b></a>
+  <a class="brand" href="dash.html#overview"><img src="../logo.svg" alt="" width="34" height="34"><b>Rechess</b></a>
   <nav aria-label="Main navigation" data-i18n-label="Main navigation">
     <a href="dash.html#overview" data-i18n="Overview">Overview</a>
     <a href="dash.html#performance" data-i18n="Performance">Performance</a>
@@ -38,7 +38,7 @@
 </header>
 
 <header class="bar">
-  <a class="brand" href="#/" aria-label="Lookout"><img src="../logo.svg" alt="" width="28" height="28"><b>Lookout</b></a>
+  <a class="brand" href="#/" aria-label="Rechess"><img src="../logo.svg" alt="" width="28" height="28"><b>Rechess</b></a>
   <nav class="deskbar-nav" aria-label="Main navigation" data-i18n-label="Main navigation">
     <a href="dash.html#overview" data-i18n="Overview">Overview</a>
     <a href="dash.html#performance" data-i18n="Performance">Performance</a>
@@ -68,7 +68,7 @@
         <label for="user" id="userLbl" data-i18n="chess.com username">chess.com username</label>
         <input id="user" type="text" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="e.g. hikaru" data-i18n-placeholder="e.g. hikaru">
         <button class="btn primary big" data-i18n="Continue">Continue</button>
-        <p class="hint" data-i18n="Only public data is loaded. No password needed. Lookout counts users anonymously (hashed name).">Only public data is loaded. No password needed. Lookout counts users anonymously (hashed name).</p>
+        <p class="hint" data-i18n="Only public data is loaded. No password needed. Rechess counts users anonymously (hashed name).">Only public data is loaded. No password needed. Rechess counts users anonymously (hashed name).</p>
         <p class="hint" data-i18n="Play on Take Take Take? Your games there are played on Lichess: choose Lichess and enter your Lichess name, or paste the link to your Take Take Take profile.">Play on Take Take Take? Your games there are played on Lichess: choose Lichess and enter your Lichess name, or paste the link to your Take Take Take profile.</p>
         <p class="err" id="userErr" role="alert"></p>
       </form>
@@ -95,7 +95,7 @@
     </div>
     <p class="deskhint" id="deskHome" hidden><a href="?view=desktop" data-i18n="Switch to the desktop layout">Switch to the desktop layout</a></p>
     <div id="installBox" class="card install" hidden>
-        <div><b data-i18n="Install Lookout">Install Lookout</b><p data-i18n="Add it to your home screen to open it like an app, also offline.">Add it to your home screen to open it like an app, also offline.</p></div>
+        <div><b data-i18n="Install Rechess">Install Rechess</b><p data-i18n="Add it to your home screen to open it like an app, also offline.">Add it to your home screen to open it like an app, also offline.</p></div>
         <button class="btn" id="installBtn" data-i18n="Install">Install</button>
       </div>
   </section>
@@ -252,8 +252,8 @@
     </div>
     <div class="card form" data-st="general">
       <b data-i18n="About">About</b>
-      <p class="hint" data-i18n="Lookout is free, its source code is public, and it is not affiliated with chess.com. Analysis runs with Stockfish 19 Lite in your browser.">Lookout is free, its source code is public, and it is not affiliated with chess.com. Analysis runs with Stockfish 19 Lite in your browser.</p>
-      <div class="row wrap"><a class="btn small" href="../">Website</a><a class="btn small" href="https://github.com/wladermisch/lookout" rel="noopener">GitHub</a><a class="btn small kofi" href="https://ko-fi.com/wladermisch" rel="noopener">☕ Ko-fi</a></div>
+      <p class="hint" data-i18n="Rechess is free, its source code is public, and it is not affiliated with chess.com. Analysis runs with Stockfish 19 Lite in your browser.">Rechess is free, its source code is public, and it is not affiliated with chess.com. Analysis runs with Stockfish 19 Lite in your browser.</p>
+      <div class="row wrap"><a class="btn small" href="../">Website</a><a class="btn small" href="https://github.com/wladermisch/rechess" rel="noopener">GitHub</a><a class="btn small kofi" href="https://ko-fi.com/wladermisch" rel="noopener">☕ Ko-fi</a></div>
     </div>
     <div class="card form" data-st="analysis">
       <label for="sDepth"><span data-i18n="Analysis depth">Analysis depth</span> <b id="sDepthV"></b></label>
@@ -261,7 +261,7 @@
       <p class="hint" data-i18n="12 is a good default. Higher is more accurate but slower, especially on phones.">12 is a good default. Higher is more accurate but slower, especially on phones.</p>
       <label for="sSpeed" data-i18n="Speed">Speed</label>
       <select id="sSpeed"><option value="light" data-i18n="Light (1 engine, gentle on battery)">Light (1 engine, gentle on battery)</option><option value="balanced" data-i18n="Balanced">Balanced</option><option value="fast" data-i18n="Fast (all cores but one)">Fast (all cores but one)</option></select>
-      <label class="switch-row" for="sAuto"><span data-i18n="Analyse my latest game when I open Lookout">Analyse my latest game when I open Lookout</span><input type="checkbox" id="sAuto"></label>
+      <label class="switch-row" for="sAuto"><span data-i18n="Analyse my latest game when I open Rechess">Analyse my latest game when I open Rechess</span><input type="checkbox" id="sAuto"></label>
     </div>
     <div class="card form" data-st="analysis">
       <b>Maia 3 · <span data-i18n="human-like moves">human-like moves</span></b>

@@ -1,4 +1,4 @@
-// Lookout web app: load games from chess.com's public data, analyse them with Stockfish in the browser, review them.
+// Rechess web app: load games from chess.com's public data, analyse them with Stockfish in the browser, review them.
 (() => {
   "use strict";
   const $ = (s, r = document) => r.querySelector(s);
@@ -322,7 +322,7 @@
   function countMe() {
     const day = new Date().toISOString().slice(0, 10), key = "kb-count";
     const who = ME().toLowerCase();
-    if (LS.get(key, "") === who + "|" + day || !["wladermisch.github.io", "outpostchess.pages.dev", "lookout.pages.dev"].includes(location.hostname)) return;
+    if (LS.get(key, "") === who + "|" + day || !["wladermisch.github.io", "outpostchess.pages.dev", "rechess.pages.dev"].includes(location.hostname)) return;
     fetch("https://kibitz-users.ermisch-wlad.workers.dev/hello", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ u: who }) })
       .then((r) => r.ok && LS.set(key, who + "|" + day)).catch(() => {});
   }
@@ -390,7 +390,7 @@
   // ---------- First visit: a short guided tour (tour.js) ----------
   function startTour() {
     KBTour.start([
-      { title: t("Welcome to Lookout"), text: t("Lookout reviews your games with Stockfish on this device. A quick tour of the most important places – it takes half a minute.") },
+      { title: t("Welcome to Rechess"), text: t("Rechess reviews your games with Stockfish on this device. A quick tour of the most important places – it takes half a minute.") },
       { sel: "#latest [data-latest]", title: t("Analyse your latest game"), text: t("One tap and every move is rated: best, mistake, blunder, with the better move, an evaluation bar and your accuracy.") },
       { sel: '.tabs a[data-tab="games"]', title: t("All your games"), text: t("Analyse any of them, several at once, or paste a PGN or a game link.") },
       { sel: '.tabs a[data-tab="training"]', title: t("Training"), text: t("A daily puzzle, a coach to play against, your own mistakes as exercises, openings and endgames.") },
@@ -422,7 +422,7 @@
         mv += Object.values(c).reduce((s, n) => s + n, 0);
       });
       const n = rows.length, per = (x) => f1(x / n);
-      out.push([t("Lookout accuracy"), f1(acc / n), t("Average of {n} analysed games", { n })]);
+      out.push([t("Rechess accuracy"), f1(acc / n), t("Average of {n} analysed games", { n })]);
       out.push([t("Blunders per game"), per(bl), t("Mistakes and misses: {m}", { m: per(mi) })]);
       out.push([t("Inaccuracies per game"), per(ina), ""]);
       out.push([t("Best moves"), mv ? Math.round((100 * best) / mv) + " %" : "–", t("Share of your moves")]);
@@ -548,7 +548,7 @@
     if (!rec._share) await prepareShare();
     if (!rec._share) { toast(t("The link could not be made.")); return; }
     const ply = V.vr ? V.vr.base : V.ply, url = `${SHARE_BASE}#/s/${rec._share}${ply || V.flipped ? "." + ply + (V.flipped ? "b" : "") : ""}`;
-    const H = rec.headers || {}, title = `${H.White || "?"} – ${H.Black || "?"} · Lookout`;
+    const H = rec.headers || {}, title = `${H.White || "?"} – ${H.Black || "?"} · Rechess`;
     if (navigator.share && !isDesktop()) { try { await navigator.share({ title, url }); return; } catch (e) { if (e && e.name === "AbortError") return; } }
     try { await navigator.clipboard.writeText(url); toast(t("Link copied. Anyone with it sees this analysis, no account needed.")); }
     catch { prompt(t("Copy the link:"), url); }
@@ -1216,7 +1216,7 @@
     document.querySelectorAll("#setTabs button").forEach((b) => { const on = b.dataset.settab === name; b.classList.toggle("on", on); b.setAttribute("aria-selected", String(on)); });
   }
 
-  // ---------- Lookout extension bridge (desktop browsers with the extension installed) ----------
+  // ---------- Rechess extension bridge (desktop browsers with the extension installed) ----------
   let EXT = document.documentElement.dataset.kibitzExt || null;
   const pendingAsk = new Map(); let askSeq = 0;
   window.addEventListener("message", (e) => {
@@ -1281,8 +1281,8 @@
   }
   function renderExtNote() {
     const e = $("#extNote"); if (!e) return;
-    e.textContent = EXT ? t("Connected to the Lookout extension (version {v}). Analyses and your username are shared both ways.", { v: EXT })
-      : t("On a computer with the Lookout extension installed, analyses and your username are shared with this app automatically.");
+    e.textContent = EXT ? t("Connected to the Rechess extension (version {v}). Analyses and your username are shared both ways.", { v: EXT })
+      : t("On a computer with the Rechess extension installed, analyses and your username are shared with this app automatically.");
   }
   async function syncExt() {
     EXT = document.documentElement.dataset.kibitzExt || null;
@@ -1477,7 +1477,7 @@
     window.addEventListener("appinstalled", () => ($("#installBox").hidden = true));
     if (!standalone && /iPad|iPhone|iPod/.test(navigator.userAgent)) {
       $("#installBox").hidden = false; $("#installBtn").hidden = true;
-      $("#installBox p").textContent = t("Tap the Share button, then “Add to Home Screen” to open Lookout like an app.");
+      $("#installBox p").textContent = t("Tap the Share button, then “Add to Home Screen” to open Rechess like an app.");
       $("#installBox p").removeAttribute("data-i18n");
     }
   }

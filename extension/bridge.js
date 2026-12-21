@@ -1,4 +1,4 @@
-// Lets the Lookout web app (lookout.pages.dev/app/, earlier outpostchess.pages.dev and wladermisch.github.io) share analyses and the username with this extension.
+// Lets the Rechess web app (rechess.pages.dev/app/, earlier outpostchess.pages.dev and wladermisch.github.io) share analyses and the username with this extension.
 // Only runs on that page. The page talks to us with window.postMessage; nothing leaves the browser.
 (() => {
   const V = chrome.runtime.getManifest().version;

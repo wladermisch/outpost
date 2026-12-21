@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "Lookout",
+  "name": "Rechess",
   "version": "1.1.0",
   "description": "Free game review with local Stockfish right on chess.com – plus a dashboard with statistics for your chess.com and Lichess accounts.",
   "permissions": [
@@ -9,7 +9,7 @@
     "unlimitedStorage"
   ],
   "action": {
-    "default_title": "Lookout – Dashboard",
+    "default_title": "Rechess – Dashboard",
     "default_icon": {
       "16": "icons/icon16.png",
       "32": "icons/icon32.png",
@@ -70,9 +70,9 @@
     {
       "matches": [
         "https://wladermisch.github.io/outpost/app/*",
-        "https://wladermisch.github.io/lookout/app/*",
+        "https://wladermisch.github.io/rechess/app/*",
         "https://outpostchess.pages.dev/app/*",
-        "https://lookout.pages.dev/app/*"
+        "https://rechess.pages.dev/app/*"
       ],
       "js": [
         "bridge.js"

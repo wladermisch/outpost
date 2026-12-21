@@ -122,7 +122,7 @@ window.KBWidgets = (() => {
       const g = LS.get("kb-mgoal", null), cur = g && ratings.find((c) => c.key === g.key);
       if (!cur || build.editing) {
         const pick = cur || ratings.slice().sort((a, b) => b.r - a.r)[0];
-        W.goal = card(t("Rating goal"), `<p class="hint">${t("Pick a mode and the rating you want to reach. Lookout shows how far you have come.")}</p>
+        W.goal = card(t("Rating goal"), `<p class="hint">${t("Pick a mode and the rating you want to reach. Rechess shows how far you have come.")}</p>
           <div class="w-goalform"><select data-wgoal-key aria-label="${t("Mode")}">${ratings.map((c) => `<option value="${c.key}" ${c.key === pick.key ? "selected" : ""}>${esc(c.name)} (${c.r})</option>`).join("")}</select>
           <input type="number" inputmode="numeric" data-wgoal-r min="100" max="3500" step="25" value="${cur && build.editing ? g.r : Math.ceil((pick.r + 100) / 50) * 50}" aria-label="${t("Target rating")}">
           <button class="btn primary" data-wgoal-set>${t("Set goal")}</button>${cur ? `<button class="btn" data-wgoal-cancel>${t("Cancel")}</button>` : ""}</div>`);

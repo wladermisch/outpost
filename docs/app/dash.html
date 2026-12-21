@@ -2,9 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self'; connect-src 'self' blob: data: https://lookout.pages.dev https://api.chess.com https://lichess.org https://kibitz-users.ermisch-wlad.workers.dev https://unpkg.com https://cdn.jsdelivr.net https://huggingface.co https://*.hf.co https://*.huggingface.co; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self'; connect-src 'self' blob: data: https://rechess.pages.dev https://api.chess.com https://lichess.org https://kibitz-users.ermisch-wlad.workers.dev https://unpkg.com https://cdn.jsdelivr.net https://huggingface.co https://*.hf.co https://*.huggingface.co; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lookout</title>
+<title>Rechess</title>
 <link rel="icon" href="icons/icon-192.png">
 <style>html { background: #0d1020; color-scheme: dark; }</style>
 <link rel="stylesheet" href="dashboard.css">
@@ -13,7 +13,7 @@
 </head>
 <body>
 <header class="topbar">
-  <a class="brand" href="#overview"><img src="../logo.svg" alt="" width="34" height="34"><b>Lookout</b></a>
+  <a class="brand" href="#overview"><img src="../logo.svg" alt="" width="34" height="34"><b>Rechess</b></a>
   <nav id="nav" aria-label="Main navigation" data-i18n-label="Main navigation">
     <a href="#overview" data-view="overview" data-i18n="Overview">Overview</a>
     <a href="#performance" data-view="performance" data-i18n="Performance">Performance</a>
@@ -45,8 +45,8 @@
   <section id="view-settings" class="view" hidden></section>
   <section id="view-player" class="view" hidden></section>
 </main>
-<footer class="foot"><span data-i18n="Lookout analyses locally with Stockfish 19 Lite in your browser. Nothing leaves your computer except requests to chess.com.">Lookout analyses locally with Stockfish 19 Lite in your browser. Nothing leaves your computer except requests to chess.com.</span>
-  <span class="foot-links"><a href="https://github.com/wladermisch/lookout" target="_blank" rel="noopener">GitHub</a> · <a href="https://github.com/wladermisch/lookout/issues/new/choose" target="_blank" rel="noopener" data-i18n="Report an issue">Report an issue</a> · <a href="https://ko-fi.com/wladermisch" target="_blank" rel="noopener">Ko-fi</a> · <a href="index.html?view=mobile#/" data-i18n="Switch to the phone layout">Switch to the phone layout</a></span></footer>
+<footer class="foot"><span data-i18n="Rechess analyses locally with Stockfish 19 Lite in your browser. Nothing leaves your computer except requests to chess.com.">Rechess analyses locally with Stockfish 19 Lite in your browser. Nothing leaves your computer except requests to chess.com.</span>
+  <span class="foot-links"><a href="https://github.com/wladermisch/rechess" target="_blank" rel="noopener">GitHub</a> · <a href="https://github.com/wladermisch/rechess/issues/new/choose" target="_blank" rel="noopener" data-i18n="Report an issue">Report an issue</a> · <a href="https://ko-fi.com/wladermisch" target="_blank" rel="noopener">Ko-fi</a> · <a href="index.html?view=mobile#/" data-i18n="Switch to the phone layout">Switch to the phone layout</a></span></footer>
 <div id="toast" class="toast" hidden></div>
 <script src="desk-shim.js"></script>
 <script src="i18n.js"></script>

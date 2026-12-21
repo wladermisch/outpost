@@ -1,5 +1,5 @@
 // Ersetzt den "Game Review"/"Spielanalyse"-Button durch einen eigenen,
-// der die lokale Analyse (Lookout) öffnet.
+// der die lokale Analyse (Rechess) öffnet.
 KB_I18N.ready.then(() => {
   // After the extension was reloaded or updated, tabs that are still open keep an orphaned copy of this script:
   // every chrome.* call there throws "Extension context invalidated". Notice that and stop quietly.
@@ -70,7 +70,7 @@ KB_I18N.ready.then(() => {
     clone.removeAttribute("disabled");
     clone.classList.remove("disabled");
     if (!clone.querySelector(".kb-logo")) clone.insertAdjacentHTML("afterbegin", LOGO);
-    clone.title = t("Lookout – local analysis (free)");
+    clone.title = t("Rechess – local analysis (free)");
     clone.addEventListener(
       "click",
       (e) => {
@@ -83,7 +83,7 @@ KB_I18N.ready.then(() => {
     el.replaceWith(clone);
   }
 
-  // chess.com's own engine row (Analysis switch, engine name) – hidden on every game page, not only while the Lookout panel is open
+  // chess.com's own engine row (Analysis switch, engine name) – hidden on every game page, not only while the Rechess panel is open
   const rowStyle = (on) => {
     let st = document.getElementById("kb-hide-row");
     if (!on) { if (st) st.remove(); return; }
@@ -94,7 +94,7 @@ KB_I18N.ready.then(() => {
     chrome.storage.local.get("settings").then((r) => rowStyle(!(r.settings && r.settings.hideEngineRow === false)));
     chrome.storage.onChanged.addListener((ch) => { if (ch.settings) rowStyle(!(ch.settings.newValue && ch.settings.newValue.hideEngineRow === false)); });
   } catch {}
-  // Lookout-Eintrag in der linken Chess.com-Navigation → öffnet das Dashboard
+  // Rechess-Eintrag in der linken Chess.com-Navigation → öffnet das Dashboard
   let showNav = true;
   chrome.storage.local.get("settings").then((r) => { showNav = !(r.settings && r.settings.showNav === false); if (!showNav) removeNav(); else addNavLink(); });
   chrome.storage.onChanged.addListener((ch) => { if (ch.settings) { showNav = !(ch.settings.newValue && ch.settings.newValue.showNav === false); showNav ? addNavLink() : removeNav(); } });
@@ -109,22 +109,22 @@ KB_I18N.ready.then(() => {
     li.querySelectorAll("*").forEach((n) => { if (n.hasAttribute("data-pin")) n.removeAttribute("data-pin"); });
     const a = li.querySelector("a");
     if (!a) return;
-    a.setAttribute("href", "#"); a.removeAttribute("target"); a.title = t("Lookout – open dashboard");
+    a.setAttribute("href", "#"); a.removeAttribute("target"); a.title = t("Rechess – open dashboard");
     a.classList.remove("selected", "active");
     const imgs = [...a.querySelectorAll("img")];
-    imgs.forEach((im, i) => { if (i === 0) { im.src = chrome.runtime.getURL("icons/icon48.png"); im.alt = "Lookout"; im.removeAttribute("srcset"); im.style.borderRadius = "6px"; } else im.remove(); });
+    imgs.forEach((im, i) => { if (i === 0) { im.src = chrome.runtime.getURL("icons/icon48.png"); im.alt = "Rechess"; im.removeAttribute("srcset"); im.style.borderRadius = "6px"; } else im.remove(); });
     a.querySelectorAll("svg").forEach((v) => v.closest(".cc-icon-glyph") && v.closest(".cc-icon-glyph").remove());
     const walker = document.createTreeWalker(a, NodeFilter.SHOW_TEXT);
     let done = false, n;
     while ((n = walker.nextNode())) {
       if (!n.nodeValue.trim()) continue;
-      if (!done) { n.nodeValue = "Lookout"; done = true; } else n.nodeValue = "";
+      if (!done) { n.nodeValue = "Rechess"; done = true; } else n.nodeValue = "";
     }
     a.addEventListener("click", (e) => { e.preventDefault(); e.stopImmediatePropagation(); if (!alive()) { location.reload(); return; } try { chrome.runtime.sendMessage({ type: "open-dashboard" }); } catch { location.reload(); } }, true);
     host.appendChild(li);
   }
 
-  // Chess.com can render two review buttons in the game-over window; keep one Lookout button per window
+  // Chess.com can render two review buttons in the game-over window; keep one Rechess button per window
   function dedupeButtons() {
     const groups = new Map();
     document.querySelectorAll("[data-fgr]").forEach((b) => {

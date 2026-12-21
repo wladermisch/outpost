@@ -1,27 +1,27 @@
-<p align="center"><img src="extension/icons/logo.svg" width="96" alt="Lookout logo"></p>
+<p align="center"><img src="extension/icons/logo.svg" width="96" alt="Rechess logo"></p>
 
-<h1 align="center">Lookout</h1>
+<h1 align="center">Rechess</h1>
 
 <p align="center">
 Post-game analysis for chess.com that runs on your own machine, plus a dashboard for your account.<br>
 <br>
 <img alt="Web app users" src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fkibitz-users.ermisch-wlad.workers.dev%2Fstats&query=%24.users&label=web%20app%20users&color=7a88ff"><br>
-<a href="https://lookout.pages.dev/">Website</a> · <a href="https://lookout.pages.dev/app/">Web app</a> · <a href="README.de.md">Deutsche Version</a>
+<a href="https://rechess.pages.dev/">Website</a> · <a href="https://rechess.pages.dev/app/">Web app</a> · <a href="README.de.md">Deutsche Version</a>
 </p>
 
-<p align="center"><a href="https://github.com/wladermisch/lookout/releases/tag/v1.0.0"><img src="docs/banner-1.0.svg" width="900" alt="Lookout 1.0 is out: look up any player, share analyses as a link, PGN with evaluations, guided tour"></a></p>
+<p align="center"><a href="https://github.com/wladermisch/rechess/releases/tag/v1.0.0"><img src="docs/banner-1.0.svg" width="900" alt="Rechess 1.0 is out: look up any player, share analyses as a link, PGN with evaluations, guided tour"></a></p>
 
 <p align="center"><a href="https://ko-fi.com/wladermisch"><img src="https://ko-fi.com/img/githubbutton_sm.svg" alt="Support me on Ko-fi"></a></p>
 
-Lookout is a Chrome/Edge extension (Manifest V3). After a game it replaces the *Game Review* button on chess.com with its own, analyses the game locally with Stockfish and shows the result inside the normal chess.com page: classification badges on the board, best-move arrow, evaluation graph, accuracy and move categories. A separate dashboard shows statistics for your account.
+Rechess is a Chrome/Edge extension (Manifest V3). After a game it replaces the *Game Review* button on chess.com with its own, analyses the game locally with Stockfish and shows the result inside the normal chess.com page: classification badges on the board, best-move arrow, evaluation graph, accuracy and move categories. A separate dashboard shows statistics for your account.
 
-> **Not affiliated with chess.com.** Lookout is an independent hobby project. "Chess.com" is a trademark of its owner. The extension only uses the public chess.com API and the pages you already have open.
+> **Not affiliated with chess.com.** Rechess is an independent hobby project. "Chess.com" is a trademark of its owner. The extension only uses the public chess.com API and the pages you already have open.
 
-## Why Lookout
+## Why Rechess
 
 - **Free, with no subscription.** Unlimited game reviews, no daily limit, no paid tier that unlocks the good parts.
 - **No ads and no upsell.** Nothing interrupts your review. The only support link is an optional Ko-fi button you can hide.
-- **No account and no sign-up.** Lookout only needs your public chess.com username.
+- **No account and no sign-up.** Rechess only needs your public chess.com username.
 - **Private by design.** The engine runs on your own device. Your games and analyses are not uploaded and stay in your browser.
 - **Public source code.** The whole code is in this repository: anyone can read it, check that nothing is uploaded, and help improve it with a pull request. It may not be copied, rebranded or sold (see [License](#license-and-credits)).
 - **Works on the real game page.** No separate site to copy games into: the review appears right inside chess.com, and the web app covers phones and tablets.
@@ -30,11 +30,11 @@ Lookout is a Chrome/Edge extension (Manifest V3). After a game it replaces the *
 
 ## Features
 
-- **Analysis on the real game page.** The native board, sounds and animations stay. Lookout adds a card to the sidebar and a small overlay on the board.
+- **Analysis on the real game page.** The native board, sounds and animations stay. Rechess adds a card to the sidebar and a small overlay on the board.
 - **Local engine.** Stockfish 19 Lite (WebAssembly) runs in your browser. Nothing is uploaded.
 - **Move categories** modelled on chess.com: Brilliant, Great, Theory, Best, Excellent, Good, Inaccuracy, Mistake, Miss, Blunder, with accuracy per player.
 - **Fast on laptops.** A pool of single-thread engines analyses positions in parallel. Three presets (Eco, Balanced, Maximum), a quick shallow pass and a position cache keep it quick.
-- **Dashboard** (click the toolbar icon or the *Lookout* entry in the chess.com sidebar):
+- **Dashboard** (click the toolbar icon or the *Rechess* entry in the chess.com sidebar):
   - Overview of your account: ratings, results, activity, openings, weekdays, how games end, a rating goal, your form and more. Each widget can be turned on or off, dragged into place and made wide or narrow.
   - **Performance** tab: your blunders, mistakes, misses and brilliant moves as board diagrams, accuracy per game phase, jump straight to the move in the game.
   - **Training** tab: a daily puzzle, puzzles from your own mistakes, openings and endgames, with a daily streak.
@@ -43,30 +43,30 @@ Lookout is a Chrome/Edge extension (Manifest V3). After a game it replaces the *
   - **Take Take Take** works too: games there are played on Lichess. Enter your Lichess name or paste your Take Take Take profile link; Take Take Take game links can be analysed directly.
   - **Look up any player** on chess.com or Lichess: profile, ratings, statistics and games, which you can analyse like your own.
   - A short guided tour on the first visit.
-- **Your own moves are rated.** Move the pieces yourself during a review and Lookout rates your line like the game: label, evaluation, the better move and the best move now.
+- **Your own moves are rated.** Move the pieces yourself during a review and Rechess rates your line like the game: label, evaluation, the better move and the best move now.
 - **Share an analysis as a link.** Whoever opens it sees the whole review in the web app, no account needed. The analysis travels inside the link, so nothing is uploaded.
 - **PGN export** with the evaluation of every move, the usual !/?/?? signs and the better move after mistakes.
 - **English and German interface.** English is the default, switch to German in the settings. More languages are welcome as pull requests, see [Translations](CONTRIBUTING.md#translations).
-- **Fair play by design.** Lookout only works on finished games. It never shows evaluations or suggestions during a live game.
+- **Fair play by design.** Rechess only works on finished games. It never shows evaluations or suggestions during a live game.
 
 ## Web app
 
-No extension needed on phones and tablets: **[lookout.pages.dev/app](https://lookout.pages.dev/app/)**. Enter your chess.com name, pick a game (or paste a PGN or game link), and Stockfish runs on your device. It can be installed to the home screen, works offline, and on Android appears in the Share menu. The source is in [`docs/app`](docs/app); code shared with the extension (`core.js`, `i18n.js`, the translations and Stockfish) is copied from `extension/` by `node scripts/sync-app.mjs`, so run that after changing those files.
+No extension needed on phones and tablets: **[rechess.pages.dev/app](https://rechess.pages.dev/app/)**. Enter your chess.com name, pick a game (or paste a PGN or game link), and Stockfish runs on your device. It can be installed to the home screen, works offline, and on Android appears in the Share menu. The source is in [`docs/app`](docs/app); code shared with the extension (`core.js`, `i18n.js`, the translations and Stockfish) is copied from `extension/` by `node scripts/sync-app.mjs`, so run that after changing those files.
 
 ## Install
 
 There is no store listing yet, so you load it as an unpacked extension.
 
-1. Download [`lookout-extension.zip`](https://github.com/wladermisch/lookout/releases/latest/download/lookout-extension.zip) from the [latest release](https://github.com/wladermisch/lookout/releases/latest) and unpack it into a folder of its own.
+1. Download [`rechess-extension.zip`](https://github.com/wladermisch/rechess/releases/latest/download/rechess-extension.zip) from the [latest release](https://github.com/wladermisch/rechess/releases/latest) and unpack it into a folder of its own.
 2. Open `chrome://extensions` (or `edge://extensions`) and turn on **Developer mode**.
 3. Click **Load unpacked** and choose the unpacked folder (the one that contains `manifest.json`).
-4. Open chess.com and sign in. Lookout picks up your username automatically.
+4. Open chess.com and sign in. Rechess picks up your username automatically.
 
-**Updates:** when a new version is out, the dashboard shows a notice with **Update now**. The first time, choose the unpacked folder and allow editing; Lookout then downloads the release, checks its checksum, replaces the files and restarts itself. You can also replace the files by hand and click the reload icon on the extension card.
+**Updates:** when a new version is out, the dashboard shows a notice with **Update now**. The first time, choose the unpacked folder and allow editing; Rechess then downloads the release, checks its checksum, replaces the files and restarts itself. You can also replace the files by hand and click the reload icon on the extension card.
 
 ## How it works
 
-1. On a finished game, Lookout fetches the PGN from the public chess.com game archive.
+1. On a finished game, Rechess fetches the PGN from the public chess.com game archive.
 2. A background (offscreen) document runs a pool of Stockfish workers and evaluates every position with two lines.
 3. Moves are classified from the change in win probability. Accuracy uses a formula fitted to real chess.com values.
 4. The result is drawn into the page and stored locally for the dashboard.
@@ -88,11 +88,11 @@ Details and limits:
 
 ## Support the project
 
-Lookout is free, its source code is public, and I build it in my spare time. If it helps you, you can support it on Ko-fi:
+Rechess is free, its source code is public, and I build it in my spare time. If it helps you, you can support it on Ko-fi:
 
 [![Support me on Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/wladermisch)
 
-**Goal: $5.** Publishing in the Chrome Web Store costs a one-time registration fee of $5. As soon as $5 in donations has been collected, I will pay it and publish Lookout there, so everyone can install it directly from the store instead of loading it unpacked.
+**Goal: $5.** Publishing in the Chrome Web Store costs a one-time registration fee of $5. As soon as $5 in donations has been collected, I will pay it and publish Rechess there, so everyone can install it directly from the store instead of loading it unpacked.
 
 ## Development
 
@@ -120,7 +120,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for how to help, including how to add a l
 
 ## License and credits
 
-Since version 1.0.1 Lookout is **source-available** under the [PolyForm Strict License 1.0.0](https://polyformproject.org/licenses/strict/1.0.0) with additional permissions, see [LICENSE](LICENSE). In short: use it for anything (also coaching or streaming), read the code, and send pull requests or translations, but do not publish copies or changed versions, rebrand it, or sell it or put it behind a paywall. Versions up to 1.0.0 were released under the GNU GPL v3 and stay under it.
+Since version 1.0.1 Rechess is **source-available** under the [PolyForm Strict License 1.0.0](https://polyformproject.org/licenses/strict/1.0.0) with additional permissions, see [LICENSE](LICENSE). In short: use it for anything (also coaching or streaming), read the code, and send pull requests or translations, but do not publish copies or changed versions, rebrand it, or sell it or put it behind a paywall. Versions up to 1.0.0 were released under the GNU GPL v3 and stay under it.
 
 Bundled components keep their own licenses, among them Stockfish (GNU GPL v3), which runs as a separate engine: see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
