@@ -5,6 +5,8 @@
   "Download update": "Update herunterladen",
   "Brilliant": "Brillant",
   "Great": "Großartig",
+  "Rechess {v} is already in your folder, but {c} is still running. Reload the extension to start it.": "Rechess {v} liegt schon in deinem Ordner, es läuft aber noch {c}. Lade die Erweiterung neu, um die neue Version zu starten.",
+  "Reload now": "Jetzt neu laden",
   "Your mistake is now an exercise under Weaknesses.": "Dein Fehler ist jetzt eine Übung unter „Schwächen“.",
   "Your {n} mistakes are now exercises under Weaknesses.": "Deine {n} Fehler sind jetzt Übungen unter „Schwächen“.",
   "Review the game": "Partie durchgehen",

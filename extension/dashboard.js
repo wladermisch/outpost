@@ -1251,16 +1251,27 @@
     inaccuracy: "Loses 5–10% win chance.", mistake: "Loses 10–20% win chance.",
     miss: "A mistake right after an opponent's mistake – the chance was not used.", blunder: "Loses more than 20% win chance.",
   });
-  // ---------- Update notice (looks at the latest GitHub release, at most every 12 h) ----------
+  // ---------- Update notice (looks at the latest GitHub release, at most once an hour) ----------
   async function checkUpdate() {
     if (window.KB_WEB) return;
     const { updNote } = await chrome.storage.local.get("updNote");
     if (updNote) { await chrome.storage.local.remove("updNote"); toast(t("Rechess was updated to {v}.", { v: updNote })); }
     const cur = chrome.runtime.getManifest().version, num = (v) => String(v).replace(/^v/, "").split(".").map((n) => parseInt(n, 10) || 0);
     const newer = (a, b) => { const x = num(a), y = num(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
+    // files replaced by hand but the extension not reloaded: the folder already holds a newer version than the one running
+    let disk = null;
+    try { disk = (await (await fetch(chrome.runtime.getURL("manifest.json"), { cache: "no-store" })).json()).version; } catch { /* not readable: skip */ }
+    if (disk && newer(disk, cur)) {
+      $("#updText").textContent = t("Rechess {v} is already in your folder, but {c} is still running. Reload the extension to start it.", { v: disk, c: cur });
+      const go = $("#updGo"); go.hidden = false; go.textContent = t("Reload now");
+      go.onclick = async () => { await chrome.storage.local.set({ updDone: disk }); chrome.runtime.reload(); };
+      $("#updLink").hidden = true; $("#updClose").onclick = () => ($("#updBar").hidden = true);
+      $("#updBar").hidden = false;
+      return;
+    }
     const { upd } = await chrome.storage.local.get("upd");
     let info = upd;
-    if (!info || Date.now() - info.at > 12 * 3600e3) {
+    if (!info || Date.now() - info.at > 3600e3) {
       try {
         const r = await fetch("https://api.github.com/repos/wladermisch/rechess/releases/latest", { headers: { Accept: "application/vnd.github+json" } });
         if (r.ok) { const d = await r.json(); info = { at: Date.now(), tag: d.tag_name, url: d.html_url, dismissed: upd && upd.tag === d.tag_name ? upd.dismissed : false }; await chrome.storage.local.set({ upd: info }); }

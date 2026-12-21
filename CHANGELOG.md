@@ -1,6 +1,7 @@
 ﻿# Changelog
 
 ## Unreleased
+- Fixed: the update notice could stay away for up to 12 hours after a new release, because the last answer from GitHub was kept that long; it now asks at most once an hour. If the files in your folder are newer than the running extension (replaced by hand without reloading), the dashboard says so and offers "Reload now".
 
 ## 1.2.1
 - New: checkmate is shown on the board, in games against the coach and in the review: the mated king tips over with a red glow and "#", the winning king gets a crown.
