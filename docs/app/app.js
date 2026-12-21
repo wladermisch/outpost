@@ -764,15 +764,6 @@
     const bw = Math.floor(Math.max(260, Math.min(window.innerHeight - y - bars - 14, window.innerWidth - 600, 900)));
     grid.style.setProperty("--bw", bw + "px");
   }
-  // Safari zooms on a fast second tap even with touch-action: the second tap of a quick pair is handled here (it still steps a move)
-  (() => {
-    let last = 0;
-    $("#actbar").addEventListener("touchend", (e) => {
-      const now = Date.now();
-      if (now - last < 350) { e.preventDefault(); const b = e.target.closest("button"); if (b && !b.disabled) b.click(); }
-      last = now;
-    }, { passive: false });
-  })();
   const relayout = () => requestAnimationFrame(() => {
     // turning a tablet switches between the phone and the computer review
     const was = document.body.classList.contains("deskmode");
@@ -1360,8 +1351,8 @@
       const now = Date.now();
       if (now - lastTap < 500) {
         e.preventDefault();
-        const p = e.changedTouches[0]; // the click the browser now leaves out is sent by hand (the action bar does its own)
-        if (!e.target.closest("#actbar") && Math.hypot(p.clientX - tx, p.clientY - ty) < 12) e.target.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, view: window, clientX: p.clientX, clientY: p.clientY }));
+        const p = e.changedTouches[0]; // the click the browser now leaves out is sent by hand, so quick taps on Forward each step a move
+        if (Math.hypot(p.clientX - tx, p.clientY - ty) < 12) e.target.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, view: window, clientX: p.clientX, clientY: p.clientY }));
       }
       lastTap = now;
     }, { passive: false });
