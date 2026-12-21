@@ -1,6 +1,9 @@
 ﻿# Changelog
 
 ## Unreleased
+- New: checkmate is shown on the board, in games against the coach and in the review: the mated king tips over with a red glow and "#", the winning king gets a crown.
+- New: after a game against the coach, "Review the game" goes through your moves; the weaker ones show your move (yellow) and the better one (green) with the coach's comment. Your mistakes and blunders from coach games also become exercises under Weaknesses.
+- The move symbols (best, excellent, good, theory, miss) are drawn icons everywhere now instead of emoji such as the thumbs-up, which looked different on every system.
 - Fixed: on a computer the web app shows the dashboard, and that page never talked to the extension, so analyses made with the extension were missing there (only the phone layout shared them). The web dashboard now shares analyses and the username with the extension both ways too, and its settings (Account) say whether the extension is connected. Needs the extension from 1.2.0 on.
 
 ## 1.2.0

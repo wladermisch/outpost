@@ -2,10 +2,10 @@
   const cls = (name, sym, col) => ({ get name() { return t(name); }, sym, col });
   const CLS = {
     brilliant: cls("Brilliant", "!!", "#26c2a3"), great: cls("Great", "!", "#749bbf"),
-    best: cls("Best", "★", "#81b64c"), excellent: cls("Excellent", "👍", "#a3c96b"),
-    good: cls("Good", "✓", "#95b776"), tricky: cls("Tricky", "!?", "#a46bd8"), book: cls("Theory", "📖", "#a88865"),
+    best: cls("Best", FGRCore.ICON.best, "#81b64c"), excellent: cls("Excellent", FGRCore.ICON.excellent, "#a3c96b"),
+    good: cls("Good", FGRCore.ICON.good, "#95b776"), tricky: cls("Tricky", "!?", "#a46bd8"), book: cls("Theory", FGRCore.ICON.book, "#a88865"),
     inaccuracy: cls("Inaccuracy", "?!", "#f7c631"), mistake: cls("Mistake", "?", "#ffa459"),
-    miss: cls("Miss", "✕", "#ff7769"), blunder: cls("Blunder", "??", "#fa412d"),
+    miss: cls("Miss", FGRCore.ICON.miss, "#ff7769"), blunder: cls("Blunder", "??", "#fa412d"),
   };
   const ORDER = Object.keys(CLS), BAD = ["blunder", "mistake", "miss"];
   const Chess = window.__Chess;
@@ -378,7 +378,7 @@
     return `<svg viewBox="0 0 ${weeks * (cell + gap) + 24} ${7 * (cell + gap)}" width="100%">${lbl}${s}</svg>`;
   }
   function bars(items, { color = "#8f9bff", max = 100, suffix = "%" } = {}) {
-    return `<div class="bars">${items.map((it) => `<div class="bar"><div class="track"><div class="bar-fill" style="height:${it.v == null ? 0 : Math.max(2, (it.v / max) * 100)}%;background:${it.c || color}" title="${esc(it.title || "")}"></div></div><b>${it.v == null ? "–" : it.v}${it.v == null ? "" : suffix}</b><small>${esc(it.l)}</small></div>`).join("")}</div>`;
+    return `<div class="bars">${items.map((it) => `<div class="bar"><div class="track"><div class="bar-fill" style="height:${it.v == null ? 0 : Math.max(2, (it.v / max) * 100)}%;background:${it.c || color}" title="${esc(it.title || "")}"></div></div><b>${it.v == null ? "–" : it.v}${it.v == null ? "" : suffix}</b><small>${it.lh || esc(it.l)}</small></div>`).join("")}</div>`;
   }
 
   // ---------- Übersicht ----------
@@ -865,7 +865,7 @@
   function qualityCard() {
     const tot = {}; let n = 0;
     myGames().forEach((g) => { const c = g.cnt[sideOf(g)] || {}; Object.keys(c).forEach((k) => { tot[k] = (tot[k] || 0) + c[k]; n += c[k]; }); });
-    return `<div class="card"><h2>${t("Your moves by quality")}</h2>${bars(ORDER.map((k) => ({ l: CLS[k].sym, v: n ? Math.round(((tot[k] || 0) / n) * 100) : 0, c: CLS[k].col, title: `${CLS[k].name}: ${tot[k] || 0}` })), { suffix: "%" })}
+    return `<div class="card"><h2>${t("Your moves by quality")}</h2>${bars(ORDER.map((k) => ({ l: CLS[k].name, lh: `<span class="badge sm" style="background:${CLS[k].col}">${CLS[k].sym}</span>`, v: n ? Math.round(((tot[k] || 0) / n) * 100) : 0, c: CLS[k].col, title: `${CLS[k].name}: ${tot[k] || 0}` })), { suffix: "%" })}
       <p class="muted" style="margin:10px 0 0">${t("Share of your moves in each category, over {n} moves.", { n })}</p></div>`;
   }
   // Accuracy of your last analysed games
@@ -1115,7 +1115,7 @@
         <div class="hint">${t("Your language is missing? Translations are welcome as a pull request on {link}.", { link: `<a href="https://github.com/wladermisch/rechess/blob/main/CONTRIBUTING.md#translations" target="_blank" rel="noopener">GitHub</a>` })}</div></div></div>
     <div class="card"><h2>${t("Documentation")}</h2>
       <p>${t("How Rechess works, what the settings do and how moves are rated: the documentation on our website explains it.")}</p>
-      <a class="btn" href="${FGRCore.SITE}documentation/" target="_blank" rel="noopener">📖 ${t("Open the documentation")}</a></div>
+      <a class="btn" href="${FGRCore.SITE}documentation/" target="_blank" rel="noopener">${t("Open the documentation")}</a></div>
     <div class="card" style="grid-column:1/-1"><h2>${t("Appearance")}</h2>
       <div class="field switch"><div><b>${t("Show Support button in the header")}</b><div class="hint">${t("The Ko-fi button at the top right of this dashboard.")}</div></div><input type="checkbox" id="showKofi" ${SET.showKofi !== false ? "checked" : ""}></div>
       ${window.KB_WEB ? "" : `<div class="field switch"><div><b>${t("Hide chess.com's own engine row")}</b><div class="hint">${t("The “Analysis” switch with the engine name above the move list. Hidden while Rechess is open, because the game is already analysed.")}</div></div><input type="checkbox" id="hideEngineRow" ${SET.hideEngineRow !== false ? "checked" : ""}></div>

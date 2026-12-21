@@ -345,5 +345,13 @@
 
   // where the website and the web app live; links from the extension (shared analyses, documentation) point here
   const SITE = "https://rechess.pages.dev/";
-  window.FGRCore = { SITE, ideas, classify, packReview, packShare, unpackShare, toPgn, counts, moments, phases, wp, effCp, wpStm, wpWhite, openEngine, analyseGame, fenKey, needDepth, cacheGet, cachePut, cacheTrim };
+  // symbols of the move classes as small white drawings (emoji look different on every system)
+  const ICON = {
+    best: `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M12 2.8l2.8 5.9 6.4.9-4.7 4.5 1.2 6.4L12 17.400 6.300 20.500l1.200-6.400L2.800 9.600l6.400-.9z"/></svg>`,
+    excellent: `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M2.500 10.200h4V21h-4zM8 10.200l3.700-6.600c1.600-.2 2.700 1.100 2.400 2.600l-.7 3.200h5.800a2 2 0 011.900 2.600l-2 6.800A2 2 0 0117.200 20.200H8z"/></svg>`,
+    good: `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="#fff" stroke-width="3.400" stroke-linecap="round" stroke-linejoin="round" d="M5 12.500l4.700 4.700L19 7.300"/></svg>`,
+    book: `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M2.800 5.200C6 4 9.300 4.400 12 6.400c2.700-2 6-2.400 9.200-1.200V19c-3.200-1.200-6.500-.8-9.200 1.200C9.300 18.200 6 17.800 2.800 19z"/><path stroke="#a88865" stroke-width="1.600" d="M12 7v12.500"/></svg>`,
+    miss: `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="#fff" stroke-width="3.400" stroke-linecap="round" d="M6.500 6.500l11 11M17.500 6.500l-11 11"/></svg>`,
+  };
+  window.FGRCore = { ICON, SITE, ideas, classify, packReview, packShare, unpackShare, toPgn, counts, moments, phases, wp, effCp, wpStm, wpWhite, openEngine, analyseGame, fenKey, needDepth, cacheGet, cachePut, cacheTrim };
 })();

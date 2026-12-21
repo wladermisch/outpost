@@ -7,14 +7,14 @@
   const CLS = {
     brilliant: cls("Brilliant", "!!", "#26c2a3"),
     great: cls("Great", "!", "#749bbf"),
-    best: cls("Best", "★", "#81b64c"),
-    excellent: cls("Excellent", "👍", "#81b64c"),
-    good: cls("Good", "✓", "#95b776"),
+    best: cls("Best", window.FGRCore.ICON.best, "#81b64c"),
+    excellent: cls("Excellent", window.FGRCore.ICON.excellent, "#81b64c"),
+    good: cls("Good", window.FGRCore.ICON.good, "#95b776"),
     tricky: cls("Tricky", "!?", "#a46bd8"),
-    book: cls("Theory", "📖", "#a88865"),
+    book: cls("Theory", window.FGRCore.ICON.book, "#a88865"),
     inaccuracy: cls("Inaccuracy", "?!", "#f7c631"),
     mistake: cls("Mistake", "?", "#ffa459"),
-    miss: cls("Miss", "✕", "#ff7769"),
+    miss: cls("Miss", window.FGRCore.ICON.miss, "#ff7769"),
     blunder: cls("Blunder", "??", "#fa412d"),
   };
   const ORDER = ["brilliant", "great", "best", "excellent", "good", "tricky", "book", "inaccuracy", "mistake", "miss", "blunder"];
@@ -369,7 +369,7 @@
   .bubble::before { content:""; position:absolute; left:-7px; top:14px; border:7px solid transparent; border-right-color:#fff; border-left:0; }
   .bubble .row { display:flex; align-items:center; gap:8px; } .bubble .row b { flex:1; } .bubble .sub { color:#6b6a68; font-size:12px; margin-top:3px; }
   .pill { background:#262421; color:#fff; padding:2px 8px; border-radius:6px; font-weight:700; font-size:13px; } .pill.pos { background:#fff; color:#262421; border:1px solid #bbb; }
-  .dot { display:inline-grid; place-items:center; width:20px; height:20px; border-radius:50%; font-size:10px; line-height:1; font-weight:800; color:#fff; flex:none; }
+  .dot { display:inline-grid; place-items:center; width:20px; height:20px; border-radius:50%; font-size:10px; line-height:1; font-weight:800; color:#fff; flex:none; } .dot svg { width:64%; height:64%; display:block; }
   .prog { height:6px; background:#3c3a37; border-radius:4px; overflow:hidden; } .prog div { height:100%; background:#6c7bff; transition:width .2s; }
   .maia { background:#2f2d2a; border:1px solid #3f3c38; border-radius:8px; padding:6px 10px; font-size:13px; min-height:58px; transition:opacity .15s; } .maia.busy { opacity:.55; } .maia .mm.dim { color:#9a9895; } .maia .mh { color:#9a9895; font-size:11px; margin-bottom:3px; }
   .maia .mrow { display:flex; gap:6px; flex-wrap:wrap; } .maia .mm { background:#3c3a37; border-radius:6px; padding:1px 7px; } .maia .mm.me { background:#5865d8; } .maia .msub { color:#9a9895; font-size:12px; margin-top:3px; }
@@ -537,7 +537,7 @@
       if (!b) { b = document.createElement("span"); b.className = "fgr-mini"; n.prepend(b); } else if (b.dataset.c === c) return; // runs on every tick: touch the page only if something changed
       b.dataset.c = c;
       b.style.background = CLS[c].col;
-      b.textContent = CLS[c].sym;
+      b.innerHTML = CLS[c].sym; // a fixed symbol: text or one of our own drawings
     });
   }
 
@@ -698,7 +698,7 @@
       const sz = br.width / 8;
       const d = sz * 0.34;
       badge.style.cssText = `display:flex;left:${(cx + 0.5) * sz - d * 0.72}px;top:${(cy - 0.5) * sz - d * 0.28}px;width:${d}px;height:${d}px;background:${CLS[c].col};font-size:${d * 0.5}px`;
-      badge.textContent = CLS[c].sym;
+      badge.innerHTML = CLS[c].sym;
     } else badge.style.display = "none";
 
     // Pfeil für den besseren Zug

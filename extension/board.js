@@ -105,7 +105,7 @@
   function create(host, o = {}) {
     const off = new AbortController(), sig = { signal: off.signal }; // destroy() removes every listener, the host element is reused
     const B = {
-      flipped: false, pieces: new Map(), sel: null, targets: [], last: [], badge: null, hint: null, arrows: [], marks: {}, drag: null, ar: null, hintSq: null,
+      flipped: false, pieces: new Map(), sel: null, targets: [], last: [], badge: null, hint: null, arrows: [], marks: {}, drag: null, ar: null, hintSq: null, mate: null,
     };
     host.classList.add("kbb");
     host.innerHTML = '<div class="kbb-sq"></div><div class="kbb-hl"></div><div class="kbb-pc"></div><svg class="kbb-ov" viewBox="0 0 80 80" aria-hidden="true"></svg>';
@@ -139,6 +139,11 @@
       if (B.sel) h += box(B.sel, "sel");
       B.targets.forEach((q) => (h += box(q, B.pieces.has(q) ? "cap" : "dot")));
       if (B.badge) { const [x, y] = pos(B.badge.sq); h += `<div class="kbb-badge" style="left:${x + 8}%;top:${y - 2}%;background:${B.badge.col}">${B.badge.sym}</div>`; }
+      if (B.mate) { // checkmate: a red glow and "#" on the mated king, a crown on the winner
+        const [lx, ly] = pos(B.mate.loser), [wx, wy] = pos(B.mate.winner);
+        h += `<div class="kbb-matesq" style="left:${lx}%;top:${ly}%"></div><div class="kbb-mate" style="left:${lx + 8}%;top:${ly - 2}%">#</div>`;
+        h += `<div class="kbb-win" style="left:${wx + 8}%;top:${wy - 2}%"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 10H5z"/></svg></div>`;
+      }
       L.hl.innerHTML = h;
     }
     // Arrows like on a real board: knight jumps are drawn as an "L" (first the long leg, then the short one)
@@ -161,7 +166,7 @@
       const [x, y] = pos(sq);
       el.classList.toggle("anim", !!anim);
       // moved with transform, not left/top: iOS Safari left streaks of the piece behind when left/top were animated
-      el.style.transform = `translate(${x * 8}%, ${y * 8}%)`;
+      el.style.transform = `translate(${x * 8}%, ${y * 8}%) rotate(var(--kbb-rot, 0deg))`; // --kbb-rot: the mated king tips over
       el.dataset.sq = sq;
     }
     const face = (el, p) => { el.dataset.p = p; el.style.backgroundImage = `url(${PIECE(p[0], p[1])})`; };
@@ -180,7 +185,7 @@
           makePiece(FILES[f] + (8 - i), ch === ch.toUpperCase() ? "w" : "b", ch.toLowerCase()); f++;
         }
       });
-      B.sel = null; B.targets = []; B.last = []; B.badge = null; B.hint = null; B.hintSq = null;
+      B.sel = null; B.targets = []; B.last = []; B.badge = null; B.hint = null; B.hintSq = null; unmate();
       drawHl(); drawOv();
     };
     B.setFlipped = (f, anim) => { // anim: the pieces glide to their new squares
@@ -202,13 +207,13 @@
         B.pieces.delete(mv.from); B.pieces.set(mv.to, el); place(el, mv.to, animate);
         if (mv.promotion) setTimeout(() => { if (B.pieces.get(mv.to) === el) face(el, mv.color + mv.promotion); }, animate ? 160 : 0);
       }
-      B.last = [mv.from, mv.to]; B.sel = null; B.targets = []; B.badge = null; B.hint = null; B.hintSq = null;
+      B.last = [mv.from, mv.to]; B.sel = null; B.targets = []; B.badge = null; B.hint = null; B.hintSq = null; unmate();
       drawHl(); drawOv();
     };
     // Takes a move back with an animation. The promise resolves when the piece has arrived.
     B.undoMove = (mv) => {
       const el = B.pieces.get(mv.to), foe = mv.color === "w" ? "b" : "w";
-      B.sel = null; B.targets = []; B.last = []; B.badge = null; B.hint = null; B.hintSq = null;
+      B.sel = null; B.targets = []; B.last = []; B.badge = null; B.hint = null; B.hintSq = null; unmate();
       if (el) {
         B.pieces.delete(mv.to); B.pieces.set(mv.from, el); place(el, mv.from, true);
         if (mv.promotion) face(el, mv.color + "p");
@@ -220,6 +225,21 @@
       }
       drawHl(); drawOv();
       return new Promise((res) => setTimeout(res, 230));
+    };
+    // checkmate on the board: the mated king topples over, with "#" on it and a crown on the winning king
+    function unmate() { if (!B.mate) return; B.mate = null; B.pieces.forEach((el) => el.classList.remove("mated")); }
+    B.showMate = (fen) => {
+      unmate();
+      try {
+        const C = window.__Chess, g = C && new C(fen);
+        if (g && g.isCheckmate()) {
+          const loser = g.turn(), find = (c) => { for (const row of g.board()) for (const q of row) if (q && q.type === "k" && q.color === c) return q.square; return null; };
+          const l = find(loser), w = find(loser === "w" ? "b" : "w");
+          if (l && w) { B.mate = { loser: l, winner: w }; const el = B.pieces.get(l); if (el) el.classList.add("mated"); }
+        }
+      } catch { /* no chess.js here: no mate marks */ }
+      drawHl();
+      return !!B.mate;
     };
     B.setLast = (a, b) => { B.last = a ? [a, b] : []; drawHl(); };
     B.restyle = () => B.pieces.forEach((el) => face(el, el.dataset.p));

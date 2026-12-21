@@ -1039,6 +1039,7 @@
     const s = view(), mv = s.mv;
     BOARD.setLast(mv && mv.from, mv && mv.to);
     if (mv && s.cls && CLS[s.cls]) BOARD.setBadge(mv.to, CLS[s.cls].sym, CLS[s.cls].col); else BOARD.setBadge(null);
+    if (BOARD.showMate) BOARD.showMate(s.pos && s.pos.terminal && s.pos.mate ? s.fen : ""); // checkmate: the mated king tips over
     // like on chess.com: the arrow shows the better move *before* it is your turn, "next" then plays what happened in the game.
     // In your own line it simply shows the best move.
     const best = V.best && s.pos && s.pos.lines && s.pos.lines[0];

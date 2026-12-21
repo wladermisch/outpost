@@ -30,6 +30,8 @@ body.fgr-open .fgr-floating { display: none; } /* the review is already open */
   position: absolute; display: none; align-items: center; justify-content: center; border-radius: 50%;
   color: #fff; font-weight: 800; font-family: system-ui, sans-serif; box-shadow: 0 1px 3px rgba(0,0,0,.5); border: 1px solid rgba(255,255,255,.55);
 }
+#fgr-overlay .fgr-badge svg { width: 64%; height: 64%; display: block; }
+.fgr-mini svg { width: 10px; height: 10px; display: inline-block; vertical-align: -1px; }
 .fgr-mini {
   display: inline-block; width: 14px; height: 14px; line-height: 14px; border-radius: 50%; margin-right: 3px;
   text-align: center; font-size: 8px; font-weight: 800; color: #fff; vertical-align: middle;

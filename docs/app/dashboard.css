@@ -278,3 +278,7 @@ html:not(.kb-ready) body > * { opacity: 0; animation: kbShow 0s linear 2.5s forw
 html.kb-ready body > header, html.kb-ready body > main, html.kb-ready body > footer { animation: kbFadeIn .18s ease-out; }
 @keyframes kbShow { to { opacity: 1; } }
 @keyframes kbFadeIn { from { opacity: 0; } }
+
+/* drawn class symbols (star, thumb, tick, book, cross) inside the round badges */
+.badge svg { width: 64%; height: 64%; display: block; }
+.badge.sm { width: 20px; height: 20px; margin: 0 auto; }
