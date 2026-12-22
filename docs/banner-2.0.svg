@@ -14,7 +14,7 @@
   </g>
   <rect x="1" y="1" width="1198" height="298" rx="27" fill="none" stroke="#262c50" stroke-width="2"/>
   <g font-family="Segoe UI, Helvetica Neue, Helvetica, Arial, sans-serif">
-    <g transform="translate(60 44)"><g transform="scale(0.5)"><rect width="64" height="64" rx="16" fill="#6c7bff"/><path d="M22 49V25h17" fill="none" stroke="#fff" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M37 15.5 49 25 37 34.5z" fill="#fff"/><circle cx="22" cy="49" r="4.2" fill="#fff"/></g><text x="44" y="23" font-size="21" font-weight="700" fill="#efeadf">Rechess</text></g>
+    <g transform="translate(60 44)"><g transform="scale(0.5)"><rect width="64" height="64" rx="16" fill="#1e2450"/><path d="M42.32 18.26A18 18 0 1 0 49.93 31.43" fill="none" stroke="#7a88ff" stroke-width="5.5" stroke-linecap="round"/><path d="M49.19 22.96 56.71 30.84 43.16 32.02z" fill="#7a88ff" stroke="#7a88ff" stroke-width="1.5" stroke-linejoin="round"/><circle cx="32" cy="24.5" r="5.5" fill="#efeadf"/><path d="M27.6 31h8.8l2.8 10.5H24.8z" fill="#efeadf"/><rect x="22" y="40.5" width="20" height="5.5" rx="2" fill="#efeadf"/></g><text x="44" y="23" font-size="21" font-weight="700" fill="#efeadf">Rechess</text></g>
     <text x="40" y="250" font-size="200" font-weight="800" letter-spacing="-10" fill="url(#board)" filter="url(#lift)">2.0</text>
     <text x="410" y="112" font-size="40" font-weight="650" letter-spacing="-.5" fill="#efeadf">Rechess 2.0: the same everywhere.</text>
     <text x="410" y="150" font-size="18" fill="#9ba1bd">Sync your settings between devices, encrypted on yours.</text>

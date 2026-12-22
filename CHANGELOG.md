@@ -1,6 +1,8 @@
 ﻿# Changelog
 
 ## Unreleased
+- New logo: a pawn inside a rewind arrow, for going through your game again. Extension icons, website, phone app and the buttons on chess.com and Lichess use it; one indigo accent everywhere.
+- "Brilliant" also in clearly won positions (up to about +9.5), as on chess.com: a piece sacrifice at +7 or +8 was rated only "best" before.
 
 ## 2.0.1
 - The 2.0 numbers on the website and in the phone app keep their chessboard pattern with browser extensions that recolour pages (Dark Reader).

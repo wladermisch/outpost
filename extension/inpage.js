@@ -353,7 +353,7 @@
   }
 
   // ---------- UI: Karte in der nativen Seitenleiste (Zugliste & Navigation bleiben original) ----------
-  const LOGO_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="22" height="22" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#6c7bff"/><path d="M22 49V25h17" fill="none" stroke="#fff" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M37 15.5 49 25 37 34.5z" fill="#fff"/><circle cx="22" cy="49" r="4.2" fill="#fff"/></svg>`;
+  const LOGO_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="22" height="22" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#1e2450"/><path d="M42.32 18.26A18 18 0 1 0 49.93 31.43" fill="none" stroke="#7a88ff" stroke-width="5.5" stroke-linecap="round"/><path d="M49.19 22.96 56.71 30.84 43.16 32.02z" fill="#7a88ff" stroke="#7a88ff" stroke-width="1.5" stroke-linejoin="round"/><circle cx="32" cy="24.5" r="5.5" fill="#efeadf"/><path d="M27.6 31h8.8l2.8 10.5H24.8z" fill="#efeadf"/><rect x="22" y="40.5" width="20" height="5.5" rx="2" fill="#efeadf"/></svg>`;
   const PANEL_CSS = `
   :host { all: initial; display:block; flex:none; color:rgba(255,255,255,.9); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; }
   * { box-sizing: border-box; }
@@ -370,7 +370,7 @@
   .bubble .row { display:flex; align-items:center; gap:8px; } .bubble .row b { flex:1; } .bubble .sub { color:#6b6a68; font-size:12px; margin-top:3px; }
   .pill { background:#262421; color:#fff; padding:2px 8px; border-radius:6px; font-weight:700; font-size:13px; } .pill.pos { background:#fff; color:#262421; border:1px solid #bbb; }
   .dot { display:inline-grid; place-items:center; width:20px; height:20px; border-radius:50%; font-size:10px; line-height:1; font-weight:800; color:#fff; flex:none; } .dot svg { width:64%; height:64%; display:block; }
-  .prog { height:6px; background:#3c3a37; border-radius:4px; overflow:hidden; } .prog div { height:100%; background:#6c7bff; transition:width .2s; }
+  .prog { height:6px; background:#3c3a37; border-radius:4px; overflow:hidden; } .prog div { height:100%; background:#7a88ff; transition:width .2s; }
   .maia { background:#2f2d2a; border:1px solid #3f3c38; border-radius:8px; padding:6px 10px; font-size:13px; min-height:58px; transition:opacity .15s; } .maia.busy { opacity:.55; } .maia .mm.dim { color:#9a9895; } .maia .mh { color:#9a9895; font-size:11px; margin-bottom:3px; }
   .maia .mrow { display:flex; gap:6px; flex-wrap:wrap; } .maia .mm { background:#3c3a37; border-radius:6px; padding:1px 7px; } .maia .mm.me { background:#5865d8; } .maia .msub { color:#9a9895; font-size:12px; margin-top:3px; }
   .sub2 { color:#9a9895; font-size:12px; margin-top:3px; } .err { color:#fa412d; }
@@ -466,7 +466,7 @@
     const dots = S.cls.map((c, i) => (["brilliant", "great", "tricky", "mistake", "miss", "blunder"].includes(c) && hasEval(i + 1) ? `<circle cx="${X(i + 1)}" cy="${44 - wpWhite(i + 1) * 44}" r="2.4" fill="${CLS[c].col}"/>` : "")).join("");
     return `<svg class="graph" id="graph" viewBox="0 0 400 44" preserveAspectRatio="none"><rect width="400" height="44" fill="#403d39"/>` +
       (pts.length ? `<polygon points="0,44 ${pts.map((p) => p.join(",")).join(" ")} ${pts[pts.length - 1][0]},44" fill="#fff"/>` : "") +
-      `<line x1="0" x2="400" y1="22" y2="22" stroke="#888" stroke-width=".5"/>${dots}<line x1="${X(cur)}" x2="${X(cur)}" y1="0" y2="44" stroke="#6c7bff" stroke-width="1.5"/></svg>`;
+      `<line x1="0" x2="400" y1="22" y2="22" stroke="#888" stroke-width=".5"/>${dots}<line x1="${X(cur)}" x2="${X(cur)}" y1="0" y2="44" stroke="#7a88ff" stroke-width="1.5"/></svg>`;
   }
 
   function bubbleHtml() {
@@ -775,7 +775,7 @@
       if (ui) {
         ui.host.scrollIntoView({ block: "nearest", behavior: "smooth" });
         const w = ui.$(".wrap");
-        w.animate([{ boxShadow: "inset 0 0 0 0 #6c7bff" }, { boxShadow: "inset 0 0 0 3px #6c7bff" }, { boxShadow: "inset 0 0 0 0 #6c7bff" }], { duration: 900, iterations: 2 });
+        w.animate([{ boxShadow: "inset 0 0 0 0 #7a88ff" }, { boxShadow: "inset 0 0 0 3px #7a88ff" }, { boxShadow: "inset 0 0 0 0 #7a88ff" }], { duration: 900, iterations: 2 });
       }
       return;
     }

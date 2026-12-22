@@ -14,8 +14,9 @@
   }
   const wpWhite = (fens, pos, i) => (stm(fens[i]) === "w" ? wpStm(pos, i) : 1 - wpStm(pos, i));
 
+  // Not when the game is long decided (about +9.5 and more): chess.com also gives "brilliant" at +7 or +8.
   function sacrifice(m, wpB) {
-    if (m.piece === "p" || m.piece === "k" || wpB > 0.85) return false;
+    if (m.piece === "p" || m.piece === "k" || wpB > 0.97) return false;
     const gain = m.captured ? VAL[m.captured] : 0;
     if (VAL[m.piece] - gain < 2) return false;
     const g = new Chess(m.after);
