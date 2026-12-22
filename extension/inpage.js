@@ -26,7 +26,7 @@
 
   // ---------- Hilfen ----------
   const alive = () => { try { return !!(chrome.runtime && chrome.runtime.id); } catch { return false; } }; // false after the extension was reloaded
-  const bg = (msg) => new Promise((res) => { try { chrome.runtime.sendMessage(msg, res); } catch { res(undefined); } });
+  const bg = (msg) => new Promise((res) => { try { chrome.runtime.sendMessage(msg, (r) => { void chrome.runtime.lastError; res(r); }); } catch { res(undefined); } }); // lastError read: a page put into the back/forward cache closes the channel, which is fine
   async function jget(url) {
     const r = await bg({ type: "fetch-json", url });
     if (!r || !r.ok) throw new Error((r && r.error) || t("Network error"));
@@ -779,6 +779,7 @@
       }
       return;
     }
+    if (!alive()) return; // orphaned copy after an extension reload: content.js reloads the page instead
     if (S.active) stop();
     const run = ++S.run;
     await loadSettings();

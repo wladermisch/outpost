@@ -47,6 +47,9 @@ KB_I18N.ready.then(() => {
     const modal = el && el.closest && el.closest(".board-modal-container-container, .board-modal-component");
     const close = modal && modal.querySelector('button[aria-label="Close"], button[aria-label="Schließen"]');
     if (close) close.click();
+    // the extension was updated or reloaded since this page opened: this copy can no longer reach it. Reload the page,
+    // the new copy starts the review on its own (the same hand-over as when the review opens from another page)
+    if (!alive()) { sessionStorage.setItem("fgr-auto", JSON.stringify({ id: g.id, kind: g.kind, t: Date.now(), move: curMove() })); location.reload(); return; }
     window.__FGR.start(g.id, g.kind, curMove());
   }
   // Zug aus der URL (?move=N), damit „Analysieren“ direkt dort öffnet

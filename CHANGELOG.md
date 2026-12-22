@@ -1,6 +1,7 @@
 ﻿# Changelog
 
 ## Unreleased
+- After the extension was updated or reloaded, "Review" on an open chess.com tab reloads the page and starts the review, instead of failing with "Extension context invalidated".
 - New logo: a pawn inside a rewind arrow, for going through your game again. Extension icons, website, phone app and the buttons on chess.com and Lichess use it; one indigo accent everywhere.
 - "Brilliant" also in clearly won positions (up to about +9.5), as on chess.com: a piece sacrifice at +7 or +8 was rated only "best" before.
 
