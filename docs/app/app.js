@@ -198,7 +198,7 @@
       acc: g.accuracies ? (isW ? g.accuracies.white : g.accuracies.black) : null,
     };
   }
-  // ---------- The overview widgets (widgets.js): your games of the last 90 days, as short records ----------
+  // ---------- The overview widgets (widgets.js): your games of the period they need (90 days or more), as short records ----------
   // kept with the account names, so a switched account never shows the old games
   const histKey = () => lc(USER) + "|" + lc(LIU);
   let histLoading = false;
@@ -222,7 +222,8 @@
     if (histLoading) return;
     histLoading = true;
     try {
-      const since = Date.now() / 1000 - 90 * 86400, d = new Date(since * 1000), first = d.getUTCFullYear() * 100 + d.getUTCMonth() + 1, out = [];
+      const days = window.KBWidgets ? KBWidgets.need() : 90;
+      const since = Date.now() / 1000 - days * 86400, d = new Date(since * 1000), first = d.getUTCFullYear() * 100 + d.getUTCMonth() + 1, out = [];
       if (USER) for (const url of ARCH.filter((u) => { const m = /(\d{4})\/(\d{2})$/.exec(u); return m && +m[1] * 100 + +m[2] >= first; })) {
         const data = await getJson(url);
         ((data && data.games) || []).forEach((g) => {
@@ -235,7 +236,7 @@
         });
       }
       if (LIU) {
-        const txt = await liGet(`https://lichess.org/api/games/user/${encodeURIComponent(LIU)}?since=${Math.round(since * 1000)}&max=300&moves=true&accuracy=true&clocks=false&evals=false&opening=true`, "application/x-ndjson");
+        const txt = await liGet(`https://lichess.org/api/games/user/${encodeURIComponent(LIU)}?since=${Math.round(since * 1000)}&max=${days > 90 ? 600 : 300}&moves=true&accuracy=true&clocks=false&evals=false&opening=true`, "application/x-ndjson");
         String(txt || "").split("\n").filter((l) => l.trim()).forEach((l) => {
           let g; try { g = JSON.parse(l); } catch { return; }
           if (!g || g.variant !== "standard" || ["aborted", "noStart", "created", "started"].includes(g.status)) return;
@@ -246,7 +247,7 @@
             opp: opp.user ? opp.user.name : "AI", acc: me.analysis ? me.analysis.accuracy : null, op: g.opening && g.opening.name ? g.opening.name.split(":")[0] : "", mv: Math.ceil(String(g.moves || "").split(" ").filter(Boolean).length / 2) });
         });
       }
-      LS.set("kb-hist", { k: histKey(), games: out.sort((a, b) => b.t - a.t) });
+      LS.set("kb-hist", { k: histKey(), days, games: out.sort((a, b) => b.t - a.t) });
     } catch {} // the widgets keep the last loaded games
     histLoading = false;
   }
@@ -256,7 +257,24 @@
     const names = { rapid: t("Rapid"), blitz: t("Blitz"), bullet: t("Bullet"), daily: t("Daily"), classical: t("Classical") }, bothAcc = !!(USER && LIU), ratings = [];
     if (USER) Object.entries((PROFILE && PROFILE.ratings) || {}).forEach(([k, r]) => ratings.push({ key: "cc:" + k, name: (names[k] || k) + (bothAcc ? " · chess.com" : ""), r }));
     if (LIU) Object.entries((LIP && LIP.ratings) || {}).forEach(([k, r]) => ratings.push({ key: "li:" + k, name: (names[k] || k) + (bothAcc ? " · Lichess" : ""), r }));
-    KBWidgets.render(box, { games: histNow(), ratings, loading: histLoading || refreshing });
+    // a widget or the period now wants older games than loaded: fetch them, then draw again
+    const onNeed = (days) => {
+      const h = LS.get("kb-hist", null), key = histKey() + "|" + days;
+      if (h && h.k === histKey() && (h.days || 90) >= days) return;
+      if (histLoading || renderWidgets.tried === key) return; // tried already: no loop when loading fails
+      renderWidgets.tried = key;
+      loadHist().then(() => current === "home" && renderWidgets());
+    };
+    // what is new in 2.0, once, above the overview
+    let nb = $("#mnews");
+    if (!nb) { nb = document.createElement("div"); nb.id = "mnews"; box.before(nb); }
+    nb.innerHTML = LS.get("kb-news", "") === "2.0" ? "" : `<section class="card m-news"><div class="m-news-num" aria-hidden="true">2.0</div>
+      <div><small class="muted">${t("New in Rechess")}</small><h2>${t("The overview, like on the computer")}</h2>
+      <ul>${[t("All widgets of the computer dashboard, with their settings."), t("Customise right on the widgets: drag them by their bar, hide them, set them up."), t("Each widget can have its own period, up to a year."), t("On the computer: sync your settings between devices.")].map((x) => `<li>${x}</li>`).join("")}</ul>
+      <button class="btn small primary" data-mnews>${t("Got it")}</button></div></section>`;
+    const nx = nb.querySelector("[data-mnews]"); if (nx) nx.onclick = () => { LS.set("kb-news", "2.0"); nb.innerHTML = ""; };
+    KBWidgets.render(box, { games: histNow(), ratings, loading: histLoading || refreshing, onNeed, toast });
+    onNeed(KBWidgets.need());
   }
   async function loadGames(reset) {
     if (reset) {

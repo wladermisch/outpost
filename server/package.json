@@ -1,0 +1,12 @@
+{
+  "name": "rechess-sync-server",
+  "version": "1.0.0",
+  "description": "Sync server for Rechess: stores encrypted settings (and, if the host wants, analyses).",
+  "license": "SEE LICENSE IN ../LICENSE",
+  "type": "module",
+  "private": true,
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "start": "node --no-warnings=ExperimentalWarning node.js"
+  }
+}

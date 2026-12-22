@@ -273,6 +273,8 @@ details p { margin: 0 0 18px; }
 .rel-num i { position: absolute; right: -.25em; top: -.3em; display: grid; place-items: center; width: 1.95em; height: 1.95em; border-radius: 50%; background: #26c2a3; color: #fff;
   font: 800 .26em/1 var(--body); font-style: normal; letter-spacing: 0; /* sizes in the badge's own em: .26 of the number */ animation: relPop .6s cubic-bezier(.3, 1.6, .5, 1) .35s backwards; }
 @keyframes relPop { from { transform: scale(0) rotate(-30deg); } }
+/* 2.0: the numbers are cut out of a chessboard */
+.rel-board { font-weight: 800; padding-right: .08em; background: repeating-conic-gradient(var(--sq-l) 0 25%, var(--sq-d) 0 50%) 0 0 / .26em .26em; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 10px 22px rgba(0,0,0,.45)); }
 .rel-copy { display: grid; gap: 6px; min-width: 0; }
 .rel-copy b { font: 650 clamp(24px, 2.6vw, 36px)/1.15 var(--display); letter-spacing: -.02em; }
 .rel-copy > span { color: var(--mute); font-size: 16px; max-width: 60ch; }

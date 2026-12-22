@@ -47,7 +47,8 @@
           if (!okId(id) || !rec || typeof rec !== "object" || games[id] || deleted.includes(id)) continue;
           games[id] = cleanGame(id, rec);
           const rv = m.reviews && m.reviews[id];
-          if (okReview(rv)) add["rv:" + id] = rv;
+          // the headers are shown in the review: only plain text
+          if (okReview(rv)) add["rv:" + id] = { ...rv, headers: Object.fromEntries(Object.entries(rv.headers && typeof rv.headers === "object" ? rv.headers : {}).slice(0, 40).filter(([k]) => /^\w{1,30}$/.test(k)).map(([k, v]) => [k, str(String(v), 200)])) };
         }
         await chrome.storage.local.set({ games, ...add });
         return reply(m.id, { added: Object.keys(add).length });

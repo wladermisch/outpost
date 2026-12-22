@@ -21,3 +21,8 @@
   Cache-Control: public, max-age=604800
 /app/sounds/*
   Cache-Control: public, max-age=604800
+
+# the list of sync servers is read by the extension and the web app from other origins
+/sync-servers.json
+  Access-Control-Allow-Origin: *
+  Cache-Control: max-age=600

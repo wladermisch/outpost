@@ -48,7 +48,7 @@
     overview: ["Overview", "Your account at a glance"],
     performance: ["Performance", "Your blunders, brilliant moves and game phases"],
     games: ["Games", "All games of your account"],
-    settings: ["Settings", "Board, sounds, engine and account"],
+    settings: ["Settings", "Board, sound, engine, accounts and sync"],
     training: ["Training", "A little every day"],
     player: ["Player", "Statistics and games of another player"],
   };
@@ -403,11 +403,38 @@
       return `<section class="w editing${isWide(w) ? " full" : ""}${w.on ? "" : " off"}" data-wid="${w.id}" data-wdrag="${w.id}">
         <div class="w-edit">${editBar(w, i, order.length)}</div><div class="w-body">${inner}</div></section>`;
     }).join("");
-    return `${filterBar()}${customizer(order)}<div class="wgrid${customizing ? " editing" : ""}">${body || `<div class="card empty full"><p>${t("All sections are hidden. Use “Customise” to turn them back on.")}</p></div>`}</div>`;
+    return `${newsCard()}${filterBar()}${customizer(order)}<div class="wgrid${customizing ? " editing" : ""}">${body || `<div class="card empty full"><p>${t("All sections are hidden. Use “Customise” to turn them back on.")}</p></div>`}</div>`;
   }
   function buildWidgets() {
     const W = { latest: { html: latestCard() }, favs: { html: favCard() }, profile: { html: profileCard() }, rating: { html: ratingCards() }, goal: { html: goalCard() }, daily: { html: dailyCard() }, ...statsBlock(), ...extraBlock(), ...analysisBlock() };
     return ownPeriod(W, Object.keys(WOPTS));
+  }
+  // What is new in 2.0: once, for those who used Rechess before (new users get the tour). "Close" is kept in the
+  // settings, so it goes along with the sync and shows on one device only.
+  const NEWS = "2.0";
+  function newsCard() {
+    if (REAL || customizing || SET.news === NEWS || !SET.tourDone) return "";
+    const items = [
+      ["sync", t("Sync between devices"), t("Your settings on every computer and browser, encrypted on your device.")],
+      ["custom", t("An overview you shape"), t("Drag widgets where you want them, give each its own period and settings.")],
+      ["favs", t("Favourite games"), t("Star a game to find it again in a click.")],
+      ["file", t("Settings as a file"), t("Export everything and import it anywhere.")],
+    ];
+    return `<section class="card news" aria-labelledby="newsH"><div class="news-num" aria-hidden="true">2.0</div>
+      <div class="news-copy"><small class="muted">${t("New in Rechess")}</small><h2 id="newsH">${t("Your Rechess, the same everywhere.")}</h2>
+      <ul class="news-list">${items.map(([k, h, p]) => `<li><button data-news="${k}"><b>${h}</b><span>${p}</span></button></li>`).join("")}</ul></div>
+      <button class="news-x" data-news="close" aria-label="${t("Close")}" title="${t("Close")}">✕</button></section>`;
+  }
+  function bindNews() {
+    document.querySelectorAll("[data-news]").forEach((b) => (b.onclick = () => {
+      const k = b.dataset.news;
+      SET.news = NEWS; saveSet();
+      if (k === "sync") location.hash = "#settings/sync";
+      else if (k === "favs") location.hash = "#games/favs";
+      else if (k === "file") location.hash = "#settings/sync";
+      else if (k === "custom") { customizing = true; route(); scrollTo(0, 0); }
+      else { const c = b.closest(".news"); if (c) { if (REDUCED) c.remove(); else c.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateY(-6px)" }], { duration: 180 }).finished.then(() => c.remove(), () => c.remove()); } }
+    }));
   }
   const dailyCard = () => `<div class="card"><h2>${t("Daily puzzle")}</h2>${TRAINING.dailyTile()}</div>`;
   // The newest game with a one-click analysis button
@@ -1349,7 +1376,7 @@
     if (d <= 18) return t("More accurate, noticeably slower. Good for important games.");
     return t("Very thorough, but much slower and more demanding. The gain in accuracy gets small beyond depth ~20.");
   }
-  const SET_TABS = { general: "General", board: "Board & sound", analysis: "Analysis", account: "Account & data", ...(window.KB_WEB ? {} : { extension: "Extension" }) };
+  const SET_TABS = { general: "General", board: "Board & sound", analysis: "Analysis", account: "Accounts", sync: "Sync & data", ...(window.KB_WEB ? {} : { extension: "Extension" }) };
   let setTab = "general";
   function viewSettings(sub) {
     if (SET_TABS[sub]) setTab = sub;
@@ -1363,7 +1390,7 @@
     <div class="card"><h2>${t("Documentation")}</h2>
       <p>${t("How Rechess works, what the settings do and how moves are rated: the documentation on our website explains it.")}</p>
       <a class="btn" href="${FGRCore.SITE}documentation/" target="_blank" rel="noopener">${t("Open the documentation")}</a></div>
-    <div class="card" style="grid-column:1/-1"><h2>${t("Appearance")}</h2>
+    <div class="card"><h2>${t("Appearance")}</h2>
       <div class="field switch"><div><b>${t("Show Support button in the header")}</b><div class="hint">${t("The Ko-fi button at the top right of this dashboard.")}</div></div><input type="checkbox" id="showKofi" ${SET.showKofi !== false ? "checked" : ""}></div>
 </div>
     <div class="card"><h2>${t("Introduction")}</h2>
@@ -1372,7 +1399,15 @@
     <div class="card support"><h2>${t("Support Rechess")}</h2>
       <p>${t("Rechess is free and its source code is public. Donations help cover the one-time Chrome Web Store fee ($5) so you can install it directly from the store.")}</p>
       <a class="btn kofi" href="https://ko-fi.com/wladermisch" target="_blank" rel="noopener"><span aria-hidden="true">☕</span> ${t("Support on Ko-fi")}</a></div>`,
-      board: () => `<div class="card" style="grid-column:1/-1"><div id="boardPrefs"></div></div>`,
+      board: () => `<div class="card wide"><div id="boardPrefs"></div></div>`,
+      sync: () => syncPage() + `
+    <div class="card"><h2>${t("Stored on this device")}</h2>
+      <p>${t("Stored: {hist} games in history · {games} deep analyses · {cache} cached positions. Everything stays local in your browser.", { hist: `<b>${Object.keys(HIST).length}</b>`, games: `<b>${Object.keys(GAMES).length}</b>`, cache: `<b id="cacheN">…</b>` })}</p>${window.KB_WEB ? `<p class="hint">${window.KB_EXT && KB_EXT() ? t("Connected to the Rechess extension (version {v}). Analyses and your username are shared both ways.", { v: esc(KB_EXT()) }) : t("On a computer with the Rechess extension installed, analyses and your username are shared with this app automatically.")}</p>` : ""}
+      <div class="row-btns"><button class="btn" id="clrCache">${t("Clear position cache")}</button><button class="btn danger" id="clrGames">${t("Delete deep analyses")}</button><button class="btn danger" id="clrHist">${t("Delete history")}</button><button class="btn" id="reset">${t("Reset settings")}</button></div></div>
+    <div class="card"><h2>${t("Settings as a file")}</h2>
+      <p>${t("All settings in one file, to keep or to load on another device. Without sync, without a server.")}</p>
+      <p class="hint">${t("Performance settings stay on each computer. Games and analyses are not part of the file.")}</p>
+      <div class="row-btns"><button class="btn primary" id="setExport">${t("Export settings")}</button><button class="btn" id="setImport">${t("Import settings")}</button><input type="file" id="setFile" accept=".json,application/json" hidden></div></div>`,
       extension: () => `<div class="card"><h2>${t("Version and updates")}</h2>
       <div id="extVer" class="ext-ver"><p class="muted">${t("Checking …")}</p></div>
       <div class="row-btns"><button class="btn primary" id="updCheck">${t("Check for updates")}</button><span id="updAct"></span></div>
@@ -1384,12 +1419,12 @@
       <div id="extFolder"><p class="muted">…</p></div>
       <div class="row-btns"><button class="btn" id="extForget">${t("Forget the folder")}</button><button class="btn" id="extReload">${t("Restart the extension")}</button></div>
       <div class="hint">${t("Restarting reloads Rechess from its folder, like the reload button under Extensions. Open chess.com tabs need a reload too.")}</div></div>
-    <div class="card" style="grid-column:1/-1"><h2>${t("On chess.com and Lichess")}</h2>
+    <div class="card"><h2>${t("On chess.com and Lichess")}</h2>
       <div class="field switch"><div><b>${t("Hide chess.com's own engine row")}</b><div class="hint">${t("The “Analysis” switch with the engine name above the move list. Hidden while Rechess is open, because the game is already analysed.")}</div></div><input type="checkbox" id="hideEngineRow" ${SET.hideEngineRow !== false ? "checked" : ""}></div>
       <div class="field switch"><div><b>${t("Show Rechess on chess.com and Lichess")}</b><div class="hint">${t("The Rechess entry in chess.com's left navigation and the Rechess button at the top of Lichess. Takes effect on open tabs immediately.")}</div></div><input type="checkbox" id="showNav" ${SET.showNav !== false ? "checked" : ""}></div></div>`,
-      analysis: () => `<div class="card" style="grid-column:1/-1"><h2>${t("Analyse games")}</h2>
+      analysis: () => `<div class="card wide"><h2>${t("Analyse games")}</h2>
       <p>${t("Move quality and mistake statistics need analysed games. Pick how many of your games Rechess should check in the background – or all of them. You can cancel at any time; finished games are kept.")}</p>${batchPanel()}</div>
-    <div class="card"><h2>${t("Engine")}</h2>
+    <div class="card wide"><h2>${t("Engine")}</h2>
       <div class="field"><label class="t" for="model">${t("Model")}</label>
         <select id="model"><option value="lite" ${SET.model !== "full" ? "selected" : ""}>Stockfish 19 Lite (~2 MB) – ${t("recommended")}</option><option value="full" ${SET.model === "full" ? "selected" : ""}>Stockfish 19 Full (~95 MB) – ${t("download")}</option></select>
         <div class="engbox" id="engBox"></div>
@@ -1401,7 +1436,7 @@
         <div class="range-row"><input type="range" id="depth" min="8" max="24" step="1" value="${SET.depth}"><div class="range-val" id="depthVal">${SET.depth}</div></div>
         <div class="hint" id="depthInfo">${depthInfo(SET.depth)}</div></div>
     </div>
-    <div class="card" style="grid-column:1/-1"><h2>${t("Performance")}</h2>
+    <div class="card wide"><h2>${t("Performance")}</h2>
       <div class="modes" id="modes">${Object.entries(PRESETS).map(([k, m]) => `<div class="mode ${SET.preset === k ? "sel" : ""}" data-k="${k}"><div>${m.icon} <b>${m.name}</b></div><div class="w">${m.workers}×</div><small>${m.desc}</small></div>`).join("")}</div>
       <div class="row-btns" style="margin:4px 0 10px"><button class="btn primary" id="autoTune">⚙ ${t("Set up for this computer")}</button></div>
       <div class="hint" id="autoInfo">${t("Picks preset, analysis depth and fast first pass from your processor cores and memory, for a good balance of speed and load. Your engine model is kept unless it is too heavy for this computer.")}</div>
@@ -1412,7 +1447,7 @@
         <div class="range-row"><input type="range" id="decisive" min="300" max="3000" step="50" value="${SET.decisive}"><div class="range-val" id="decVal" style="font-size:16px">±${(SET.decisive / 100).toFixed(1)}</div></div>
         <div class="hint">${t("Pawn units of advantage. Lower = faster, but less accurate in narrowly winning positions.")}</div></div>
     </div>`,
-      account: () => `<div class="card"><h2>${t("Account")}</h2>
+      account: () => `<div class="card wide acc-card"><h2>${t("Your chess accounts")}</h2>
       <div class="field"><label class="t">${t("Connected account")}</label>
         <div class="chip" style="font-size:14px"><span class="dot-live" style="background:${anyUser() ? "#81b64c" : "#fa412d"}"></span> ${anyUser() ? [user() && `chess.com: ${esc(user())}`, liUser() && `Lichess: ${esc(liUser())}`].filter(Boolean).join(" · ") : t("Not connected")}</div>
         <div class="hint">${detected ? t("Detected automatically from chess.com: {name}.", { name: `<b>${esc(detected)}</b>` }) : t("Sign in on chess.com and your name is detected automatically.")}</div></div>
@@ -1423,15 +1458,9 @@
       <div class="field"><label class="t" for="months">${t("Load history for")}</label>
         <select id="months">${[[3, t("3 months")], [6, t("6 months")], [12, t("12 months")], [24, t("24 months")], [0, t("All months")]].map(([v, l]) => `<option value="${v}" ${SET.historyMonths === v ? "selected" : ""}>${l}</option>`).join("")}</select>
         <div class="hint">${t("Only key figures per game are stored (result, rating, opponent, opening …), no move lists.")}${SYNC.last ? ` ${t("Last sync: {date}.", { date: new Date(SYNC.last).toLocaleString(KB_I18N.locale()) })}` : ""}</div></div>
-      <div class="row-btns"><button class="btn primary" id="syncNow">⟳ ${t("Sync now")}</button><button class="btn" id="syncFull">${t("Reload everything")}</button></div>
-    </div>
-    <div class="card" style="grid-column:1/-1"><h2>${t("Data")}</h2>
-      <p>${t("Stored: {hist} games in history · {games} deep analyses · {cache} cached positions. Everything stays local in your browser.", { hist: `<b>${Object.keys(HIST).length}</b>`, games: `<b>${Object.keys(GAMES).length}</b>`, cache: `<b id="cacheN">…</b>` })}</p>${window.KB_WEB ? `<p class="hint">${window.KB_EXT && KB_EXT() ? t("Connected to the Rechess extension (version {v}). Analyses and your username are shared both ways.", { v: esc(KB_EXT()) }) : t("On a computer with the Rechess extension installed, analyses and your username are shared with this app automatically.")}</p>` : ""}
-      <div class="row-btns"><button class="btn" id="clrCache">${t("Clear position cache")}</button><button class="btn danger" id="clrGames">${t("Delete deep analyses")}</button><button class="btn danger" id="clrHist">${t("Delete history")}</button><button class="btn" id="reset">${t("Reset settings")}</button></div></div>
-    <div class="card" style="grid-column:1/-1"><h2>${t("Settings on all devices")}</h2>
-      <p>${t("Save your settings to a file and load it on another computer or browser, so Rechess is set up the same everywhere: language, board and sound, analysis depth, the layout of your overview, your rating goal, your accounts and your favourite games.")}</p>
-      <p class="hint">${t("Performance settings (preset, engine model, fast first pass) depend on the computer and stay as they are. Games and analyses are not part of the file.")}</p>
-      <div class="row-btns"><button class="btn primary" id="setExport">${t("Export settings")}</button><button class="btn" id="setImport">${t("Import settings")}</button><input type="file" id="setFile" accept=".json,application/json" hidden></div></div>`,
+      <div class="row-btns"><button class="btn primary" id="syncNow">⟳ ${t("Load new games")}</button><button class="btn" id="syncFull">${t("Reload everything")}</button></div>
+    </div>`,
+
     };
     return `<div class="trn-tabs" role="tablist">${Object.keys(SET_TABS).map((k) => `<button role="tab" aria-selected="${k === setTab}" class="${k === setTab ? "on" : ""}" data-settab="${k}">${t(SET_TABS[k])}</button>`).join("")}</div>
     <div class="set-grid">${PAGES[setTab]()}</div>`;
@@ -1465,6 +1494,41 @@
   // ---------- Settings file: the same setup on every device ----------
   const DEVICE_KEYS = ["preset", "model", "quick", "quickDepth", "decisive"]; // depend on this computer
   const plain = (v) => JSON.parse(JSON.stringify(v));
+  // Settings from a file or from another device are checked value by value before they are used: the page builds
+  // HTML from some of them, so only well-formed values of the expected kind get through.
+  const isObj = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+  const fin = (v) => typeof v === "number" && Number.isFinite(v);
+  const prim = (v) => (typeof v === "string" && v.length <= 200 && !/[<>"'`]/.test(v)) || fin(v) || typeof v === "boolean";
+  const SET_CHECK = {
+    lang: (v) => typeof v === "string" && /^([a-z]{2,3}(-[A-Za-z]{2,4})?)?$/.test(v),
+    username: (v) => typeof v === "string" && (v === "" || NAME_RE.test(v)),
+    lichess: (v) => typeof v === "string" && (v === "" || NAME_RE.test(v)),
+    accounts: (v) => Array.isArray(v) && v.filter((x) => typeof x === "string" && NAME_RE.test(x)).slice(0, 20),
+    source: (v) => ["all", "cc", "li"].includes(v),
+    goal: (v) => v === null || (isObj(v) && typeof v.key === "string" && /^(cc|li):[a-z]{3,15}$/.test(v.key) && fin(v.r) && fin(v.from)),
+    favs: (v) => isObj(v) && Object.fromEntries(Object.entries(v).filter(([k, x]) => /^[\w:-]{1,100}$/.test(k) && fin(x)).slice(0, 5000)),
+    // widgets unknown here (from a newer version) or malformed drop out, the rest of the layout stays
+    widgets: (v) => Array.isArray(v) && v.filter((w) => isObj(w) && WMAP[w.id] && typeof w.on === "boolean" && (w.size === undefined || w.size === "wide" || w.size === "narrow")).slice(0, 60)
+      .map((w) => { const o = isObj(w.opt) ? Object.fromEntries(Object.entries(w.opt).filter(([k, x]) => /^\w{1,20}$/.test(k) && prim(x))) : null; return { id: w.id, on: w.on, ...(w.size ? { size: w.size } : {}), ...(o && Object.keys(o).length ? { opt: o } : {}) }; }),
+  };
+  function cleanSettings(inc) {
+    const out = {};
+    Object.entries(isObj(inc) ? inc : {}).forEach(([k, v]) => {
+      if (!/^\w{1,40}$/.test(k) || DEVICE_KEYS.includes(k)) return;
+      if (SET_CHECK[k]) { const c = SET_CHECK[k](v); if (c === true) out[k] = v; else if (c) out[k] = c; return; } // true: as it is, else the cleaned value
+      if (k in DEFAULTS && DEFAULTS[k] !== null) { if (typeof v === typeof DEFAULTS[k] && prim(v)) out[k] = v; return; }
+      if (prim(v)) out[k] = v; // a setting of a newer version: plain values only
+    });
+    return out;
+  }
+  function cleanBoard(b) {
+    if (!isObj(b)) return null;
+    const out = {};
+    ["pieces", "colors", "sounds"].forEach((k) => { if (typeof b[k] === "string" && /^[\w-]{1,30}$/.test(b[k])) out[k] = b[k]; });
+    if (fin(b.volume)) out.volume = Math.max(0, Math.min(100, Math.round(b.volume)));
+    if (typeof b.sound === "boolean") out.sound = b.sound;
+    return out;
+  }
   function exportSettings() {
     const settings = plain(SET); DEVICE_KEYS.forEach((k) => delete settings[k]);
     const file = { app: "rechess", kind: "settings", version: 1, exported: new Date().toISOString(), settings, board: KBBoard.prefs(), recentPlayers: recentPlayers() }; // board and sound live in this browser's own storage
@@ -1478,19 +1542,235 @@
     let f;
     try { f = JSON.parse(text); } catch { toast(t("This file is not a Rechess settings file.")); return; }
     if (!f || f.app !== "rechess" || f.kind !== "settings" || !f.settings || typeof f.settings !== "object" || Array.isArray(f.settings)) { toast(t("This file is not a Rechess settings file.")); return; }
-    const inc = plain(f.settings); DEVICE_KEYS.forEach((k) => delete inc[k]);
-    // only values of the same kind as the defaults are taken over, the rest (widgets, goal, favourites …) as they are
-    Object.keys(inc).forEach((k) => { if (k in DEFAULTS && DEFAULTS[k] !== null && typeof inc[k] !== typeof DEFAULTS[k]) delete inc[k]; });
-    SET = { ...DEFAULTS, ...SET, ...inc };
+    SET = { ...DEFAULTS, ...SET, ...cleanSettings(plain(f.settings)) };
     await saveSet();
-    if (f.board && typeof f.board === "object" && !Array.isArray(f.board)) { const b = plain(f.board); delete b.v; KBBoard.setPrefs(b); }
+    const b = cleanBoard(f.board); if (b) KBBoard.setPrefs(b);
     if (Array.isArray(f.recentPlayers)) try { localStorage.setItem("kb-recent-players", JSON.stringify(f.recentPlayers.slice(0, 8))); fillRecent(); } catch {}
     if (SET.lang && SET.lang !== KB_I18N.current()) KB_I18N.setLang(SET.lang); // redraws the page itself
     applyPrefs(); updateChip(); route();
     toast(t("Settings imported"));
     if (anyUser()) sync(false);
   }
+  // ---------- Sync between devices through a sync server (sync.js does the talking and the encryption) ----------
+  // What is synced is the same as in the settings file: all settings but the performance ones, board and sound,
+  // the players you looked at. syncAcc: the account on this device, syncBase: the state of the last sync.
+  let SACC = null, SBASE = null, SLIST = null, sBusy = false, sPick = "", sChanged = 0;
+  const localDoc = () => {
+    const settings = plain(SET); DEVICE_KEYS.forEach((k) => delete settings[k]);
+    const board = plain(KBBoard.prefs()); delete board.v;
+    return { v: 1, settings, board, recent: recentPlayers() };
+  };
+  async function applyDoc(doc) {
+    const keep = Object.fromEntries(DEVICE_KEYS.filter((k) => k in SET).map((k) => [k, SET[k]]));
+    SET = { ...DEFAULTS, ...cleanSettings(plain(doc.settings || {})), ...keep };
+    await saveSet();
+    const b = cleanBoard(doc.board); if (b) KBBoard.setPrefs(b);
+    if (Array.isArray(doc.recent)) try { localStorage.setItem("kb-recent-players", JSON.stringify(doc.recent.slice(0, 8))); fillRecent(); } catch {}
+    if (SET.lang && SET.lang !== KB_I18N.current()) KB_I18N.setLang(SET.lang); // redraws the page itself
+    else { applyPrefs(); updateChip(); if (!customizing && !location.hash.startsWith("#training")) { const y = scrollY; route(); scrollTo(0, y); } }
+  }
+  const syncErr = (e) => {
+    const c = e && e.code;
+    return c === "offline" ? t("The sync server cannot be reached.") : c === "decrypt" ? t("The data on the server cannot be read with this ID.") : c === "new-accounts" || c === "rate" ? t("The server gets too many requests from your address. Try again later.")
+      : c === "full" ? t("This server takes no new accounts.") : c === "too-big" ? t("The settings are larger than this server allows.") : c === "not-a-server" ? t("There is no Rechess sync server at this address.")
+      : t("Sync failed ({code}).", { code: (e && (e.code || e.message)) || "?" });
+  };
+  async function saveAcc() { await chrome.storage.local.set({ syncAcc: SACC, syncBase: SBASE }); }
+  async function syncNow(manual) {
+    if (!SACC || sBusy || REAL) return;
+    sBusy = true; paintSync();
+    try {
+      const r = await KBSync.run(SACC, localDoc(), SBASE, SACC.first);
+      if (r.changed) await applyDoc(r.doc);
+      SBASE = r.doc; SACC = { ...SACC, rev: r.rev, last: Date.now(), err: "" }; delete SACC.first;
+      await saveAcc();
+      if (manual) toast(r.changed ? t("Synced – settings from another device were applied") : t("Synced"));
+    } catch (e) {
+      SACC = { ...SACC, err: syncErr(e) }; await saveAcc();
+      if (manual) toast(SACC.err);
+    }
+    sBusy = false; sChanged = 0; paintSync();
+  }
+  // a change here goes out a few seconds after the last edit; what other devices changed comes in every few minutes
+  // and when the page is opened again
+  function watchSync() {
+    setInterval(() => {
+      if (!SACC || sBusy || REAL) return;
+      if (KBSync.eq(localDoc(), SBASE)) { sChanged = 0; return; }
+      if (!sChanged) sChanged = Date.now(); else if (Date.now() - sChanged > 3000) syncNow();
+    }, 2000);
+    setInterval(() => { if (document.visibilityState === "visible") syncNow(); }, 5 * 60 * 1000);
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && SACC && Date.now() - (SACC.last || 0) > 30000) syncNow(); });
+  }
+  async function loadSync() {
+    const r = await chrome.storage.local.get(["syncAcc", "syncBase"]);
+    SACC = r.syncAcc && r.syncAcc.id ? r.syncAcc : null; SBASE = r.syncBase || null;
+    watchSync();
+    if (SACC) setTimeout(() => syncNow(), 1500);
+  }
+  const mask = (id) => id.replace(/^(rechess-\w{4})-.*-(\w{4})$/, "$1-••••-••••-••••-••••-••••-$2");
+  function accountText(acc) {
+    const when = new Date(acc.created || Date.now()).toLocaleString(KB_I18N.locale());
+    return [
+      t("RECHESS SYNC ACCOUNT"), "",
+      t("This file belongs to Rechess, the chess game review at https://rechess.pages.dev/ (browser extension and web app). It holds the ID of your sync account, which keeps your settings the same on all your computers and browsers."), "",
+      t("Account ID:"), acc.id, "",
+      t("Server: {name}", { name: acc.name || acc.url }), t("Address: {url}", { url: acc.url }), t("Created: {date}", { date: when }), "",
+      t("Using it on another device:"),
+      "1. " + t("Open the Rechess dashboard (extension or https://rechess.pages.dev/app/) and go to Settings → Sync."),
+      "2. " + t("Pick the server above, click “I already have an account” and enter the ID or load this file."),
+      "3. " + t("Your settings arrive within a few seconds and stay in step from then on."), "",
+      t("Good to know:"),
+      "- " + t("Whoever has this ID can read and change your synced settings. Keep it to yourself."),
+      "- " + t("There is no password and no e-mail address: if the ID is lost, the account cannot be recovered."),
+      "- " + t("Everything is encrypted on your device before it is sent. The server sees neither this ID nor your settings."),
+      "- " + t("The same ID works on every Rechess sync server: to move, pick another server in Settings → Sync."),
+    ].join("\r\n") + "\r\n";
+  }
+  function saveAccFile() {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([accountText(SACC)], { type: "text/plain;charset=utf-8" }));
+    a.download = "rechess-sync-account.txt"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+    SACC = { ...SACC, saved: true }; saveAcc(); paintSync(true);
+  }
+  // the status line in the Sync tab
+  function syncStatus() {
+    if (!SACC) return "";
+    const dot = (c) => `<span class="dot-live" style="background:${c}"></span>`;
+    if (sBusy) return `${dot("#f6c043")} ${t("Syncing …")}`;
+    if (SACC.err) return `${dot("#fa412d")} ${esc(SACC.err)}`;
+    return SACC.last ? `${dot("#81b64c")} ${t("In sync · last sync {date}", { date: new Date(SACC.last).toLocaleString(KB_I18N.locale()) })}` : `${dot("#9ba1bd")} ${t("Not synced yet")}`;
+  }
+  function paintSync(full) {
+    if (!location.hash.startsWith("#settings/sync")) return;
+    if (full) { render("settings/sync"); return; }
+    const e = $("#syncStatus"); if (e) e.innerHTML = syncStatus();
+  }
+  const capText = (c) => (c && c.analyses ? t("settings and analyses") : t("settings"));
+  // a server below the floors in server/core.js (MIN) is not offered: settings might not fit there
+  const fits = (i) => !!(i && i.version === 1 && i.capabilities && i.capabilities.settings && i.limits && i.limits.settingsBytes >= 64 * 1024 && (!i.capabilities.analyses || (i.limits.analysesBytes >= 25 * 1024 * 1024 && i.limits.maxItems >= 2000)));
+  const keepText = (i) => { const d = i && i.limits && i.limits.deleteAfterDays; return d ? t("Unused accounts are removed after {n} months.", { n: Math.round(d / 30) }) : t("Keeps accounts until you delete them."); };
+  function serverList(current) {
+    return `<div class="srv-list" id="srvList" role="radiogroup" aria-label="${esc(t("Sync server"))}">${(SLIST || []).map((s) => `<label class="srv${s.url === sPick ? " on" : ""}">
+      <input type="radio" name="srv" value="${esc(s.url)}" ${s.url === sPick ? "checked" : ""}>
+      <span class="srv-main"><span class="srv-top"><b>${esc(s.name)}</b>${s.url === current ? `<span class="src-tag">${t("in use")}</span>` : ""}<span class="srv-st" data-st="${esc(s.url)}">${t("checking …")}</span></span>
+        ${s.operator || s.location ? `<small class="muted">${esc([s.operator, s.location].filter(Boolean).join(" · "))}</small>` : ""}
+        <small class="srv-url">${esc(s.url.replace(/^https:\/\//, ""))}</small><span class="srv-meta" data-meta="${esc(s.url)}"></span></span></label>`).join("") || `<p class="muted">${t("Loading the list of servers …")}</p>`}</div>
+      <div class="field" style="margin-top:12px"><label class="t" for="srvOwn">${t("Another server (address)")}</label>
+        <div class="row-btns" style="margin:0"><input type="text" id="srvOwn" placeholder="https://sync.example.org" style="flex:1;min-width:220px"><button class="btn" id="srvCheck">${t("Add")}</button></div></div>`;
+  }
+  async function checkServers() {
+    for (const s of SLIST || []) {
+      const el = () => document.querySelector(`[data-st="${CSS.escape(s.url)}"]`);
+      const meta = () => document.querySelector(`[data-meta="${CSS.escape(s.url)}"]`);
+      const paint = () => { const e = el(), m = meta(); if (e) e.innerHTML = s.live; if (m) m.innerHTML = s.meta || ""; };
+      if (s.live) { paint(); continue; }
+      KBSync.info(s.url).then((i) => {
+        s.info = i; if (!s.operator && i.operator) s.operator = i.operator; if (!s.location && i.location) s.location = i.location;
+        s.live = fits(i) ? `<span class="up">● ${t("online")}</span>` : `<span class="down">● ${t("not compatible")}</span>`;
+        const d = i.limits && i.limits.deleteAfterDays;
+        s.meta = fits(i) ? `<em>${esc(capText(i.capabilities))}</em><em title="${esc(keepText(i))}">${esc(d ? t("Unused accounts: {n} months", { n: Math.round(d / 30) }) : t("Accounts are kept"))}</em>` : "";
+      }, () => { s.live = `<span class="down">● ${t("not reachable")}</span>`; }).then(paint);
+    }
+  }
+  async function ensureList() {
+    if (!SLIST) { SLIST = await KBSync.servers(); if (!sPick) sPick = (SACC && SACC.url) || SLIST[0].url; if (SACC && !SLIST.some((s) => s.url === SACC.url)) SLIST.push({ url: SACC.url, name: SACC.name || SACC.url }); if (location.hash.startsWith("#settings/sync")) render("settings/sync"); }
+    checkServers();
+  }
+  function syncPage() {
+    const what = `<details class="sync-what"><summary>${t("What is synced?")}</summary><p class="hint">${t("Synced: all settings, the layout of your overview with the widget settings, your rating goal, favourites, board and sound, and the players you looked at. Performance settings stay on each computer. Analyses are not synced yet.")}</p></details>`;
+    if (!SACC) return `<div class="card wide"><h2>${t("Sync between devices")}</h2>
+      <p>${t("Your settings on all your devices, encrypted before they leave this one.")}</p>${what}
+      <h3 class="srv-h">${t("1. Pick a server")}</h3>${serverList("")}
+      <h3 class="srv-h">${t("2. Your account")}</h3>
+      <div class="row-btns"><button class="btn primary" id="syncNew">${t("Create a new account")}</button><button class="btn" id="syncHave">${t("I already have an account")}</button></div>
+      <div id="syncJoin" hidden><div class="field"><label class="t" for="syncId">${t("Account ID")}</label>
+        <div class="row-btns" style="margin:0"><input type="text" id="syncId" placeholder="rechess-XXXX-XXXX-…" spellcheck="false" autocomplete="off" style="flex:1;min-width:260px;font-family:ui-monospace,Consolas,monospace"><button class="btn" id="syncFile">${t("Load account file")}</button><input type="file" id="syncFileIn" accept=".txt,text/plain" hidden></div>
+        <div class="hint">${t("Enter the ID from your account file, or load the file itself.")}</div></div>
+        <button class="btn primary" id="syncJoinGo">${t("Connect")}</button></div>
+      <p class="hint" style="margin-top:16px">${t("Want to run a sync server yourself? It runs on Windows and Linux, with Docker or on Cloudflare: {link}.", { link: `<a href="https://github.com/wladermisch/rechess/tree/main/server#readme" target="_blank" rel="noopener">${t("how to host a server")}</a>` })}</p></div>`;
+    const fresh = !SACC.saved ? `<div class="card sync-save wide"><h2>${t("Save your account ID now")}</h2>
+      <p>${t("You need it to connect another device. There is no password and no e-mail: without the ID the account cannot be recovered.")}</p>
+      <code class="sync-id big">${esc(SACC.id)}</code>
+      <div class="row-btns"><button class="btn primary" data-sync="file">${t("Save account file (.txt)")}</button><button class="btn" data-sync="copy">${t("Copy ID")}</button></div></div>` : "";
+    return fresh + `<div class="card wide"><h2>${t("Sync between devices")}</h2>
+      <p>${t("Connected to {server}.", { server: `<b>${esc(SACC.name || SACC.url)}</b>` })} <span class="muted">${esc(SACC.url)}</span>${SACC.keep ? ` <span class="muted">· ${esc(SACC.keep)}</span>` : ""}</p>
+      <p id="syncStatus" class="sync-status">${syncStatus()}</p>${what}
+      <div class="field"><label class="t">${t("Account ID")}</label><code class="sync-id" id="syncIdShow">${esc(mask(SACC.id))}</code>
+        <div class="row-btns" style="margin-top:8px"><button class="btn sm" data-sync="show">${t("Show")}</button><button class="btn sm" data-sync="copy">${t("Copy ID")}</button><button class="btn sm" data-sync="file">${t("Save account file (.txt)")}</button></div></div>
+      <div class="row-btns"><button class="btn primary" data-sync="now">⟳ ${t("Sync now")}</button><button class="btn" data-sync="move">${t("Change server")}</button><button class="btn" data-sync="leave">${t("Disconnect this device")}</button><button class="btn danger" data-sync="delete">${t("Delete account on the server")}</button></div>
+      <div id="syncMove" hidden><h3 class="srv-h">${t("Move to another server")}</h3><p class="hint">${t("Your ID stays the same. Your settings are uploaded to the new server; the old one keeps its copy until you delete it there.")}</p>${serverList(SACC.url)}<button class="btn primary" id="syncMoveGo" style="margin-top:12px">${t("Move here")}</button></div></div>`;
+  }
+  async function pickedServer() {
+    const url = KBSync.normUrl(sPick);
+    if (!url) throw new Error(t("Pick a server first."));
+    let i; try { i = await KBSync.info(url); } catch { throw new Error(t("There is no Rechess sync server at this address.")); }
+    if (!fits(i)) throw new Error(t("This server does not meet the minimum limits of Rechess (an older or changed server)."));
+    return { url, name: i.name || url, info: i };
+  }
+  function bindSync() {
+    if (!$("#syncNew") && !$("[data-sync]")) return;
+    ensureList();
+    const list = $("#srvList");
+    if (list) list.onchange = (e) => { if (e.target.name === "srv") { sPick = e.target.value; document.querySelectorAll(".srv").forEach((l) => l.classList.toggle("on", l.querySelector("input").checked)); } };
+    const own = $("#srvCheck");
+    if (own) own.onclick = async () => {
+      const url = KBSync.normUrl($("#srvOwn").value);
+      if (!url) { toast(t("Enter an https:// address.")); return; }
+      try { const i = await KBSync.info(url); SLIST = SLIST || []; if (!SLIST.some((s) => s.url === url)) SLIST.push({ url, name: i.name || url, operator: i.operator, location: i.location }); sPick = url; render("settings/sync"); ensureList(); }
+      catch { toast(t("There is no Rechess sync server at this address.")); }
+    };
+    const go = async (id, first) => {
+      try {
+        const s = await pickedServer();
+        SACC = { id, url: s.url, name: s.name, keep: keepText(s.info), created: Date.now(), rev: 0, first, saved: first === "remote" };
+        SBASE = null; await saveAcc();
+        render("settings/sync"); await syncNow(true);
+      } catch (e) { toast(e.message); }
+    };
+    const nw = $("#syncNew"); if (nw) nw.onclick = async () => go(await KBSync.newId(), "local");
+    const hv = $("#syncHave"); if (hv) hv.onclick = () => { $("#syncJoin").hidden = false; $("#syncId").focus(); };
+    const fb = $("#syncFile"); if (fb) fb.onclick = () => $("#syncFileIn").click();
+    const fi = $("#syncFileIn");
+    if (fi) fi.onchange = async (e) => {
+      const f = e.target.files && e.target.files[0]; e.target.value = ""; if (!f) return;
+      const text = await f.text(), id = await KBSync.parseId(text);
+      if (!id) { toast(t("No valid account ID in this file.")); return; }
+      $("#syncId").value = id;
+      const m = /https?:\/\/[^\s)]+/g, urls = (text.match(m) || []).map(KBSync.normUrl).filter((u) => u && !/rechess\.pages\.dev/.test(u));
+      if (urls[0]) { sPick = urls[0]; SLIST = SLIST || []; if (!SLIST.some((s) => s.url === urls[0])) SLIST.push({ url: urls[0], name: urls[0] }); document.querySelectorAll('#srvList input[name="srv"]').forEach((r) => { r.checked = r.value === sPick; r.closest(".srv").classList.toggle("on", r.checked); }); }
+      toast(t("Account file read"));
+    };
+    const jg = $("#syncJoinGo");
+    if (jg) jg.onclick = async () => { const id = await KBSync.parseId($("#syncId").value); if (!id) { toast(t("This is not a valid account ID. Check it for typos.")); return; } go(id, "remote"); };
+    document.querySelectorAll("[data-sync]").forEach((b) => (b.onclick = async () => {
+      const k = b.dataset.sync;
+      if (k === "now") syncNow(true);
+      else if (k === "show") { const e = $("#syncIdShow"); const shown = e.textContent === SACC.id; e.textContent = shown ? mask(SACC.id) : SACC.id; b.textContent = shown ? t("Show") : t("Hide"); }
+      else if (k === "copy") { try { await navigator.clipboard.writeText(SACC.id); toast(t("ID copied")); SACC = { ...SACC, saved: true }; saveAcc(); } catch { toast(t("Copying is not allowed here – select the ID and copy it by hand.")); } }
+      else if (k === "file") saveAccFile();
+      else if (k === "move") { $("#syncMove").hidden = !$("#syncMove").hidden; }
+      else if (k === "leave") {
+        if (!confirm(t("Disconnect this device? The account and its data on the server stay; you can connect again with your ID."))) return;
+        SACC = null; SBASE = null; await chrome.storage.local.remove(["syncAcc", "syncBase"]); render("settings/sync"); toast(t("Disconnected"));
+      } else if (k === "delete") {
+        if (!confirm(t("Delete the account and all its data on {server}? The settings on this device stay. This cannot be undone.", { server: SACC.name || SACC.url }))) return;
+        try { await KBSync.remove(SACC); SACC = null; SBASE = null; await chrome.storage.local.remove(["syncAcc", "syncBase"]); render("settings/sync"); toast(t("Account deleted on the server")); }
+        catch (e) { toast(syncErr(e)); }
+      }
+    }));
+    const mg = $("#syncMoveGo");
+    if (mg) mg.onclick = async () => {
+      try {
+        const s = await pickedServer();
+        if (s.url === SACC.url) { toast(t("This is the server in use.")); return; }
+        SACC = { ...SACC, url: s.url, name: s.name, keep: keepText(s.info), rev: 0, first: "local", err: "" }; SBASE = null; await saveAcc();
+        render("settings/sync"); await syncNow(true);
+      } catch (e) { toast(e.message); }
+    };
+  }
   function bindSettings() {
+    bindSync();
     const on = (id, ev, fn) => { const e = $(id); if (e) e.addEventListener(ev, fn); }; // only the open tab is in the page
     document.querySelectorAll("[data-settab]").forEach((b) => (b.onclick = () => { location.hash = "#settings/" + b.dataset.settab; }));
     if ($("#cacheN")) chrome.storage.local.get("fgr-poscache").then((r) => { const e = $("#cacheN"); if (e) e.textContent = Object.keys(r["fgr-poscache"] || {}).length; });
@@ -1652,6 +1932,7 @@
       if ((sub === "cc" || sub === "li") && NAME_RE.test(name)) { guestFor(sub, name); enterGuest(); } else v = "overview";
     }
     if (v !== "player") leaveGuest();
+    const ps = $("#pSearch"); if (ps) ps.style.display = v === "settings" ? "none" : ""; // looking up players has nothing to do with the settings
     document.querySelectorAll(".view").forEach((s) => (s.hidden = s.id !== "view-" + v));
     document.querySelectorAll("#nav a").forEach((a) => a.classList.toggle("active", a.dataset.view === v));
     const [ttl, desc] = titleOf(v); $("#pageTitle").textContent = v === "player" ? GUEST.name : ttl; $("#pageSub").textContent = desc;
@@ -1681,6 +1962,8 @@
       window.KB_WEB
         ? { sel: "#accChip", title: t("Share and keep going"), text: t("In every analysis, Share copies a link that opens it for anyone, no account needed. Your accounts and settings are up here.") }
         : { title: t("On chess.com"), text: t("Open a finished game on chess.com: the Rechess panel appears next to the board and rates every move. Your own moves on the board are rated too, and ⤴ copies a link to share the analysis.") },
+      // last: the offer to sync right away (skipped if this device is connected already)
+      ...(SACC ? [] : [{ sel: '#nav a[data-view="settings"]', title: t("Rechess on all your devices"), text: t("Sync your settings, overview and favourites to your other computers and browsers. It takes a minute and is encrypted on this device."), action: { label: t("Set up sync"), run: () => { location.hash = "#settings/sync"; } } }]),
     ];
     KBTour.start(steps, { onDone: () => { SET.tourDone = true; saveSet(); } });
   }
@@ -1691,6 +1974,7 @@
   }
   function bindOverview() {
     maybeTour();
+    bindNews();
     bindCustomize();
     if (!customizing) bindFavs($("#view-overview"), () => { const y = scrollY; route(); scrollTo(0, y); });
     document.querySelectorAll("[data-daily-tile]").forEach((b) => (b.onclick = () => { if (TRAINING.dailyDone()) goTraining("daily"); else TRAINING.openDaily(); }));
@@ -1729,7 +2013,7 @@
   KB_I18N.onChange(() => { SET.lang = KB_I18N.current(); applyLang(); route(); });
   Promise.all([load(), KB_I18N.ready]).then(() => {
     KB_I18N.setLang(SET.lang || (KB_I18N.browserLang ? KB_I18N.browserLang() : "en")); SET.lang = KB_I18N.current(); applyLang(); // the browser language until the user picks one
-    route(); checkUpdate();
+    route(); checkUpdate(); loadSync();
     requestAnimationFrame(() => document.documentElement.classList.add("kb-ready")); // the page shows once it is filled and translated
     // Beim Öffnen automatisch abgleichen, wenn Daten älter als 15 Minuten sind
     if (anyUser() && (!SYNC.last || Date.now() - SYNC.last > 5 * 60 * 1000 || (SYNC.user || "") !== user() || (SYNC.li || "") !== liUser())) sync((SYNC.user || "") !== user());

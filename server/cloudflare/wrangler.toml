@@ -1,0 +1,25 @@
+# The official Rechess sync server (settings only). For your own copy: change name and database_id,
+# create the database with  npx wrangler d1 create <name>  and the tables with
+# npx wrangler d1 execute <name> --remote --file schema.sql
+name = "rechess-sync"
+main = "worker.js"
+compatibility_date = "2026-01-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "rechess-sync"
+database_id = "e9fed2d0-7922-4b8d-b102-9f826e3e863f"
+
+[vars]
+RECHESS_NAME = "Rechess (official)"
+RECHESS_OPERATOR = "wladermisch"
+RECHESS_CONTACT = "https://github.com/wladermisch/rechess"
+RECHESS_LOCATION = "Cloudflare, worldwide"
+RECHESS_ANALYSES = "0"
+RECHESS_SETTINGS_KB = "256"
+RECHESS_NEW_PER_IP_DAY = "20"
+RECHESS_DELETE_AFTER_DAYS = "180"
+
+# once a day: remove accounts nobody used for six months
+[triggers]
+crons = ["17 3 * * *"]

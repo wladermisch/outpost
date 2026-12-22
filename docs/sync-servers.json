@@ -1,0 +1,11 @@
+{
+  "about": "Sync servers offered in Rechess (Settings → Sync). To add one, open an issue with the form 'Add a sync server' or a pull request. See server/README.md.",
+  "servers": [
+    {
+      "name": "Rechess (official)",
+      "url": "https://rechess-sync.ermisch-wlad.workers.dev",
+      "operator": "wladermisch",
+      "location": "Cloudflare, worldwide"
+    }
+  ]
+}

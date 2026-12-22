@@ -1,6 +1,7 @@
 // A short guided tour for new users: a spotlight moves from one part of the page to the next, with a card that explains it.
 // Shared by the dashboard (extension and web) and the phone app. Self-contained: brings its own styles.
-// KBTour.start([{ sel, title, text }], { onDone }) – a step without sel (or whose element is not visible) is a centred card.
+// KBTour.start([{ sel, title, text, action: { label, run } }], { onDone }) – a step without sel (or whose element is not
+// visible) is a centred card; a step with an action gets one more button, which ends the tour and runs it.
 (() => {
   const CSS = `
 .kbt-layer { position: fixed; inset: 0; z-index: 9000; }
@@ -68,7 +69,7 @@
       card.innerHTML = `<h3 id="kbt-h">${esc(s.title)}</h3><p>${esc(s.text)}</p>
         <div class="kbt-foot"><span class="kbt-dots" aria-hidden="true">${steps.map((_, k) => `<i class="${k === i ? "on" : ""}"></i>`).join("")}</span>
         ${last ? "" : `<button type="button" class="skip" data-k="skip">${esc(t("Skip"))}</button>`}${i ? `<button type="button" data-k="back">${esc(t("Back"))}</button>` : ""}
-        <button type="button" class="go" data-k="next">${esc(last ? t("Let's go") : t("Next"))}</button></div>`;
+        ${s.action ? `<button type="button" class="go" data-k="act">${esc(s.action.label)}</button>` : ""}<button type="button" class="${s.action ? "" : "go"}" data-k="next">${esc(last ? (s.action ? t("Later") : t("Let's go")) : t("Next"))}</button></div>`;
       card.setAttribute("aria-labelledby", "kbt-h");
       const el = s.sel && document.querySelector(s.sel);
       if (visible(el)) {
@@ -76,7 +77,7 @@
         if (r.top < 70 || r.bottom > innerHeight - 40) el.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
       }
       place(); setTimeout(place, 380); // again after the scroll
-      card.querySelector(".go").focus({ preventScroll: true });
+      (card.querySelector(".go") || card.querySelector("button")).focus({ preventScroll: true });
     };
     const close = (done = true) => {
       layer.remove(); removeEventListener("resize", place); removeEventListener("scroll", place, true); document.removeEventListener("keydown", key, true);
@@ -96,7 +97,8 @@
     };
     card.addEventListener("click", (e) => {
       const k = e.target.closest("button") && e.target.closest("button").dataset.k;
-      if (k === "next") { if (i === steps.length - 1) close(); else show(i + 1); }
+      if (k === "act") { const a = steps[i].action; close(); if (a && a.run) a.run(); }
+      else if (k === "next") { if (i === steps.length - 1) close(); else show(i + 1); }
       else if (k === "back") show(i - 1);
       else if (k === "skip") close();
     });

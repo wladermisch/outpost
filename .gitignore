@@ -5,3 +5,5 @@ scratch/
 Thumbs.db
 .claude/
 .wrangler/
+.env
+server/data/

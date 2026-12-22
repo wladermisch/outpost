@@ -8,7 +8,7 @@ Partieanalyse für chess.com, die auf deinem eigenen Rechner läuft, plus Dashbo
 <a href="https://rechess.pages.dev/">Webseite</a> · <a href="https://rechess.pages.dev/app/">Web-App</a> · <a href="README.md">English version</a>
 </p>
 
-<p align="center"><a href="https://github.com/wladermisch/rechess/releases/tag/v1.0.0"><img src="docs/banner-1.0-de.svg" width="900" alt="Rechess 1.0 ist da: Spieler ansehen, Analysen als Link teilen, PGN mit Bewertungen, geführte Tour"></a></p>
+<p align="center"><a href="https://github.com/wladermisch/rechess/releases/tag/v2.0.0"><img src="docs/banner-2.0-de.svg" width="900" alt="Rechess 2.0: überall gleich. Sync zwischen Geräten, eigene Widgets, Handy-Übersicht, Lieblingspartien"></a></p>
 
 <p align="center"><a href="https://ko-fi.com/wladermisch"><img src="https://ko-fi.com/img/githubbutton_sm.svg" alt="Unterstütze mich auf Ko-fi"></a></p>
 
@@ -52,6 +52,10 @@ Rechess ist eine Chrome-/Edge-Erweiterung (Manifest V3). Nach einer Partie erset
 
 Auf Handy und Tablet brauchst du keine Erweiterung: **[rechess.pages.dev/app](https://rechess.pages.dev/app/)**. Chess.com-Namen eingeben, Partie wählen (oder PGN bzw. Partie-Link einfügen), und Stockfish rechnet auf deinem Gerät. Sie lässt sich zum Startbildschirm hinzufügen, läuft offline und erscheint auf Android im Teilen-Menü. Der Quellcode liegt in [`docs/app`](docs/app); gemeinsamer Code mit der Erweiterung (`core.js`, `i18n.js`, die Übersetzungen und Stockfish) wird mit `node scripts/sync-app.mjs` aus `extension/` kopiert. Führe das nach Änderungen an diesen Dateien aus.
 
+## Sync zwischen Geräten
+
+Einstellungen → Sync hält deine Einstellungen auf jedem Rechner und Browser gleich: alle Einstellungen, der Aufbau der Übersicht mit den Widget-Einstellungen, Wertungsziel, Favoriten, Brett und Ton. Wähle einen Sync-Server aus der Liste (oder trag deinen eigenen ein) und leg ein Konto an; du bekommst eine Konto-ID (`rechess-XXXX-…`), die du als Textdatei speicherst und auf deinen anderen Geräten eingibst. Alles wird im Browser mit einem Schlüssel aus dieser ID verschlüsselt, und der Server sieht nur einen anonymen Token: Er kann nicht lesen, was er speichert, und dieselbe ID funktioniert auf jedem Server. Jeder kann einen Server betreiben (Node.js auf Windows oder Linux, Docker oder Cloudflare Workers): siehe [`server/`](server/README.md), und mit dem Issue-Formular *Add a sync server* kommt er in die Liste.
+
 ## Installation
 
 Es gibt noch keinen Store-Eintrag, die Erweiterung wird entpackt geladen.
@@ -81,6 +85,7 @@ Grenzen:
 - Einstellungen, Partiestatistiken, Analysen und ein Engine-Cache liegen in `chrome.storage.local` auf deinem Rechner.
 - Die Erweiterung spricht nur mit `chess.com` und `api.chess.com`.
 - Die Erweiterung: keine Analytik, keine Konten, kein eigener Server.
+- Sync (freiwillig, aus, bis du ihn einrichtest): Deine Einstellungen gehen an den Sync-Server, den du wählst, auf deinem Gerät verschlüsselt. Der Server speichert sie unter einem anonymen Token und kann sie nicht lesen.
 - Die Web-App zählt Nutzer anonym: Einmal am Tag wird ein SHA-256-Hash deines chess.com-Namens mit Zeitstempel an einen kleinen Cloudflare-Worker gesendet (Quelltext in `worker/`). Keine Klartext-Namen, IP-Adressen oder Partien werden gespeichert.
 - Take-Take-Take-Links: Die Web-App kann Seiten von Take Take Take nicht selbst lesen, deshalb holt derselbe Worker die öffentliche Partie- oder Profilseite für sie (5 Minuten zwischengespeichert, nichts darüber, wer gefragt hat). Die Erweiterung liest sie direkt.
 - Dein Benutzername wird von der chess.com-Seite gelesen, auf der du angemeldet bist. Du kannst ihn auch in den Einstellungen eintragen.

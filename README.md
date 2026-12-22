@@ -9,7 +9,7 @@ Post-game analysis for chess.com that runs on your own machine, plus a dashboard
 <a href="https://rechess.pages.dev/">Website</a> · <a href="https://rechess.pages.dev/app/">Web app</a> · <a href="README.de.md">Deutsche Version</a>
 </p>
 
-<p align="center"><a href="https://github.com/wladermisch/rechess/releases/tag/v1.0.0"><img src="docs/banner-1.0.svg" width="900" alt="Rechess 1.0 is out: look up any player, share analyses as a link, PGN with evaluations, guided tour"></a></p>
+<p align="center"><a href="https://github.com/wladermisch/rechess/releases/tag/v2.0.0"><img src="docs/banner-2.0.svg" width="900" alt="Rechess 2.0: the same everywhere. Sync between devices, widgets you shape, phone overview, favourite games"></a></p>
 
 <p align="center"><a href="https://ko-fi.com/wladermisch"><img src="https://ko-fi.com/img/githubbutton_sm.svg" alt="Support me on Ko-fi"></a></p>
 
@@ -53,6 +53,10 @@ Rechess is a Chrome/Edge extension (Manifest V3). After a game it replaces the *
 
 No extension needed on phones and tablets: **[rechess.pages.dev/app](https://rechess.pages.dev/app/)**. Enter your chess.com name, pick a game (or paste a PGN or game link), and Stockfish runs on your device. It can be installed to the home screen, works offline, and on Android appears in the Share menu. The source is in [`docs/app`](docs/app); code shared with the extension (`core.js`, `i18n.js`, the translations and Stockfish) is copied from `extension/` by `node scripts/sync-app.mjs`, so run that after changing those files.
 
+## Sync between devices
+
+Settings → Sync keeps your settings the same on every computer and browser: all settings, the overview layout with the widget settings, rating goal, favourites, board and sound. Pick a sync server from the list (or enter your own) and create an account; you get an account ID (`rechess-XXXX-…`) to save as a text file and enter on your other devices. Everything is encrypted in the browser with a key derived from that ID, and the server only sees an anonymous token, so it cannot read what it stores and the same ID works on every server. Anyone can run a server (Node.js on Windows or Linux, Docker, or Cloudflare Workers): see [`server/`](server/README.md), and the issue form *Add a sync server* to get it listed.
+
 ## Install
 
 There is no store listing yet, so you load it as an unpacked extension.
@@ -82,6 +86,7 @@ Details and limits:
 - Settings, game statistics, analyses and an engine cache are stored in `chrome.storage.local` on your machine.
 - The extension talks only to `chess.com` and `api.chess.com`.
 - The extension: no analytics, no accounts, no server of its own.
+- Sync (optional, off until you set it up): your settings go to the sync server you pick, encrypted on your device. The server stores them under an anonymous token and cannot read them.
 - The web app counts users anonymously: once a day it sends a SHA-256 hash of your chess.com name with a timestamp to a small Cloudflare Worker (source in `worker/`). No clear-text names, IP addresses or games are stored.
 - Take Take Take links: the web app can't read Take Take Take pages itself, so the same worker fetches the public game or profile page for it (kept 5 minutes, nothing stored about who asked). The extension reads them directly.
 - Your username is read from the chess.com page you are signed in to. You can also enter it by hand in the settings.

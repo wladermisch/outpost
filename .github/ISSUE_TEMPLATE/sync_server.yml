@@ -1,0 +1,69 @@
+name: Add a sync server
+description: Offer a Rechess sync server to everyone, listed in Settings → Sync
+title: "Sync server: "
+labels: [sync-server]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for hosting! How to run a server: [server/README.md](https://github.com/wladermisch/rechess/tree/main/server#readme).
+        Before you send this, check that `https://<your address>/api/info` answers in the browser.
+  - type: input
+    id: url
+    attributes:
+      label: Address
+      description: Must be https.
+      placeholder: https://sync.example.org
+    validations:
+      required: true
+  - type: input
+    id: name
+    attributes:
+      label: Name shown in the app
+      placeholder: Example sync
+    validations:
+      required: true
+  - type: input
+    id: operator
+    attributes:
+      label: Who runs it
+      placeholder: your name or nickname
+    validations:
+      required: true
+  - type: input
+    id: location
+    attributes:
+      label: Where it runs
+      placeholder: Germany
+    validations:
+      required: true
+  - type: dropdown
+    id: stores
+    attributes:
+      label: What it stores
+      options:
+        - Settings only
+        - Settings and analyses
+    validations:
+      required: true
+  - type: input
+    id: contact
+    attributes:
+      label: Contact for problems
+      description: A link or an address where users can reach you.
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything else
+      description: Limits, planned uptime, how long you intend to run it.
+  - type: checkboxes
+    id: promise
+    attributes:
+      label: Promises
+      options:
+        - label: The server runs the code from this repository (server/), unchanged or with changes I describe above.
+          required: true
+        - label: I will remove it from the list (issue or pull request) before I shut it down, and keep it running for at least 30 days after that.
+          required: true

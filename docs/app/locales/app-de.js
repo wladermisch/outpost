@@ -1,6 +1,14 @@
 // German strings that are only used by the web app (the shared ones live in locales/de.js).
 Object.assign((window.KB_LOCALES = window.KB_LOCALES || {
 }).de = window.KB_LOCALES.de || {}, {
+  "The overview, like on the computer": "Die Übersicht, wie am Computer",
+  "All widgets of the computer dashboard, with their settings.": "Alle Widgets des Computer-Dashboards, mit ihren Einstellungen.",
+  "Customise right on the widgets: drag them by their bar, hide them, set them up.": "Direkt an den Widgets anpassen: an der Leiste ziehen, ausblenden, einstellen.",
+  "Each widget can have its own period, up to a year.": "Jedes Widget kann einen eigenen Zeitraum haben, bis zu einem Jahr.",
+  "On the computer: sync your settings between devices.": "Am Computer: Einstellungen zwischen Geräten synchronisieren.",
+  "Got it": "Verstanden",
+  "Like the overview": "Wie die Übersicht",
+  "Drag a widget by its bar to move it. Hidden widgets stay greyed out in their place: “Show” brings one back, ✕ takes one away.": "Zieh ein Widget an seiner Leiste, um es zu verschieben. Ausgeblendete Widgets bleiben grau an ihrem Platz: „Anzeigen“ holt eins zurück, ✕ nimmt eins weg.",
   "Looking the game up on Lichess …": "Suche die Partie auf Lichess …",
   "This is neither a PGN nor a chess.com, Lichess or Take Take Take game link.": "Das ist weder ein PGN noch ein Partielink von chess.com, Lichess oder Take Take Take.",
   "Play on Take Take Take? Your games there are played on Lichess: choose Lichess and enter your Lichess name, or paste the link to your Take Take Take profile.": "Du spielst auf Take Take Take? Deine Partien dort laufen über Lichess: Wähle Lichess und gib deinen Lichess-Namen ein oder füge den Link zu deinem Take-Take-Take-Profil ein.",
