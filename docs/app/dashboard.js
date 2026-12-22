@@ -409,8 +409,9 @@
     const W = { latest: { html: latestCard() }, favs: { html: favCard() }, profile: { html: profileCard() }, rating: { html: ratingCards() }, goal: { html: goalCard() }, daily: { html: dailyCard() }, ...statsBlock(), ...extraBlock(), ...analysisBlock() };
     return ownPeriod(W, Object.keys(WOPTS));
   }
-  // What is new in 2.0: once, for those who used Rechess before (new users get the tour). "Close" is kept in the
-  // settings, so it goes along with the sync and shows on one device only.
+  // What is new in 2.0, for those who used Rechess before (new users get the tour). It stays until it is closed with ✕,
+  // so every new feature can be tried in turn; the ones looked at get a tick (SET.newsSeen). Kept in the settings,
+  // so it goes along with the sync.
   const NEWS = "2.0";
   function newsCard() {
     if (REAL || customizing || SET.news === NEWS || !SET.tourDone) return "";
@@ -422,13 +423,15 @@
     ];
     return `<section class="card news" aria-labelledby="newsH"><div class="news-num" aria-hidden="true">2.0</div>
       <div class="news-copy"><small class="muted">${t("New in Rechess")}</small><h2 id="newsH">${t("Your Rechess, the same everywhere.")}</h2>
-      <ul class="news-list">${items.map(([k, h, p]) => `<li><button data-news="${k}"><b>${h}</b><span>${p}</span></button></li>`).join("")}</ul></div>
+      <ul class="news-list">${items.map(([k, h, p]) => { const seen = Array.isArray(SET.newsSeen) && SET.newsSeen.includes(k); return `<li class="${seen ? "seen" : ""}"><button data-news="${k}"><b>${h}${seen ? ` <span class="news-tick" aria-label="${t("looked at")}">✓</span>` : ""}</b><span>${p}</span></button></li>`; }).join("")}</ul></div>
       <button class="news-x" data-news="close" aria-label="${t("Close")}" title="${t("Close")}">✕</button></section>`;
   }
   function bindNews() {
     document.querySelectorAll("[data-news]").forEach((b) => (b.onclick = () => {
       const k = b.dataset.news;
-      SET.news = NEWS; saveSet();
+      if (k === "close") SET.news = NEWS; // only ✕ closes the card for good
+      else SET.newsSeen = [...new Set([...(Array.isArray(SET.newsSeen) ? SET.newsSeen : []), k])].slice(0, 10);
+      saveSet();
       if (k === "sync") location.hash = "#settings/sync";
       else if (k === "favs") location.hash = "#games/favs";
       else if (k === "file") location.hash = "#settings/sync";
@@ -1505,6 +1508,7 @@
     lichess: (v) => typeof v === "string" && (v === "" || NAME_RE.test(v)),
     accounts: (v) => Array.isArray(v) && v.filter((x) => typeof x === "string" && NAME_RE.test(x)).slice(0, 20),
     source: (v) => ["all", "cc", "li"].includes(v),
+    newsSeen: (v) => Array.isArray(v) && v.filter((x) => typeof x === "string" && /^\w{1,20}$/.test(x)).slice(0, 10),
     goal: (v) => v === null || (isObj(v) && typeof v.key === "string" && /^(cc|li):[a-z]{3,15}$/.test(v.key) && fin(v.r) && fin(v.from)),
     favs: (v) => isObj(v) && Object.fromEntries(Object.entries(v).filter(([k, x]) => /^[\w:-]{1,100}$/.test(k) && fin(x)).slice(0, 5000)),
     // widgets unknown here (from a newer version) or malformed drop out, the rest of the layout stays

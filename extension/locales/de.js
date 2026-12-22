@@ -5,6 +5,7 @@
   "Download update": "Update herunterladen",
   "Brilliant": "Brillant",
   "Great": "Großartig",
+  "looked at": "angesehen",
   "Board, sound, engine, accounts and sync": "Brett, Ton, Engine, Konten und Sync",
   "Unused accounts: {n} months": "Ungenutzte Konten: {n} Monate",
   "Accounts are kept": "Konten bleiben erhalten",

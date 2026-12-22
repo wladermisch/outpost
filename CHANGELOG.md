@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 2.0.1
+- The 2.0 numbers on the website and in the phone app keep their chessboard pattern with browser extensions that recolour pages (Dark Reader).
+- The "New in Rechess 2.0" card stays until you close it with ✕, so you can try one new feature after the other; the ones you looked at get a tick.
+
 ## 2.0.0
 - Settings, reordered: "Accounts" (chess.com, Lichess, history) and "Sync & data" (sync, settings file, what is stored on this device) instead of "Account & data" and "Sync". The cards flow down two columns, so there are no gaps to scroll past. The player search is not shown on the settings page. The accounts button that loads games is called "Load new games", so it is not mixed up with the sync.
 - Sync: the server list shows name, status, operator, address and limits without cutting anything off; less text above it, "What is synced?" folds out. The guided tour for new users ends with an offer to set up sync right away.

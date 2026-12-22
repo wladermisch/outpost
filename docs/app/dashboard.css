@@ -355,7 +355,7 @@ html.kb-ready body > header, html.kb-ready body > main, html.kb-ready body > foo
 .news-list button::before { content: ""; position: absolute; left: 6px; top: 14px; width: 10px; height: 10px; background: #5b6590; box-shadow: 0 0 0 2px #d9d3c4 inset; }
 .news-list li:nth-child(even) button::before { background: #d9d3c4; box-shadow: 0 0 0 2px #5b6590 inset; }
 .news-list button:hover, .news-list button:focus-visible { background: rgba(122,136,255,.1); } .news-list button:focus-visible { outline: 2px solid var(--accent2); }
-.news-list b { display: block; font-weight: 650; } .news-list span { display: block; color: var(--muted); font-size: 13px; line-height: 1.4; }
+.news-list b { display: block; font-weight: 650; } .news-tick { color: #5fd39a; font-weight: 700; margin-left: 4px; } .news-list li.seen button::before { background: #5fd39a; box-shadow: none; } .news-list span { display: block; color: var(--muted); font-size: 13px; line-height: 1.4; }
 .news-x { position: absolute; top: 12px; right: 12px; width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--line); background: transparent; color: var(--muted); cursor: pointer; font: inherit; }
 .news-x:hover { color: var(--text); border-color: var(--line2); }
 @media (max-width: 900px) { .card.news { grid-template-columns: 1fr; } .news-num { font-size: 96px; } .news-list { grid-template-columns: 1fr; } }

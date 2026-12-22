@@ -565,6 +565,6 @@ body.w-dragging { user-select: none; -webkit-user-select: none; }
 @media (prefers-reduced-motion: reduce) { .w-slot { transition: none; } }
 /* what is new in 2.0: the numbers cut out of a chessboard */
 .m-news { display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: start; margin: 18px 0 4px; padding: 18px; background: radial-gradient(130% 140% at 0% 0%, #232a5c 0%, var(--surface) 60%); }
-.m-news-num { font: 800 64px/.8 var(--display); letter-spacing: -.06em; padding-top: 4px; color: var(--sq-l); background: repeating-conic-gradient(var(--sq-l) 0 25%, var(--sq-d) 0 50%) 0 0 / 18px 18px; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+.m-news-num { font: 800 64px/.8 var(--display); letter-spacing: -.06em; padding-top: 4px; color: var(--sq-l); background-image: repeating-conic-gradient(#d9d3c4 0 25%, #5b6590 0 50%); background-size: 18px 18px; background-position: 0 0; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
 .m-news h2 { margin: 2px 0 8px; font-size: 19px; } .m-news small { font-size: 12px; }
 .m-news ul { margin: 0 0 12px; padding-left: 18px; font-size: 13.5px; line-height: 1.45; } .m-news li { margin: 2px 0; }
