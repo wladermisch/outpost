@@ -2,6 +2,11 @@
 // The positions of a game are independent, so every worker takes a different one: nearly linear speedup without SharedArrayBuffer.
 window.KBPool = (() => {
   const START_MS = 60000; // a worker that does not answer by then is broken (the Full model needs a few seconds to compile)
+  // Most positions need ~100k nodes at depth 14, about one in fifty explodes to 3-9 million and held the whole game up
+  // ("53 / 54" for a minute). The cap (3 million nodes at depth 14, above what Lichess gives a whole position) only touches about one
+  // position in a hundred and ends such a search near the depth asked for, with the same best move; it grows
+  // with the depth (about 1.7x per ply), so deeper settings still search deeper.
+  const nodeCap = (depth) => Math.round(Math.max(800000, 3000000 * Math.pow(1.7, depth - 14)));
 
   class Engine {
     constructor(opts) {
@@ -50,7 +55,7 @@ window.KBPool = (() => {
         };
         this.listeners.add(l);
         this.send("position fen " + fen);
-        this.send("go depth " + depth);
+        this.send("go depth " + depth + " nodes " + nodeCap(depth));
       });
     }
     // Rejects when the worker dies, so nobody waits forever
